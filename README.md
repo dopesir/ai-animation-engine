@@ -20,5 +20,7 @@ It shows what it needs, asks once, and installs it (2 to 12 GB, all free). Then 
 - It is made, not filmed: no real faces, no known figures, voices or songs. No picture AI is used.
 - Tested on Windows 11 with an NVIDIA card, and on a Mac with an Apple chip. Not on Linux, not on Intel Macs.
 
-## Thanks
+## Licence and thanks
+Our own part: [MIT](LICENSE). Use it, change it, earn money with it; keep the licence text with it.
+
 Parts from others keep their own licences and makers: `shared/styles/licences/`, `shared/vendor/openfacefx/LICENSE`, `room_3d/motions/LICENSE_Quaternius_CC0.txt`, the two `MIT_LICENSE` files in each clip engine, and the licence inside every file in [sources](sources/README.md). GSAP: its own free licence (gsap.com/licensing). Styles 31 and 32 are based on Lemo-Opuscar by Lemomo (LemoLab).
