@@ -11,6 +11,7 @@
 Why: a face was worked on for two days and the rest of the engine stood still. An open end is not perseverance.
 A style that is not good after its day RESTS: it is not built into the engine, nobody polishes it, until the PERSON wants it again (start ... --yes "their words").
 The numbers come out of proof.json, better.json and improve.json. This program judges nothing and changes no mark.
+`next` ends with 0 = passed, 2 = go on, 3 = it rests. None of these is an error.
 """
 import argparse
 import datetime as dt
@@ -187,4 +188,4 @@ if __name__ == "__main__":
         sys.exit("the words are missing, see: python shared/loop.py --help")
     if a.do == "start" and a.missing is None:
         sys.exit("--missing: name what the engine can not do yet for this, separated by ; (or \"nothing\"). Look into the tools before you say so.")
-    sys.exit({"start": lambda: start(a.folder, a.text, a.missing, a.yes), "said": lambda: said(a.folder, a.text), "heard": lambda: heard(a.folder, a.text), "next": lambda: next_(a.folder), "park": lambda: park(a.folder, a.text), "done": lambda: done(a.folder, a.text)}[a.do]())
+    sys.exit({"start": lambda: start(a.folder, a.text, a.missing, a.yes), "said": lambda: said(a.folder, a.text), "heard": lambda: heard(a.folder, a.text), "next": lambda: next_(a.folder), "park": lambda: 0 if park(a.folder, a.text) == 3 else 1, "done": lambda: done(a.folder, a.text)}[a.do]())
