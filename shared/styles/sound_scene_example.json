@@ -2,6 +2,7 @@
  "voices": {"mum": {"bf_lily": 0.6, "af_heart": 0.4}, "tom": {"am_puck": 0.7, "bm_daniel": 0.3}},
  "pans": {"mum": 0.2, "tom": -0.2},
  "tail": 0.9,
+ "place": "room_day",
  "phrases": [
   {"who": "mum", "text": "Tom, did you eat the cake?", "captions": ["Tom, did you eat", "the cake?"], "hot": "cake?", "gap": 0.2, "speed": 1.0},
   {"who": "tom", "text": "What cake?", "captions": ["What cake?"], "gap": 0.35, "speed": 0.95},

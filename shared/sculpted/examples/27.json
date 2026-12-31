@@ -72,47 +72,41 @@
  "cues": [
   {
    "on": "0.start",
-   "plus": -0.4,
-   "sfx": "sea",
-   "gain": 0.09,
-   "pan": 0,
-   "name": "the sea",
-   "args": [
-    10.0
-   ]
-  },
-  {
-   "on": "0.start",
    "plus": -0.3,
    "sfx": "scratch",
-   "gain": 0.1,
-   "pan": 0.2,
-   "name": "the pencil",
+   "gain": 0.24,
    "args": [
-    2.4,
-    9
+    2.4
    ]
   },
   {
    "on": "1.start",
    "plus": -0.1,
    "sfx": "scratch",
-   "gain": 0.1,
-   "pan": 0.2,
-   "name": "the pencil",
+   "gain": 0.24,
    "args": [
-    2.0,
-    8
+    2.0
+   ]
+  },
+  {
+   "on": "2.start",
+   "plus": 0,
+   "sfx": "creak_1",
+   "gain": 0.08,
+   "args": [
+    1.4
    ]
   },
   {
    "on": "3.start",
    "plus": -0.05,
-   "sfx": "bell",
-   "gain": 0.14,
-   "pan": 0,
-   "name": "the answer"
+   "sfx": "ship_horn",
+   "gain": 0.18,
+   "args": [
+    2.6
+   ]
   }
  ],
- "music": []
+ "music": [],
+ "place": "sea_side"
 }

@@ -76,28 +76,25 @@
  ],
  "cues": [
   {
-   "on": "2.start",
-   "plus": -0.16,
-   "sfx": "tap",
-   "gain": 0.9,
-   "pan": 0.1,
-   "name": "the stamp"
-  },
-  {
    "on": "1.end",
    "plus": 0.05,
-   "sfx": "paper",
+   "sfx": "page",
    "gain": 0.25,
-   "pan": 0,
-   "name": "he turns the page"
+   "args": [
+    0.8
+   ]
+  },
+  {
+   "on": "2.start",
+   "plus": -0.16,
+   "sfx": "punch",
+   "gain": 0.45
   },
   {
    "on": "3.start",
    "plus": 0.09,
    "sfx": "tap",
-   "gain": 0.6,
-   "pan": 0,
-   "name": "your hands on the desk"
+   "gain": 0.35
   }
  ],
  "music": [
@@ -119,5 +116,6 @@
     ]
    ]
   }
- ]
+ ],
+ "place": "office"
 }

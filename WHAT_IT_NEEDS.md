@@ -13,6 +13,7 @@ Nothing here has to be checked by hand: `python setup.py list` looks at this com
 | Microsoft Edge | paints the drawn styles | only the sculpted styles work | is part of Windows |
 | Python parts, exact versions in `parts_exact.txt` | drawing, sound, listening, checking | nothing works | set-up, into this folder |
 | simple voices (Kokoro) | clear voices, many languages | no voices | set-up (inside the big zip) |
+| recorded places and sounds, `assets/sounds` | a market, rain, steps, doors, cups | bare voices | inside, nothing to install |
 | listening models (Whisper `small` and `base.en`) | captions; hears whether each word is clear | no captions, no check of the voices | set-up (inside the big zip) |
 | acting voices (Chatterbox, Hindi and English), exact versions in `parts_exact_voices.txt` | anger, tiredness, whispering | the simple voices speak: clear, but flat | set-up, only with an NVIDIA card with 6 GB |
 | Node.js | style 36 only | style 36 does not paint a new picture | set-up |

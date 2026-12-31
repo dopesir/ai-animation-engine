@@ -222,8 +222,16 @@ def rounds(folder):
     return [x for x in load(os.path.join(folder, "improve.json")) or [] if x.get("before")]
 
 
+def sounds(folder):
+    """Voices in an empty room are no film: every place sounds, and what one sees happen is heard."""
+    f = os.path.join(folder, "snd", "timeline.json"); q = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+    if q.get("sound_missing"):
+        sys.exit("The sound is not finished:\n" + "\n".join("  - " + x for x in q["sound_missing"]) + "\nAll places and sounds: python paper_theatre/sound/places.py. Then make the sound again. Meant to be silent? \"quiet_on_purpose\": \"why\" in sound_scene.json")
+
+
 def may_film(folder, most=3):
     """`film` asks this. Not good enough after three honest rounds: the way is open, but it has to be said."""
+    sounds(folder)
     if glob.glob(os.path.join(folder, "reference", "*.*")):
         return True                                            # a new style: proof.py is stricter than this
     L = rounds(folder)

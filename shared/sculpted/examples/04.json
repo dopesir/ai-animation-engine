@@ -78,17 +78,13 @@
    "on": "1.start",
    "plus": -0.02,
    "sfx": "tap",
-   "gain": 0.4,
-   "pan": 0.2,
-   "name": "his hand on the table"
+   "gain": 0.35
   },
   {
    "on": "3.start",
    "plus": -0.3,
    "sfx": "swish",
-   "gain": 0.35,
-   "pan": 0.2,
-   "name": "the hat goes up"
+   "gain": 0.3
   }
  ],
  "music": [
@@ -115,5 +111,6 @@
     ]
    ]
   }
- ]
+ ],
+ "place": "restaurant"
 }

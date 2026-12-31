@@ -3,6 +3,7 @@
     python make_sound.py scene.json OUT_FOLDER      -> audio_mix.wav, audio_sfx_only.wav, captions.srt, script.txt, timeline.json
 
 The picture follows the sound, never the other way round. Word times are measured (whisper), not guessed.
+"place": "tea_stall_night" gives the film its background, "cues" give everything one sees happen its sound: python places.py shows all of them.
 A cue hangs on a word: {"on": "2.pen", "plus": 0.1, "sfx": "scratch", "gain": 0.3, "pan": -0.5}; 2 = number of the phrase from 0.
 """
 import json
@@ -19,6 +20,7 @@ from scipy.signal import resample_poly
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")           # Windows cannot print Hindi otherwise
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import foley as F  # noqa: E402
+import places as PL  # noqa: E402
 
 SR, FPS, HERE = 48000, 30, os.path.dirname(os.path.abspath(__file__))
 KOKORO = sys.executable
@@ -115,7 +117,7 @@ def build(scene, out):
     cues = []
     for c in scene["cues"]:
         s = max(0, when(c))
-        put(fx, getattr(F, c["sfx"])(*c.get("args", [])), s, c["gain"], c.get("pan", 0))
+        put(fx, PL.one(c["sfx"], *c.get("args", [])), s, c["gain"], c.get("pan", 0))
         cues.append({"t": round(s, 3), "sfx": c["sfx"], "name": c.get("name", c["sfx"])})
     anchors = [[round(when(a), 3), a["was"]] for a in scene.get("anchors", [])]        # ties poses written for an older voice to this one
     if anchors:
@@ -154,6 +156,9 @@ def build(scene, out):
         for b, nn, g in m["notes"]:
             put(mu, F.pluck(F.note(nn)), s + b * m.get("beat", .3), g * m.get("gain", .1), m.get("pan", .1))
             played.append({"t": round(s + b * m.get("beat", .3), 3), "note": nn, "g": g})
+    at_ = lambda c: 0.0 if c["on"] == "start" else when(c)
+    ground = PL.beds(scene, total, at_)                                                 # where we are, under everything
+    missing = PL.thin(scene, cues, [q["t"] for q in played], total)
     # 31 Dec: a stranger with headphones heard thin voices, hissing sounds and dead silence between the sentences ("a cheap demo"). So: the hiss and the
     # rumble of calculated sounds are taken off, all three stand in ONE room, and the air of that room never stops. "air": 0 in the scene = really silent.
     fx = np.stack([F.band(fx[:, c], 70, 7500) for c in (0, 1)], 1)
@@ -161,7 +166,12 @@ def build(scene, out):
     air = np.stack([F.air(total)[:n] for _ in (0, 1)], 1) * scene.get("air", 1.0) * .0045
     env = np.convolve(np.abs(vo).max(1), np.ones(4800) / 4800, "same")
     duck = 1 - .45 * np.clip(env * 9, 0, 1)[:, None]
-    bed = fx * (1 - .5 * (1 - duck)) + mu * duck
+    bed = fx * (1 - 1.1 * (1 - duck)) + mu * duck + ground * .0140 * scene.get("place_gain", 1.0) * (1 - .35 * (1 - duck) / .45)      # the place steps back a little while somebody speaks
+    pause = env < .02 * env.max()                                                        # is the background really heard where nobody speaks?
+    if not scene.get("quiet_on_purpose") and pause.sum() > .4 * SR:
+        low = 20 * np.log10(np.sqrt((bed[pause] ** 2).mean()) / np.sqrt((vo[env > .1 * env.max()] ** 2).mean()) + 1e-9)
+        if low < -30:
+            missing.append(f"where nobody speaks it is almost silent ({low:.0f} dB under the voices; -14 to -26 is good): raise place_gain or the gain of the cues")
     end = np.ones(n); k = min(n, int(.35 * SR)); end[-k:] = np.cos(np.linspace(0, np.pi / 2, k))      # the last note fades, it is not cut off
     bed = (bed + air) * end[:, None]; mix = vo * end[:, None] + bed
     for name, x in (("audio_mix", mix), ("audio_sfx_only", bed)):
@@ -182,10 +192,12 @@ def build(scene, out):
     with open(os.path.join(out, "script.txt"), "w", encoding="utf-8") as f:
         f.write(" ".join(c["text"] for c in caps) + "\n")
     with open(os.path.join(out, "timeline.json"), "w", encoding="utf-8") as f:
-        json.dump({"fps": FPS, "duration_s": total, "total_frames": frames, "lines": lines, "words": words, "captions": caps, "anchors": anchors, "cues": sorted(cues, key=lambda c: c["t"]), "notes": sorted(played, key=lambda c: c["t"]), "visemes": vis}, f, indent=1)
+        json.dump({"fps": FPS, "duration_s": total, "total_frames": frames, "lines": lines, "words": words, "captions": caps, "anchors": anchors, "cues": sorted(cues, key=lambda c: c["t"]), "notes": sorted(played, key=lambda c: c["t"]), "place": scene.get("place"), "sound_missing": missing, "visemes": vis}, f, indent=1)
     for q in os.listdir(tmp):
         os.remove(os.path.join(tmp, q))
     os.rmdir(tmp)
+    for q in missing:
+        print("SOUND NOT FINISHED: " + q)
     print(f"{total:.2f} s, words heard clearly: {min(sure):.0%} to {max(sure):.0%}")
     for c in caps:
         print(f"  {c['start']:5.2f}-{c['end']:5.2f}  {c['text']}")

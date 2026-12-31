@@ -77,35 +77,28 @@
   {
    "on": "0.start",
    "plus": 0.1,
-   "sfx": "clink",
-   "gain": 0.13,
-   "pan": 0,
-   "name": "coin"
+   "sfx": "coin",
+   "gain": 0.2
   },
   {
    "on": "1.start",
    "plus": 0.1,
-   "sfx": "clink",
-   "gain": 0.13,
-   "pan": 0,
-   "name": "coin"
+   "sfx": "coin",
+   "gain": 0.2
   },
   {
    "on": "2.start",
    "plus": 0.1,
-   "sfx": "clink",
-   "gain": 0.13,
-   "pan": 0,
-   "name": "coin"
+   "sfx": "coins",
+   "gain": 0.24
   },
   {
    "on": "3.start",
    "plus": -0.04,
-   "sfx": "tap",
-   "gain": 0.9,
-   "pan": 0,
-   "name": "his hand falls on the gold"
+   "sfx": "slap",
+   "gain": 0.5
   }
  ],
- "music": []
+ "music": [],
+ "place": "ship"
 }

@@ -76,28 +76,38 @@
  ],
  "cues": [
   {
+   "on": "0.start",
+   "plus": 0.4,
+   "sfx": "cloth",
+   "gain": 0.18,
+   "pan": -0.2
+  },
+  {
    "on": "0.end",
-   "plus": 0.0,
-   "sfx": "chain",
-   "gain": 0.3,
-   "pan": 0,
-   "name": "the watch is opened"
+   "plus": 0,
+   "sfx": "keys",
+   "gain": 0.2,
+   "args": [
+    0.7
+   ]
   },
   {
    "on": "1.start",
    "plus": -0.2,
-   "sfx": "clink",
-   "gain": 0.1,
-   "pan": 0,
-   "name": "the lid"
+   "sfx": "coin",
+   "gain": 0.12
+  },
+  {
+   "on": "2.start",
+   "plus": -0.1,
+   "sfx": "coin",
+   "gain": 0.1
   },
   {
    "on": "3.start",
    "plus": -0.1,
-   "sfx": "paper",
-   "gain": 0.3,
-   "pan": 0,
-   "name": "the letter"
+   "sfx": "page",
+   "gain": 0.3
   }
  ],
  "music": [
@@ -124,5 +134,15 @@
     ]
    ]
   }
+ ],
+ "place": [
+  [
+   "room",
+   1
+  ],
+  [
+   "clock",
+   0.8
+  ]
  ]
 }

@@ -76,20 +76,30 @@
  ],
  "cues": [
   {
+   "on": "0.start",
+   "plus": 0.7,
+   "sfx": "cloth",
+   "gain": 0.18,
+   "pan": -0.2
+  },
+  {
    "on": "1.start",
    "plus": -0.05,
    "sfx": "tap",
-   "gain": 0.25,
-   "pan": 0.2,
-   "name": "her finger on the counter"
+   "gain": 0.28
+  },
+  {
+   "on": "2.start",
+   "plus": 0.4,
+   "sfx": "cloth",
+   "gain": 0.18,
+   "pan": -0.2
   },
   {
    "on": "3.start",
    "plus": -0.45,
    "sfx": "swish",
-   "gain": 0.25,
-   "pan": 0,
-   "name": "a wish is gone"
+   "gain": 0.28
   }
  ],
  "music": [
@@ -116,5 +126,6 @@
     ]
    ]
   }
- ]
+ ],
+ "place": "market"
 }

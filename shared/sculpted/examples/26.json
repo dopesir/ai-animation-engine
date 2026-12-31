@@ -78,22 +78,37 @@
  "cues": [
   {
    "on": "0.start",
-   "plus": -0.4,
-   "sfx": "wind",
-   "gain": 0.05,
-   "pan": 0,
-   "name": "wind over the fields",
+   "plus": 0.3,
+   "sfx": "steps_gravel",
+   "gain": 0.2,
    "args": [
-    8.0
-   ]
+    1.2
+   ],
+   "pan": -0.2
+  },
+  {
+   "on": "2.start",
+   "plus": 0.2,
+   "sfx": "cloth",
+   "gain": 0.18,
+   "pan": -0.2
+  },
+  {
+   "on": "3.start",
+   "plus": 0.6,
+   "sfx": "cloth",
+   "gain": 0.16,
+   "pan": 0.2
   },
   {
    "on": "3.end",
    "plus": 0.1,
-   "sfx": "flutter",
-   "gain": 0.1,
-   "pan": 0.4,
-   "name": "a bird"
+   "sfx": "steps_gravel",
+   "gain": 0.2,
+   "args": [
+    1.6
+   ],
+   "pan": -0.2
   }
  ],
  "music": [
@@ -120,5 +135,15 @@
     ]
    ]
   }
+ ],
+ "place": [
+  [
+   "wind",
+   0.7
+  ],
+  [
+   "birds",
+   0.6
+  ]
  ]
 }

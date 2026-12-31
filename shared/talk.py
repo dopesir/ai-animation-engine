@@ -60,7 +60,7 @@ def hello():
     print("HINDI IS THE WEAKEST: people who speak it say these voices are not good. Do not praise them. For a Hindi film, and whenever a voice is not liked, offer this first: the person speaks the lines into their phone, "
           "one file for each sentence, in a quiet room. It costs nothing and beats every voice we have. Put each file into its phrase in sound_scene.json as \"wav\": \"PATH\"; room noise and pauses are cut off, mouths and captions follow. "
           "Only their own voice, or somebody's who said yes. They do not want to speak? Then a story that works with pictures, sounds and words on the screen, without any voice.")
-    print("Doors, steps, rain and music are calculated by the engine, not recorded. Simple, but nobody else owns them.\nOffer: \"Shall I let you hear the voices first?\" -> python shared/talk.py voices \"A SENTENCE OF THEIR STORY\"")
+    print("Places (a market, rain, a night street, a room) and what happens (steps, doors, cups, coins, cloth) are real recordings, free for everything: python paper_theatre/sound/places.py. Music is calculated: simple, but nobody else owns it.\nOffer: \"Shall I let you hear the voices first?\" -> python shared/talk.py voices \"A SENTENCE OF THEIR STORY\"")
     likes, lessons = notes("TASTE.md"), notes("LESSONS.md")
     films = sorted((f for f in glob.glob(os.path.join(MINE, "*", "*.mp4")) if os.path.basename(f) != "flow.mp4"), key=os.path.getmtime)
     print("\nWHAT I REMEMBER")

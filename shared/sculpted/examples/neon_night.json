@@ -58,21 +58,31 @@
   {
    "on": "0.start",
    "plus": -0.4,
-   "sfx": "rain",
-   "gain": 0.05,
-   "pan": 0,
-   "name": "wet street",
+   "sfx": "car_door",
+   "gain": 0.3,
+   "pan": 0.2
+  },
+  {
+   "on": "1.start",
+   "plus": -0.2,
+   "sfx": "cloth",
+   "gain": 0.18
+  },
+  {
+   "on": "2.start",
+   "plus": -0.3,
+   "sfx": "horn",
+   "gain": 0.08,
    "args": [
-    9.0
-   ]
+    0.4
+   ],
+   "pan": -0.5
   },
   {
    "on": "3.start",
    "plus": -0.1,
-   "sfx": "bell",
-   "gain": 0.12,
-   "pan": 0,
-   "name": "the sign"
+   "sfx": "counter_bell",
+   "gain": 0.2
   }
  ],
  "music": [
@@ -99,5 +109,6 @@
     ]
    ]
   }
- ]
+ ],
+ "place": "rain_street"
 }

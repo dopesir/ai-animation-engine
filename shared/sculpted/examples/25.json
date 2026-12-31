@@ -77,41 +77,34 @@
    "on": "1.start",
    "plus": -0.1,
    "sfx": "cloth",
-   "gain": 0.4,
-   "pan": 0.2,
-   "name": "sack"
+   "gain": 0.25
   },
   {
    "on": "2.start",
    "plus": -0.1,
-   "sfx": "splash",
-   "gain": 0.12,
-   "pan": -0.1,
-   "name": "ship"
+   "sfx": "splash_small",
+   "gain": 0.2
   },
   {
    "on": "2.end",
    "plus": -0.4,
-   "sfx": "clink",
+   "sfx": "ship_horn",
    "gain": 0.1,
-   "pan": 0.2,
-   "name": "shop"
+   "args": [
+    1.4
+   ]
   },
   {
    "on": "3.start",
    "plus": -0.1,
    "sfx": "tap",
-   "gain": 0.4,
-   "pan": 0,
-   "name": "cup"
+   "gain": 0.28
   },
   {
    "on": "3.end",
    "plus": -0.6,
-   "sfx": "clink",
-   "gain": 0.2,
-   "pan": 0.2,
-   "name": "price"
+   "sfx": "coin",
+   "gain": 0.22
   }
  ],
  "music": [
@@ -138,5 +131,6 @@
     ]
    ]
   }
- ]
+ ],
+ "place": "street_day"
 }

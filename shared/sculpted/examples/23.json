@@ -78,34 +78,27 @@
   {
    "on": "0.start",
    "plus": 0.1,
-   "sfx": "clink",
-   "gain": 0.16,
-   "pan": 0,
-   "name": "money comes"
+   "sfx": "coins",
+   "gain": 0.26
   },
   {
    "on": "1.start",
-   "plus": -0.45,
-   "sfx": "tap",
-   "gain": 0.5,
-   "pan": 0.3,
-   "name": "he knocks"
+   "plus": -0.75,
+   "sfx": "knock_2",
+   "gain": 0.3
   },
   {
-   "on": "1.start",
-   "plus": -0.28,
-   "sfx": "tap",
-   "gain": 0.5,
-   "pan": 0.3,
-   "name": "he knocks"
+   "on": "2.start",
+   "plus": 0.4,
+   "sfx": "cloth",
+   "gain": 0.2,
+   "pan": -0.2
   },
   {
    "on": "3.start",
-   "plus": 0.0,
+   "plus": 0,
    "sfx": "swish",
-   "gain": 0.3,
-   "pan": 0,
-   "name": "money goes"
+   "gain": 0.28
   }
  ],
  "music": [
@@ -155,5 +148,6 @@
     ]
    ]
   }
- ]
+ ],
+ "place": "room_day"
 }

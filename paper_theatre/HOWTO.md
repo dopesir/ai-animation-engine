@@ -14,7 +14,7 @@ Everything is drawn as SVG by code, filmed by Edge, and moves with the sound. Al
 
 `episode.py sound` takes the names of people who only listen at the end, then their faces live too. Only some pictures again: `render_scene.py ... 90-140` (picture = second x 30).
 
-**Voices.** `voices` mixes two or more Kokoro voices per person, that is a new person nobody else has. `text` is what stands in the caption, `say` only how it is spoken. `gap` = silence before the line, `speed` = pace, `hot` = the coloured word. Sounds in `cues` hang on words: `"on": "2.start"` or `"1.letter"`; all names are in `sound/foley.py`. Voices with real feeling: `sound/act.py` (optional, its first lines say what it needs).
+**Voices.** `voices` mixes two or more Kokoro voices per person, that is a new person nobody else has. `text` is what stands in the caption, `say` only how it is spoken. `gap` = silence before the line, `speed` = pace, `hot` = the coloured word. Sounds in `cues` hang on words: `"on": "2.start"` or `"1.letter"`; all names: `python sound/places.py`, also the places (`"place": "market"`). Voices with real feeling: `sound/act.py` (optional, its first lines say what it needs).
 
 ## How `scene.html` is built (look at `examples/first_scene/scene.html` beside this)
 - Empty `<script id="kit-js">` lines are filled by the tools: any `NAME.js` next to your scene or in this folder works the same way (`kit`, `stage`, `ours`, `places`, `scene_tools`, `moves`, `flat`).

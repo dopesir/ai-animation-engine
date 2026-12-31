@@ -78,32 +78,45 @@
    "on": "0.start",
    "plus": -0.4,
    "sfx": "sea",
-   "gain": 0.12,
-   "pan": 0,
-   "name": "the sea he hears",
+   "gain": 0.1,
    "args": [
     3.0
    ]
   },
   {
+   "on": "0.start",
+   "plus": 0.5,
+   "sfx": "cloth",
+   "gain": 0.18
+  },
+  {
+   "on": "1.start",
+   "plus": 0.3,
+   "sfx": "creak_2",
+   "gain": 0.1
+  },
+  {
    "on": "2.start",
    "plus": -0.2,
    "sfx": "sea",
-   "gain": 0.12,
-   "pan": 0,
-   "name": "the sea he hears",
+   "gain": 0.1,
    "args": [
     2.6
    ]
   },
   {
+   "on": "2.start",
+   "plus": 0.35,
+   "sfx": "cloth",
+   "gain": 0.2
+  },
+  {
    "on": "3.start",
    "plus": 0.6,
-   "sfx": "bell",
-   "gain": 0.1,
-   "pan": 0,
-   "name": "the ship's bell"
+   "sfx": "small_bell",
+   "gain": 0.16
   }
  ],
- "music": []
+ "music": [],
+ "place": "room_day"
 }

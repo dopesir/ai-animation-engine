@@ -73,33 +73,40 @@
  ],
  "cues": [
   {
+   "on": "0.start",
+   "plus": 0.8,
+   "sfx": "tap",
+   "gain": 0.16
+  },
+  {
    "on": "1.start",
    "plus": 0,
-   "sfx": "noise",
-   "gain": 0.06,
-   "pan": 0,
-   "name": "steam",
-   "args": [
-    2.0,
-    900,
-    6000
-   ]
+   "sfx": "match_fire",
+   "gain": 0.22
+  },
+  {
+   "on": "2.start",
+   "plus": 0.1,
+   "sfx": "drops",
+   "gain": 0.2
+  },
+  {
+   "on": "2.start",
+   "plus": 0.7,
+   "sfx": "drops",
+   "gain": 0.22
   },
   {
    "on": "3.start",
    "plus": 0.1,
-   "sfx": "tap",
-   "gain": 1.0,
-   "pan": 0,
-   "name": "pop"
+   "sfx": "punch",
+   "gain": 0.4
   },
   {
    "on": "3.start",
    "plus": 0.14,
-   "sfx": "flutter",
-   "gain": 0.2,
-   "pan": 0,
-   "name": "the pieces fly"
+   "sfx": "drops",
+   "gain": 0.25
   }
  ],
  "music": [
@@ -121,5 +128,15 @@
     ]
    ]
   }
+ ],
+ "place": [
+  [
+   "room",
+   1
+  ],
+  [
+   "machine",
+   0.3
+  ]
  ]
 }
