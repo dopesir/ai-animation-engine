@@ -53,7 +53,7 @@ def build(scene, out):
     os.makedirs(out, exist_ok=True)
     tmp = tempfile.mkdtemp(dir=out)
     lang = scene.get("language", "en")                               # "hi" = Hindi: text in Devanagari, voices hf_alpha hf_beta (women) hm_omega hm_psi (men)
-    jobs = [{"say": p.get("say", p["text"]), "voice": scene["voices"][p["who"]], "speed": p.get("speed", 1.0), "lang": "en-gb" if lang == "en" else lang, "out": p.get("wav") or os.path.join(tmp, f"{i}.wav")} for i, p in enumerate(scene["phrases"])]  # "wav": a take from act.py
+    jobs = [{"say": p.get("say", p["text"]), "voice": scene["voices"][p["who"]], "speed": p.get("speed", 1.0), "lang": "en-gb" if lang == "en" else lang, "out": p.get("wav") or os.path.join(tmp, f"{i}.wav")} for i, p in enumerate(scene["phrases"])]  # "wav": a take from act.py, or a recording of the person (any format, one file for each sentence)
     with open(os.path.join(tmp, "j.json"), "w", encoding="utf-8") as f:
         json.dump([j for j, p in zip(jobs, scene["phrases"]) if not p.get("wav")], f)
     subprocess.run([KOKORO, os.path.join(HERE, "say.py"), os.path.join(tmp, "j.json")], check=True)
@@ -61,9 +61,12 @@ def build(scene, out):
     model, at, parts, lines, words, caps, sure = WhisperModel(EAR.get(lang, "small"), device="cpu", compute_type="int8"), 0.0, [], [], [], [], []
     for i, p in enumerate(scene["phrases"]):
         w = os.path.join(tmp, f"{i}c.wav")
-        ff(jobs[i]["out"], w, VOICE_CHAIN + ((lambda x: f",aresample={SR},asetrate={int(SR * x)},aresample={SR},atempo={1 / x:.4f}" if __import__("sys").platform == "darwin" else f",rubberband=pitch={x:.4f}")(2 ** (p['pitch'] / 12)) if p.get("pitch") else ""))
+        own = bool(p.get("wav")) and "takes" not in p["wav"].replace("\\", "/").split("/")                   # somebody spoke this into a phone: take the room noise out
+        ff(jobs[i]["out"], w, ("afftdn=nr=14:tn=1," if own else "") + VOICE_CHAIN + ((lambda x: f",aresample={SR},asetrate={int(SR * x)},aresample={SR},atempo={1 / x:.4f}" if __import__("sys").platform == "darwin" else f",rubberband=pitch={x:.4f}")(2 ** (p['pitch'] / 12)) if p.get("pitch") else ""))
         x = wavfile.read(w)[1].astype(float)
         on = np.where(np.abs(x) > .012 * np.abs(x).max())[0]
+        if own:                                                       # quiet noise before and after the words is no speech: measured against the noise of this recording, not against silence
+            e = np.sqrt(np.convolve(x ** 2, np.ones(720) / 720, "same")); on = np.where(e > max(.03 * e.max(), min(3 * np.percentile(e, 5), .15 * e.max())))[0]
         x = x[max(0, on[0] - 480):on[-1] + 2400]
         x *= .11 / (np.sqrt((x[np.abs(x) > .02 * np.abs(x).max()] ** 2).mean()) + 1e-9) * p.get("loud", 1.0)      # every phrase equally loud before the acting
         x[-1200:] *= np.linspace(1, 0, 1200)
