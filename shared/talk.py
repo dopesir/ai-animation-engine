@@ -137,6 +137,9 @@ def report(folder):
         bad += [("somebody who listened", y) for y in x.get("faults") or []]
     if seen and not os.path.exists(os.path.join(folder, "listen.json")) and glob.glob(os.path.join(folder, "*.mp4")):
         bad.append(("not checked", "nobody has listened with a proof yet: python shared/listen.py FOLDER FILM"))
+    films = sorted((f for f in glob.glob(os.path.join(folder, "*.mp4")) if os.path.basename(f) != "flow.mp4"), key=os.path.getmtime)
+    if films and not any(not x.get("before") and x.get("film") == os.path.basename(films[-1]) for x in load(os.path.join(folder, "improve.json"), []) or []):
+        bad.append(("not judged", "nobody else has looked at this film. FIRST: python shared/improve.py " + films[-1] + ", repair what stops a viewer, THEN show it. What the person sees first shall be your second try, not your first"))
     if not seen:
         print("NOTHING IN THIS FOLDER HAS BEEN CHECKED. Do not say it is good and do not say it is finished. Check it first (AGENTS.md part 3), or say plainly: \"I have not checked this yet.\""); return 1
     print("\nWHAT IS GOOD"); print("\n".join(f"  + {x}" for x in good) or "  nothing was praised")

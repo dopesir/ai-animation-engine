@@ -229,6 +229,10 @@ def stills(folder, times="", out=None):
     w = 300 if s["size"][0] < s["size"][1] else 520
     h, cols = w * s["size"][1] // s["size"][0], min(6 if w == 300 else 3, len(got))
     sheet = Image.new("RGB", (w * cols, (h + 18) * -(-len(got) // cols)), "#111")
+    box = os.path.join(folder, "stills"); shutil.rmtree(box, ignore_errors=True); os.makedirs(box)
+    for t, jpg, _ in got:                                                 # large, for the judge: improve.py before FOLDER
+        with open(os.path.join(box, f"at_{t:05.2f}.jpg"), "wb") as q:
+            q.write(jpg)
     for i, (t, jpg, _) in enumerate(got):
         x, y = i % cols * w, i // cols * (h + 18)
         sheet.paste(Image.open(io.BytesIO(jpg)).resize((w - 4, h)), (x, y + 18))
@@ -250,6 +254,8 @@ def film(folder, out=None):
     data, a = voice(folder), time.time()
     if data["silent"]:
         sys.exit("no sound yet: any_style.py sound FOLDER comes first, the picture follows the voice")
+    import improve
+    improve.may_film(folder)                                              # the look of a stranger before the film
     n = round(data["total"] * FPS)
     with scratch(folder) as frames:
         rows = spread(folder, data, s["size"], [f / FPS for f in range(n)], frames)

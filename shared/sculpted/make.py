@@ -338,6 +338,8 @@ def peaks(mp4, most=-1.1):
 def film(folder, height="1920"):
     if height not in ("720", "1280", "540"):
         sys.path.insert(0, HERE); sys.modules.setdefault("make", sys.modules[__name__]); import proof, worlds; worlds.may_film(folder); proof.may_film(folder)
+        if os.path.exists(os.path.join(HERE, "..", "improve.py")):                                      # the look of a stranger before hours of drawing
+            sys.path.insert(0, os.path.join(HERE, "..")); import improve; improve.may_film(folder)
     fine = speed(folder); T, look = timeline(folder), style(folder).get("look"); pct = {"720": 67, "1280": 67, "540": 50}.get(height, 100); n = int(round(T["duration_s"] * PPS)); out = os.path.join(folder, f"pics_{pct}" + ("_24" if PPS == 24 else "")); os.makedirs(out, exist_ok=True); t0 = time.time()
     sys.path.insert(0, HERE); names = [f"{i:04d}" for i in range(n)]; raw = out + "/raw" if look else out
     todo = [(k, i / PPS) for i, k in enumerate(names) if not os.path.exists(f"{out}/{k}.png")]
