@@ -161,7 +161,9 @@ def keep(folder, name):
     name = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_"); own = json.load(open(OWN, encoding="utf-8")) if os.path.exists(OWN) else {}
     if not name or name.isdigit() or name in own:
         sys.exit("take another name (letters, not used yet): " + ", ".join(own))
-    s = json.load(open(os.path.join(folder, "style.json"))); card = os.path.join(folder, "STYLE_CARD.md"); O = ours(folder)
+    s = json.load(open(os.path.join(folder, "style.json"))); card = os.path.join(folder, "STYLE_CARD.md"); O = ours(folder); loop = os.path.join(folder, "loop.json")
+    if os.path.exists(loop) and json.load(open(loop, encoding="utf-8"))["state"] != "done":
+        sys.exit("NOT KEPT: this style rests or is still being worked on. Only what is good becomes part of the engine: python shared/loop.py next " + folder)
     if os.path.exists(card) and re.search(r"->\s*$", open(card, encoding="utf-8").read(), re.M):
         sys.exit("the style card still has empty lines: whoever uses this style later needs them")
     shutil.copy(os.path.join(folder, "scene.py"), os.path.join(EX, name + ".py")); q = json.load(open(os.path.join(folder, "sound_scene.json"), encoding="utf-8")); [p.pop("wav", None) for p in q["phrases"]]; json.dump(q, open(os.path.join(EX, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -12,6 +12,15 @@ Every style somebody hands over is tried, by you, with this engine. Nobody else 
 4. **Show it**, also when it is not there yet: `beside.jpg`, what is matched, what is not, what you would try next. the user decides, not you.
 A try that failed is written down in the card under "Not matched", so that the next one starts there.
 
+## One style, one day (31 December 2026)
+A face was worked on for two days and everything else stood still. Therefore every style goes through `shared/loop.py`, and it has **24 hours**.
+1. **Will it fit into a day?** Split the look into parts (step 1 and 2 above) and count what is really missing. Nothing or one thing: yes. Two: only if both are simple shapes or light. Three and more, or one of these: a face very close, fur, living things in the microscope, cloth that moves, two bodies that touch: **no.** Then take the ONE part it lives on and make that alone, today. Tomorrow the style is a day smaller.
+2. `loop.py start FOLDER "what it shall become" --missing "part; part"`.
+3. **The loop:** draw, look, judge, compare, then `loop.py next FOLDER`. It counts for you and says one of four things: go on from the best version; take another way (two tries without a gain); ask outside (four); stop (six, or the day is over). You go round by yourself, nobody has to push you.
+4. **The person says something?** `loop.py said FOLDER "their words"`, at once. It stands above every judge until you have done it and shown it.
+5. **Passed:** `loop.py done FOLDER "what the engine can do now"`, show it, and after the yes `make.py keep`. **Not passed:** it RESTS. `PARKED.md` holds how far it came, what helped, what did not. It is not built in, nobody polishes it, until the person wants it again. That is no shame and you say it plainly.
+6. The AI plan has little limit left? Do not begin a style. Do something small, or wait for the refill.
+
 ## What a style IS
 A style is not a colour filter. It is five decisions that never change inside one film:
 1. **What is the world made of** (clay, cut paper, felt, ink lines, lacquer).

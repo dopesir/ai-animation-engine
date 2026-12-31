@@ -65,6 +65,8 @@ def hello():
     print(f"Faults I learned from: {len(lessons)}" + (f", the newest: {lessons[0][:160]}" if lessons else ""))
     if films:
         print(f"The last film: {os.path.relpath(films[-1], ROOT)} -> python shared/talk.py report {os.path.relpath(os.path.dirname(films[-1]), ROOT)}")
+    print("\nSTYLES IN WORK AND STYLES THAT REST (do not offer a resting one as if it were ready)", flush=True)
+    subprocess.run([sys.executable, os.path.join(HERE, "loop.py"), "list"], stdin=subprocess.DEVNULL)
     print("\nWHAT IS MISSING ON THIS COMPUTER, AND WHAT IS REALISTIC TODAY")
     subprocess.run([sys.executable, os.path.join(HERE, "engine.py"), "level"], stdin=subprocess.DEVNULL)
     print("\nTHEN ASK, at most three things: what is the video about, who watches it and what shall they feel, which language. Name one style and one second choice with a reason from THEIR story.")

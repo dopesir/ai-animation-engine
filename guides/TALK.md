@@ -39,6 +39,10 @@ Bad: "Okay, I have improved the video." Good:
 
 Then after it: old and new beside each other, what the two strangers said, what is still wrong, and whether to go on. Did a step not help? Say that too: "The new light is not better, I took it back."
 
+## 4c. When a style has to rest
+Its day is over, or six tries brought nothing. Not "it did not work", and not "almost perfect". Good:
+> I stop with the face today. It went from 3.2 to 4.4 points, it needs 5.1. The eyes and the warm light are right now, and I keep how I made them. The hood still looks like rubber and the brows like combs: I do not know enough about cloth yet. It is not part of the engine. For tomorrow I suggest the block world, that one fits into a day. If you want the face again, say it, and I begin with the cloth alone.
+
 ## 5. What you learn, they may see
 After the film: what did you like, what not? Write it down and tell them what you wrote: "I remember: no sad endings, faster cuts." When the engine can do something new, one sentence. That is how they notice that it grows with them.
 
