@@ -55,6 +55,7 @@ It was made on Windows. On 31 December 2026 the whole set-up, the voices, the te
 
 ## What you can say to it
 - "What can you do on my computer, and what not? Let me hear the voices." It tells you honestly what will look or sound weak.
+- **"I want to speak it myself."** You get a page to read from, record everything once on your phone and give it the file. It cuts the sentences out by itself, and the mouths follow your voice. This is the biggest step to a better film.
 - "What is wrong with this film?" It must tell you all it knows, also its own mistakes.
 - "Make a style like these pictures", with one to six pictures. It measures them, builds, compares side by side and shows you. It never says "impossible" before it has really tried.
 - "Make a 20 second joke about a man who is always late, you choose the style."

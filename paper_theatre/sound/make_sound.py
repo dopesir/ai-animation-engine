@@ -158,6 +158,7 @@ def build(scene, out):
             played.append({"t": round(s + b * m.get("beat", .3), 3), "note": nn, "g": g})
     at_ = lambda c: 0.0 if c["on"] == "start" else when(c)
     ground = PL.beds(scene, total, at_)                                                 # where we are, under everything
+    tune = PL.tune(scene, total, at_)                                                    # "track": a real piece of music
     missing = PL.thin(scene, cues, [q["t"] for q in played], total)
     # 31 Dec: a stranger with headphones heard thin voices, hissing sounds and dead silence between the sentences ("a cheap demo"). So: the hiss and the
     # rumble of calculated sounds are taken off, all three stand in ONE room, and the air of that room never stops. "air": 0 in the scene = really silent.
@@ -166,7 +167,7 @@ def build(scene, out):
     air = np.stack([F.air(total)[:n] for _ in (0, 1)], 1) * scene.get("air", 1.0) * .0045
     env = np.convolve(np.abs(vo).max(1), np.ones(4800) / 4800, "same")
     duck = 1 - .45 * np.clip(env * 9, 0, 1)[:, None]
-    bed = fx * (1 - 1.1 * (1 - duck)) + mu * duck + ground * .0140 * scene.get("place_gain", 1.0) * (1 - .35 * (1 - duck) / .45)      # the place steps back a little while somebody speaks
+    bed = fx * (1 - 1.1 * (1 - duck)) + mu * duck + ground * .0140 * scene.get("place_gain", 1.0) * (1 - .35 * (1 - duck) / .45) + tune * .0200 * (1 - .5 * (1 - duck) / .45)      # the place steps back a little while somebody speaks
     pause = env < .02 * env.max()                                                        # is the background really heard where nobody speaks?
     if not scene.get("quiet_on_purpose") and pause.sum() > .4 * SR:
         low = 20 * np.log10(np.sqrt((bed[pause] ** 2).mean()) / np.sqrt((vo[env > .1 * env.max()] ** 2).mean()) + 1e-9)

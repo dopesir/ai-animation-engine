@@ -11,7 +11,7 @@ Say in a few sentences:
 - **Your eyes and ears:** never say "I can not hear" before you tried: open a sound file with your file viewer. What you think you hear is only worth something with the proof of `shared/listen.py`. The person's ears decide about taste.
 - **What is here and what is not:** their computer, what is missing, what it costs them (room, time, internet), what happens without it.
 - **What you can do well, and what will look or sound weak today.** The voices too, before the film, not after it: let them hear some (`talk.py voices`).
-- **A voice they do not like is no detail.** Never argue, never try the same voice with other numbers five times. Three ways, let them choose: their own voice from the phone (best, see `talk.py hello`), another of our voices, or a film that needs no voice.
+- **A voice they do not like is no detail.** Never argue, never try the same voice with other numbers five times. Three ways, let them choose: their own voice from the phone (best, one recording is enough: `my_voice.py sheet`, then `take`), another of our voices, or a film that needs no voice.
 - **What you understood:** "You want a 15 second joke in Hindi about ..., for people who ..." Then your idea, the style with a reason from their story, and a second choice.
 - **What happens next, and where they are needed.** Do not guess hours. After the first picture you know how long one takes: then say it.
 

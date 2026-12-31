@@ -1,10 +1,11 @@
 """Where are we, and what does one hear happen? Real recordings, free for everything. (31 December 2026)
 
     python paper_theatre/sound/places.py                      all places and all sounds
-    python paper_theatre/sound/places.py hear NAME out.wav     listen to one place (12 s) or one sound
+    python paper_theatre/sound/places.py hear NAME out.wav     listen to one place or piece of music (12 s) or one sound
 
 In sound_scene.json:   "place": "tea_stall_night"            one of PLACES, or your own mixture: "place": [["market", 0.6], ["rain", 0.4]]
 Moves the film somewhere else? "place": [{"from": "start", "is": "street_night"}, {"from": "3.start", "is": "room_day"}]
+"track": "lofi_tea"        real music under the whole film. Or {"is": "lofi_tea", "gain": 1, "from": "2.start", "to": "5.end", "skip": 12}  (skip: begin inside the piece)
 "cues": what one SEES happen is also heard, exactly then: {"on": "2.start", "plus": 0.1, "sfx": "pour", "gain": 0.3}
         a long sound cut to length: "args": [1.5]. The same sound twice takes another recording by itself. One certain take: "sfx": "cloth_2".
 
@@ -27,6 +28,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BOX = os.path.join(ROOT, "assets", "sounds")
 KIND = (".wav", ".mp3", ".flac", ".ogg")
 _turn, _kept = {}, {}
+TUNES = os.path.join(ROOT, "assets", "music")
+MUSIC = {"ambient_piano": "piano, no beat: the safest under a long voice", "contemplation": "floating, no melody", "calm_loop": "calm, short", "lofi_tea": "calm with a pulse, explaining", "lofi_chill_loop": "relaxed", "lofi_lobby": "waiting, gentle",
+         "cozy_acoustic": "warm, friendly guitar", "emotional_piano_loop": "a personal story, an ending", "inspiring_orchestral": "sunrise, a big result", "tension_soft": "dark and quiet: something is wrong", "tension_22s": "a problem, a countdown",
+         "energetic_22s": "happy and fast, a hook", "energetic_jazz_funk": "lively, a montage; not under much talking", "funky_house": "fast, advertising; not under much talking", "happy_clap_17s": "light, funny, clapping"}
 
 LAYERS = {"crickets": "night insects", "night": "open land at night", "birds": "a wood by day", "stream": "a small river", "market": "a covered market, many people", "crowd": "a restaurant", "cars": "a road",
           "street": "a lively street", "town_night": "a town at night", "boiling": "water comes to the boil", "fire": "a fireplace", "room": "a quiet flat, windows closed", "wind": "wind", "rain": "summer rain", "rain_window": "rain on glass",
@@ -137,6 +142,23 @@ def beds(scene, total, when):
     return out
 
 
+def tune(scene, total, when):
+    """A real piece of music under the film, loudness 1. Loops softly, comes and goes softly."""
+    q = scene.get("track"); n = int(total * SR); out = np.zeros((n, 2))
+    if not q:
+        return out
+    q = {"is": q} if isinstance(q, str) else q; f = [f for f in glob.glob(os.path.join(TUNES, q["is"] + ".*")) if f.lower().endswith(KIND)]
+    if not f:
+        sys.exit(f"no music called \"{q['is']}\". There is: {', '.join(MUSIC)}. Another piece: free for everything (CC0), as assets/music/NAME.ogg, with its source in assets/music/SOURCES.md")
+    at = lambda k, usual: usual if q.get(k, "start" if k == "from" else "end") in ("start", "end") else when({"on": q[k]})
+    a, b = int(at("from", 0) * SR), min(n, int(at("to", total) * SR)); x = read(f[0], 2)[int(q.get("skip", 0) * SR):]
+    if b - a < SR or len(x) < 3 * SR:
+        sys.exit("\"track\": less than a second is left of the music. Look at from, to and skip")
+    x = _long(x, b - a).copy(); x /= np.sqrt((x ** 2).mean()) + 1e-9
+    i, o = min(len(x) // 4, int((.05 if a == 0 else .6) * SR)), min(len(x) // 3, int(1.2 * SR)); x[:i] *= np.linspace(0, 1, i)[:, None]; x[-o:] *= np.cos(np.linspace(0, np.pi / 2, o))[:, None]
+    out[a:b] = x * q.get("gain", 1); return out
+
+
 LONG = 5.0                                       # seconds without a single sound that happens
 
 
@@ -145,8 +167,8 @@ def thin(scene, cues, notes, total):
     if scene.get("quiet_on_purpose"):
         return []
     long_ones = {*LAYERS, "bloodflow"}; bad = []
-    if not (any(scene.get(k) for k in ("place", "rain", "sea", "wind")) or any(c["sfx"] in long_ones for c in cues)):
-        bad.append("no place: one hears only voices in an empty room. Add \"place\"")
+    if not (any(scene.get(k) for k in ("place", "track", "rain", "sea", "wind")) or any(c["sfx"] in long_ones for c in cues)):
+        bad.append("no place: one hears only voices in an empty room. Add \"place\" (a film that only explains may have a \"track\" instead)")
     at = sorted([0.0, *[c["t"] for c in cues if c["sfx"] not in long_ones], *notes, total]); gap, a = max((b - a, a) for a, b in zip(at, at[1:]))
     if gap > LONG:
         bad.append(f"nothing is heard happening for {gap:.1f} s from second {a:.1f}: which hand, foot, door, cup, cloth moves there? Give it its sound")
@@ -157,8 +179,9 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace"); a = sys.argv[1:]
     if a[:1] == ["hear"] and len(a) == 3:
         from scipy.io import wavfile
-        x = bed(a[1], 12) * .12 if a[1] in PLACES else bed([[a[1], 1]], 12) * .12 if a[1] in LAYERS else np.stack([one(a[1])] * 2, 1) * .6
+        x = tune({"track": a[1]}, 12, None) * .12 if a[1] in MUSIC else bed(a[1], 12) * .12 if a[1] in PLACES else bed([[a[1], 1]], 12) * .12 if a[1] in LAYERS else np.stack([one(a[1])] * 2, 1) * .6
         wavfile.write(a[2], SR, np.clip(x, -1, 1).astype(np.float32)); print(a[2]); sys.exit()
     print("PLACES (\"place\": NAME)\n" + "\n".join(f"  {n:<16} {w}" for n, (w, _) in PLACES.items()))
     print("\nLAYERS for your own mixture\n  " + "; ".join(f"{n} ({w})" for n, w in LAYERS.items()))
+    print("\nMUSIC (\"track\": NAME), real pieces, free for everything\n" + "\n".join(f"  {n:<22} {w}" for n, w in MUSIC.items()))
     print("\nSOUNDS THAT HAPPEN (\"sfx\": NAME), all recorded\n  " + ", ".join(f"{n} ({len(takes(n))})" if len(takes(n)) > 1 else n for n in names()))

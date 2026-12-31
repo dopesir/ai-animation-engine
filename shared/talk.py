@@ -57,10 +57,10 @@ def hello():
     else:
         need = "6.7 GB, and need a Mac with 16 GB memory" if sys.platform == "darwin" else "9 GB, and need an NVIDIA card with 6 GB"
         print("Only the simple voices are here: every word is clear, but they READ, they do not act. That is the first thing people dislike in a film. The acting voices are free, " + need + ". Say this BEFORE the film is made, not after it.")
-    print("HINDI IS THE WEAKEST: people who speak it say these voices are not good. Do not praise them. For a Hindi film, and whenever a voice is not liked, offer this first: the person speaks the lines into their phone, "
-          "one file for each sentence, in a quiet room. It costs nothing and beats every voice we have. Put each file into its phrase in sound_scene.json as \"wav\": \"PATH\"; room noise and pauses are cut off, mouths and captions follow. "
+    print("HINDI IS THE WEAKEST: people who speak it say these voices are not good. Do not praise them. For a Hindi film, and whenever a voice is not liked, offer this first: THEIR OWN VOICE. One recording on the phone, "
+          "all sentences in one go, stumbles do not matter. It costs nothing and beats every voice we have. python shared/my_voice.py sheet FOLDER makes a page to read from, python shared/my_voice.py take FOLDER RECORDING cuts it and puts it into the film; mouths and captions follow. "
           "Only their own voice, or somebody's who said yes. They do not want to speak? Then a story that works with pictures, sounds and words on the screen, without any voice.")
-    print("Places (a market, rain, a night street, a room) and what happens (steps, doors, cups, coins, cloth) are real recordings, free for everything: python paper_theatre/sound/places.py. Music is calculated: simple, but nobody else owns it.\nOffer: \"Shall I let you hear the voices first?\" -> python shared/talk.py voices \"A SENTENCE OF THEIR STORY\"")
+    print("Places (a market, rain, a night street, a room) and what happens (steps, doors, cups, coins, cloth) are real recordings, free for everything: python paper_theatre/sound/places.py. There are 15 real pieces of music too, also free (\"track\"); single notes can still be calculated.\nOffer: \"Shall I let you hear the voices first?\" -> python shared/talk.py voices \"A SENTENCE OF THEIR STORY\"")
     likes, lessons = notes("TASTE.md"), notes("LESSONS.md")
     films = sorted((f for f in glob.glob(os.path.join(MINE, "*", "*.mp4")) if os.path.basename(f) != "flow.mp4"), key=os.path.getmtime)
     print("\nWHAT I REMEMBER")

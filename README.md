@@ -17,6 +17,7 @@ It shows what it needs, asks once, and installs it (2 to 12 GB, all free). Then 
 ## Honest words
 - It is as good as the AI that drives it: take the strongest model you have, one that can see pictures.
 - The first film is a first try. Two or three rounds of "make it better" are normal.
+- The voices of the kit read rather than act. Your own voice from the phone is better than all of them, in Hindi by far: say "I want to speak it myself".
 - It is made, not filmed: no real faces, no known figures, voices or songs. No picture AI is used.
 - Tested on Windows 11 with an NVIDIA card, and on a Mac with an Apple chip. Not on Linux, not on Intel Macs.
 

@@ -33,4 +33,22 @@
 | `cliprig.zip` | MIT | long video in, tall clips out ([page](https://github.com/codingwolf-at/cliprig)) | the clip engines learned from it |
 | `gta6-stream-clipper.zip` | MIT | tall clips from a game stream ([page](https://github.com/jutsuhq/gta6-stream-clipper)) | the clip engines learned from it |
 
+## Added on 31 December 2026: motion graphics, more looks, more materials
+Only their code and texts are in here; pictures, films and sounds were left out, the page has them.
+
+| File | Licence | What it is | What for |
+|---|---|---|---|
+| `bang-motion.zip` | MIT | titles, product films, moving words: how a motion designer thinks, with ready examples (partly in Indonesian) ([page](https://github.com/bangtutorial/bang-motion)) | motion graphics |
+| `motion-skills.zip` | MIT | ten short guides: moving numbers and charts, name plates over a film, explaining films ([page](https://github.com/iart-ai/motion-skills)) | motion graphics; the easiest to begin with |
+| `motioncool.zip` | MIT | six complete looks for explaining films (its figure "Yazai" is not free and is not in here) ([page](https://github.com/Jackywxsz/motioncool)) | explaining films |
+| `hyperframes.zip` | Apache 2.0 | a large tool for films made of web pages: its guides, skills and movement rules ([page](https://github.com/heygen-com/hyperframes)) | to look up transitions, captions, timing |
+| `VideoRSI-code.zip` | Apache 2.0 | an AI that watches its own film and repairs it, round after round ([page](https://github.com/Steller-Chen/VideoRSI-code)) | to learn how to improve a film |
+| `BB-Video.zip` | MIT | whiteboard films, explaining a task, films about a product ([page](https://github.com/BubbleBrainBB/BB-Video)) | explaining films |
+| `claude-drawing-skill.zip` | MIT | 83 painted looks, all by code: ink, oil, watercolour, gouache, crayon ([page](https://github.com/cloveric/claude-drawing-skill)) | for a new drawn style |
+| `glsl-studies.zip` | MIT | more than a thousand materials and natural things as small programs: skin, fur, fire, cloth, ice, food, rust. Keep its THIRD_PARTY_NOTICES ([page](https://github.com/gokayfem/glsl-studies)) | for surfaces and close-ups |
+| `neon-zenith.zip` | MIT | a city at night in the rain one can fly through (three.js) ([page](https://github.com/billpwchan/neon-zenith)) | for rain, signs, city light |
+| `pixel-worlds.zip` | MIT | small floating 3D worlds, drawn or as pixels ([page](https://github.com/aimrdy/pixel-worlds)) | for a new style |
+| `water-world.zip` | MIT | a lagoon with domes, bridges and clear water ([page](https://github.com/iamtechartist/water-world)) | for water |
+| `Block-On.zip` | MIT | turns any 3D shape into blocks (Blender) ([page](https://github.com/BrendanParmer/Block-On)) | for block worlds |
+
 Also inside the engine: scanned materials and old things from [Poly Haven](https://polyhaven.com) (CC0) in `assets/polyhaven`, for sculpted places: `surface("worn_planks")`, `thing("brass_pot_01")` in `shared/sculpted/assets.py`.

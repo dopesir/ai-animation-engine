@@ -78,6 +78,42 @@ We cut them, made them equally loud and saved them small. A video platform claim
 | match_fire | 3322 |
 | drops | 1382 |
 
+## For signs, numbers and screens
+Also CC0 1.0, from [Kenney](https://kenney.nl) and [OpenGameArt](https://opengameart.org), collected by the makers of `agent-video-editor`. Only for drawn things that appear, count or are pressed, not for hands and feet.
+
+| Name | From |
+|---|---|
+| appear | Kenney (kenney.nl), interface-sounds pack, file maximize_001.ogg |
+| click | Kenney (kenney.nl), ui-audio pack, file mouseclick1.ogg |
+| ding | "Pleasing Bell Sound Effect" by Spring Spring on OpenGameArt.org, file pleasing-bell.wav |
+| error_1 | Kenney (kenney.nl), interface-sounds pack, file error_004.ogg |
+| error_2 | Kenney (kenney.nl), interface-sounds pack, file error_006.ogg |
+| fanfare | "Classic fanfare lick" by fvcalderan on OpenGameArt.org, file fanfare_3.ogg |
+| notification_1 | Kenney (kenney.nl), interface-sounds pack, file glass_001.ogg |
+| notification_2 | Kenney (kenney.nl), interface-sounds pack, file bong_001.ogg |
+| paper_crumple | "Various Paper Sound Effects" by Luckius on OpenGameArt.org, file WAV/Paper Crushed - 1.wav (from sounds_6.zip |
+| paper_rip | "Various Paper Sound Effects" by Luckius on OpenGameArt.org, file WAV/Paper Ripped - 1.wav (from sounds_6.zip) |
+| pencil | "Pencil Sounds" by AntumDeluge on OpenGameArt.org, file ogg/pencil_write.ogg (from pencil.zip) |
+| pizzicato | Kenney (kenney.nl), music-jingles pack, file jingles_PIZZI07.ogg |
+| pop_1 | Kenney (kenney.nl), interface-sounds pack, file drop_002.ogg |
+| pop_2 | Kenney (kenney.nl), interface-sounds pack, file pluck_001.ogg |
+| purchase | "Purchasing Sound Effect" by Spring Spring on OpenGameArt.org, file snd_purchase_0.wav |
+| question | Kenney (kenney.nl), interface-sounds pack, file question_002.ogg |
+| riser | original, synthesized for this library, dedicated to CC0 |
+| sax | Kenney (kenney.nl), music-jingles pack, file jingles_SAX07.ogg |
+| scroll | Kenney (kenney.nl), interface-sounds pack, file scroll_001.ogg |
+| select_1 | Kenney (kenney.nl), interface-sounds pack, file select_003.ogg |
+| select_2 | Kenney (kenney.nl), interface-sounds pack, file select_006.ogg |
+| success_1 | Kenney (kenney.nl), interface-sounds pack, file confirmation_002.ogg |
+| success_2 | Kenney (kenney.nl), interface-sounds pack, file confirmation_004.ogg |
+| thud_1 | Kenney (kenney.nl), impact-sounds pack, file impactSoft_heavy_000.ogg |
+| thud_2 | Kenney (kenney.nl), impact-sounds pack, file impactSoft_heavy_002.ogg |
+| toggle | Kenney (kenney.nl), interface-sounds pack, file toggle_001.ogg |
+| unfold | Kenney (kenney.nl), interface-sounds pack, file maximize_004.ogg |
+| win_1 | "Win Jingle" by Fupi on OpenGameArt.org, file WinGrandPiano.wav (from winjingle.zip) |
+| win_2 | "Win Jingle" by Fupi on OpenGameArt.org, file WinVibraphone.wav (from winjingle.zip) |
+| win_3 | "Win Jingle" by Fupi on OpenGameArt.org, file WinStrings.wav (from winjingle.zip) |
+
 Checked before they came in: nobody can be understood, no music (a street full of car horns and a bar with single voices were thrown out).
 
 Your own recording: `NAME.ogg` here, free (public domain, CC0 or made by you), one line in this table. Then `"sfx": "NAME"` works.
