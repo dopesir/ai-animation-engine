@@ -62,14 +62,14 @@ def tin_lamp(at, drop=.2, r=.105, energy=6.5):
     L.lathe("shade_in", [(r * .97, .001), (r * .88, .019), (r * .58, .045), (r * .2, .060), (0, .061)], inn, at, 44, 0)
     L.lathe("bulb", [(0, -.030), (.014, -.027), (.023, -.012), (.021, .006), (.012, .022), (.010, .040)], bulb, at, 24, 0)
     L.tube("cable", [(x, y, z + .105), (x + .004, y, z + .105 + drop / 2), (x, y, z + .105 + drop)], [.0035] * 3, S.plain("Cable", "#17130f", .7))
-    halo((x, y - .03, z - .012), r * 3.1)
+    halo((x, y - .03, z - .012), r * 3.1, strong=.22); far = halo((x, y - .03, z - .012), r * 3.1, strong=.75); far["lamp_at"], far["lamp_r"] = (x, y - .03, z - .012), r * 3.1       # the strong one moves behind the people: stage.halos()
     l = bpy.data.lights.new("lamp", "POINT"); l.energy, l.color, l.shadow_soft_size = energy, (1, .60, .26), .045; o = bpy.data.objects.new("lamp", l); bpy.context.scene.collection.objects.link(o); o.location = (x, y, z - .045)
     return o
 
 
 def halo(at, r, colour="#ff9a38", strong=.85):
     """The glow in the evening air round a lamp; always turned to the camera."""
-    m, t, b = S._new("Halo_" + colour)
+    m, t, b = S._new(f"Halo_{colour}_{strong}")
     if t:
         n = S.N(t); t.nodes.remove(b); co = n.add("SeparateXYZ"); n.link(n.add("TexCoord").outputs["Object"], co.inputs[0]); q = lambda op, a, c: _m(n, op, a, c)
         d = q("POWER", q("ADD", q("MULTIPLY", co.outputs[0], co.outputs[0]), q("MULTIPLY", co.outputs[1], co.outputs[1])), .5); f = q("MULTIPLY", q("POWER", q("MAXIMUM", q("SUBTRACT", 1.0, d), 0.0), 2.6), strong)

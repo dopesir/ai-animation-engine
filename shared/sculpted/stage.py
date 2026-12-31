@@ -155,6 +155,15 @@ def seen(people):
                 hid[ob.name] = hid.get(ob.name, 0) + 1
         if sum(hid.values()) >= 2 and inside > .5:
             bad.append(f"{n}: the face is covered by {max(hid, key=hid.get)}")
+        elif inside > .5 and front > .35 and not p.get("drinks"):                                       # a kettle lifted before the mouth looks as if he drank from it (31 Dec 2026)
+            hm = {}
+            for x, z in ((x, z) for x in (-.022, 0, .022) for z in (mz, mz - .028)):
+                s = M @ Vector((x, -.125, z)); d = s - eye; ok, _, _, _, ob, _ = sc.ray_cast(dg, eye + d.normalized() * .03, d.normalized(), distance=max(.01, d.length - .05))
+                if ok and ob.name not in mine and not ob.hide_render:
+                    hm[ob.name] = hm.get(ob.name, 0) + 1
+            if sum(hm.values()) >= 3:
+                bad.append(f'{n}: {max(hm, key=hm.get)} is in front of the mouth and chin: lower it or move it aside (he drinks, bites or whispers? person["drinks"] = 1)')
+    bad += hands(people, cam, dg)
     for o in bpy.data.objects:                                                                          # painted words must lie ON their board, not in it
         if o.type == "FONT" and o.parent and o.parent.type == "MESH" and not o.hide_render:
             e = o.evaluated_get(dg); me = e.to_mesh(); M = o.matrix_world; n = (M.to_3x3() @ Vector((0, 0, 1))).normalized(); top = max((v.co.z for v in me.vertices), default=0); pts = [M @ v.co for v in me.vertices if v.co.z > top - 1e-5]; pts = pts[::max(1, len(pts) // 40)]; e.to_mesh_clear()
@@ -162,6 +171,57 @@ def seen(people):
             if pts and sunk / len(pts) > .04:
                 bad.append(f'the words "{o.data.body}" sink into their board ({sunk / len(pts):.0%})')
     return rec, bad
+
+
+def hands(people, cam, dg, deep=.009):
+    """Is a hand stuck in something (a counter, a book, another person)? Measured on the drawn shapes. 31 Dec 2026: fingertips came out under a counter for a whole film; every check was green, two strangers saw it at once."""
+    sc = bpy.context.scene; bad = []; box = lambda o: (lambda P: (np.min(P, 0), np.max(P, 0)))([np.array(o.matrix_world @ Vector(c)) for c in o.bound_box])
+    T = [(o, *box(o)) for o in bpy.data.objects if o.type == "MESH" and not o.hide_render and o.visible_get() and len(o.data.polygons) > 5 and not o.get("may_touch")]
+    for n, p in people.items():
+        for side, a in (p.get("arms") or {}).items():
+            own = {a, *a.children_recursive} if a is not None else set(); h = next((o for o in own if "_hand" in o.name and o.type == "MESH" and not o.hide_render), None)
+            if h is None or p.get("_away"):
+                continue
+            e = h.evaluated_get(dg); me = e.to_mesh(); m = len(me.vertices); v = np.empty(m * 3, np.float32); me.vertices.foreach_get("co", v); e.to_mesh_clear(); M = np.array(h.matrix_world); v = (v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])[::max(1, m // 900)]
+            q = world_to_camera_view(sc, cam, Vector(v.mean(0)))
+            if q.z <= 0 or not (-.05 < q.x < 1.05 and -.05 < q.y < 1.05):
+                continue
+            head = {p["head"]["root"], *p["head"]["root"].children_recursive}; lo, hi = v.min(0), v.max(0); worst = (0, 0, "")
+            for o, a0, b0 in T:
+                if o in own or (a0 > hi).any() or (b0 < lo).any():
+                    continue
+                near = v[((v > a0) & (v < b0)).all(1)]
+                if len(near) < 9:
+                    continue
+                ob = o.evaluated_get(dg); W = o.matrix_world; I = W.inverted(); N = W.to_3x3().inverted().transposed(); d = []
+                for x in near:
+                    y = I @ Vector(x); ok, c, nor, _ = ob.closest_point_on_mesh(y); r = Vector(x) - W @ c
+                    if ok and r.length > deep and r.dot((N @ nor).normalized()) < -.85 * r.length and all((q := ob.ray_cast(y, z))[0] and q[2].dot(z) > 0 for z in (nor, -nor, nor.orthogonal())):   # inside = every way out leads through a back side; an open coat or sleeve has no inside
+                        d.append(r.length)
+                d = np.array(d); k = int((d > deep).sum()) if len(d) else 0
+                if k >= 9 and k > worst[0]:
+                    worst = (k, float(np.percentile(d, 95)), o.name)
+            if worst[0]:
+                bad.append(f'{n}: hand {side} is stuck {worst[1] * 100:.1f} cm deep in {worst[2]}. A hand that lies on something: bodies.rest(); meant so? thing["may_touch"] = 1')
+    return bad
+
+
+def halos(cam, people):
+    """The glow of a lamp lies in the air BEHIND the people: a bright veil over dark hair made it look see-through (31 Dec 2026). A quarter of it stays in front."""
+    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); eye = cam.matrix_world.translation; P_ = {o.name for p in people.values() if p.get("root") for o in p["root"].children_recursive}
+    for o in [x for x in bpy.data.objects if x.get("lamp_at")]:
+        at = Vector(o["lamp_at"]); r = o["lamp_r"]; d = at - eye; D = d.length; u = d / D; side = u.cross(Vector((0, 0, 1))).normalized(); up = side.cross(u); far = 1.1
+        for w in (Vector(), side * .6, -side * .6, up * .6, -up * .6):
+            s = at + w * r + u * .16; left = far
+            for _ in range(12):
+                ok, h, _, _, ob, _ = sc.ray_cast(dg, s, u, distance=max(.001, left))
+                if not ok:
+                    break
+                left -= (h - s).length + .002
+                if ob.name in P_ or ob.type == "FONT":
+                    s = h + u * .002; continue
+                far = min(far, (h - (at + w * r)).dot(u)); break
+        far = max(0.0, far - .03); o.location = at + u * far; o.scale = (r * (D + far) / D,) * 3; o.rotation_euler = u.to_track_quat("-Z", "Y").to_euler()
 
 
 def corners(limit=1.6):
@@ -257,7 +317,7 @@ def main():
             if s.get("to"):
                 u = (t - s0) / max(.1, nxt - s0); a, l = a.lerp(Vector(s["to"][0]), u), l.lerp(Vector(s["to"][1]), u)
             aim(cam, a, l, **{k: v for k, v in s.items() if k not in ("at", "look", "to")} | ({"blur": 40} if drawn else {}))
-        bpy.context.view_layer.update(); rec, bad = seen(people); log[i] = {"t": round(t, 3), "people": rec, "bad": bad, "cam": [round(v, 4) for r in cam.matrix_world for v in r][:12] + [round(cam.data.lens, 2)]}
+        bpy.context.view_layer.update(); halos(cam, people); bpy.context.view_layer.update(); rec, bad = seen(people); log[i] = {"t": round(t, 3), "people": rec, "bad": bad, "cam": [round(v, 4) for r in cam.matrix_world for v in r][:12] + [round(cam.data.lens, 2)]}
         if job == "proof":
             log[i]["corners"] = corners(); log[i]["stuck"] = stuck()
         if job not in ("check", "proof"):

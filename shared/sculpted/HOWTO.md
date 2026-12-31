@@ -18,6 +18,7 @@ Stop after five rounds of repairs and show what you have, with the weakest point
 
 ## New people, places, things
 - **People** (`people.py` face, `bodies.py` body, `crowd.py` finished ones): ONE big shape (long, round, square), ONE thing on the head, ONE strong colour that nobody else in the scene has, brows that say the character. You must know everybody by the shadow alone. Hats: crown cap wool officer captain chef straw beret. Hair: short spikes bob bun curls swept wild bald.
+- **A hand that lies on something** (table, counter, book, knee): `bodies.rest(person, "L"/"R", x, y, top)`, top = the height of the surface. It lies flat, touches, never goes through. Only hands in the air and at things use `reach`. The check says "hand R is stuck ... deep" and "is in front of the mouth": repair it, or mark what is meant (`thing["may_touch"] = 1`, `person["drinks"] = 1`).
 - `bodies.reach(person, "L"/"R", place)`: L and R as YOU see them when the person looks at the camera. `out=.12` keeps the elbow at the body. `fingers(person, side, [thumb, index, middle, ring, little], spread)`: 0 = straight, 1 = bent.
 - `stage.act(...)`: feeling, look, blinking, talking. `show=.6` in pictures with two people: the face stays open to the audience, the eyes go to the other one.
 - **Sizes:** a person is 1 high, the middle of the head at z 1.0, a counter at z .566, hands on it at about .60.

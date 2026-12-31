@@ -323,6 +323,18 @@ def acting(folder, T, pics):
     json.dump(d, open(os.path.join(folder, "film_acting.json"), "w", encoding="utf-8"))
 
 
+def peaks(mp4, most=-1.1):
+    """Packing the sound (AAC) makes single peaks louder than they were in the mix: measured in the finished film, and lowered there until no peak is above -1 dB. The loudness stays. (31 Dec 2026: -0.3 dB in a film whose mix was right)"""
+    raw = os.path.join(os.path.dirname(os.path.abspath(mp4)), "snd", "audio_mix.wav"); limit = -1.6
+    for _ in range(4):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", mp4, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr; p = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r)
+        if not p or float(p[-1]) <= most:
+            return p and float(p[-1])
+        limit -= float(p[-1]) - most + .15; tmp = mp4 + ".tmp.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-i", raw, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", f"aresample=192000,alimiter=limit={10 ** (limit / 20):.4f}:attack=2:release=60:level=0,aresample=48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], check=True); os.replace(tmp, mp4)
+    return float(p[-1])
+
+
 def film(folder, height="1920"):
     if height not in ("720", "1280", "540"):
         sys.path.insert(0, HERE); sys.modules.setdefault("make", sys.modules[__name__]); import proof, worlds; worlds.may_film(folder); proof.may_film(folder)
@@ -349,7 +361,7 @@ def film(folder, height="1920"):
     ass = os.path.join(folder, "captions.ass"); captions(T, ass, up=style(folder).get("caption", .21)); mp4 = os.path.join(folder, "film.mp4"); w, h = 1080 * pct // 100 // 2 * 2, 1920 * pct // 100 // 2 * 2
     vf = f"fps=24,scale={w}:{h}:flags=lanczos,ass='{ass.replace(os.sep, '/').replace(':', chr(92) + ':')}':shaping=complex,noise=alls=5:allf=t,format=yuv420p"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(PPS), "-i", f"{out}/%04d.png", "-i", os.path.join(folder, "snd", "audio_mix.wav"), "-vf", vf, "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", mp4], check=True, cwd=folder)
-    print(mp4, f"{time.time() - t0:.0f} s")
+    print(mp4, f"{time.time() - t0:.0f} s, loudest peak {peaks(mp4)} dB")
 
 
 def what(n):

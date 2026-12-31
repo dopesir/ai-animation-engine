@@ -2,6 +2,7 @@
 
     him = person("Customer", people.LANKY, JACKET)            root stands on the floor, looks towards -Y, about 1.15 m high
     reach(him, "R", (0.1, -0.4, 0.8), palm="down")            the hand goes there, the elbow bends by itself; returns the cm that are missing
+    rest(him, "L", .1, -.4, .74)                              the hand LIES on a table of that height: flat, never through it
     fingers(him, "R", curl=.4)                                0 open, 1 fist; a list of five = thumb, index ... little; spread=
     lean(him, forward=8, side=0, turn=10); nod(him, x=5, side=3, turn=-20)
     people.talk(him["head"], open=.4, ...)                    the face
@@ -366,15 +367,49 @@ def reach(p, side, target, palm="down", point=None, out=.55, hand=None):
     return max(0.0, wr.length - (UP + FORE)) * 100 / k
 
 
+def _low(a):
+    """The lowest point of the hand, as it is drawn (room)."""
+    o = next(x for x in a.children_recursive if "_hand" in x.name and x.type == "MESH"); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); n = len(me.vertices)
+    v = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", v); e.to_mesh_clear(); M = np.array(o.matrix_world); return float((v.reshape(-1, 3) @ M[2, :3] + M[2, 3]).min())
+
+
+def rest(p, side, x, y, top, point=None, spread=.35, curl=.06, out=.5):
+    """The hand LIES on a table, counter, book or knee: x, y is the middle of the palm, top the height of the surface. Never through it, never above it, the thumb flat beside the fingers.
+    Use this for every hand that lies on something; reach() is for hands in the air and at things. point: where the fingers point (only sideways counts)."""
+    bpy.context.view_layer.update(); a = p["arms"][side]; sh = a.matrix_world.translation; k = a.matrix_world.to_scale().x
+    d = Vector((point[0], point[1], 0)) if point else Vector((x - sh.x, y - sh.y, 0)).normalized() + Vector((0, 0, 0)); d = d.normalized() if d.length > 1e-3 else Vector((0, -1, 0)); z = top + .021 * HAND * k; miss = 0.0
+    fingers(p, side, [0.0] + [curl] * 4, spread)
+    for _ in range(3):
+        miss = reach(p, side, (x, y, z), palm="down", point=(d.x, d.y, 0), out=out); bpy.context.view_layer.update(); off = _low(a) - (top + .0008)
+        if abs(off) < .0006:
+            break
+        z -= off
+    if miss > .5:
+        print(f"MIND: {p['name']}'s hand {side} does not reach that place on the table, {miss:.0f} cm are missing: bring the person closer or the place nearer")
+    return miss
+
+
+# where the two parts of the thumb point (thumb side = -x, palm = -y, fingertips = -z), from open to fist. A thumb never bends like a finger: it swings round IN FRONT OF the palm and lies against what the hand holds.
+THUMB = ((0, (-.70, -.30, -.66), (-.70, -.30, -.66)), (.3, (-.52, -.52, -.68), (-.30, -.46, -.84)), (.6, (-.34, -.80, -.50), (.22, -.72, -.66)), (1, (-.16, -.90, -.40), (.80, -.52, -.30)))
+
+
+def _thumb(a, s, c):
+    """31 Dec 2026: a thumb stood out like a stick in every hand that gripped something."""
+    c = max(0.0, min(1.0, c)); i = next(k for k in range(len(THUMB) - 1) if c <= THUMB[k + 1][0]); (c0, *A), (c1, *E) = THUMB[i], THUMB[i + 1]; u = (c - c0) / (c1 - c0)
+    side = lambda v: Vector((s * v[0], v[1], v[2])); d = side(FINGERS[0][2]).normalized(); before = Matrix.Identity(3)
+    for k in (0, 1):
+        now = d.rotation_difference(side(A[k]).lerp(side(E[k]), u).normalized()).to_matrix(); pb = a.pose.bones[f"thumb{k}"]; rest = pb.bone.matrix_local.to_3x3()
+        pb.rotation_quaternion = (rest.inverted() @ before.inverted() @ now @ rest).to_quaternion(); before = now
+
+
 def fingers(p, side, curl=.2, spread=0.0, thumb=None):
     a = p["arms"][side]; s = 1 if side == "L" else -1
     c = list(curl) if hasattr(curl, "__len__") else [curl if thumb is None else thumb] + [curl] * 4
-    for i, (f, _, d, ln, _) in enumerate(FINGERS):
+    _thumb(a, s, c[0])
+    for i, (f, _, d, ln, _) in enumerate(FINGERS[1:], 1):
         for k in range(len(ln)):
             pb = a.pose.bones[f"{f}{k}"]; rest = pb.bone.matrix_local.to_3x3()
-            ax = Vector((1, 0, 0)) if f != "thumb" else Vector((.45, s * .75, -s * .25)).normalized()
-            ang = c[i] * ((78, 95, 62)[k] if f != "thumb" else (42, 55)[k]) * (-1 if f != "thumb" else -s * 1)
-            q = Quaternion(rest.inverted() @ ax, math.radians(ang))
-            if k == 0 and f != "thumb":                              # spread 0 = side by side, 1 = fan wide open; a bent finger always comes back to its neighbours
+            q = Quaternion(rest.inverted() @ Vector((1, 0, 0)), math.radians(-c[i] * (78, 95, 62)[k]))
+            if k == 0:                              # spread 0 = side by side, 1 = fan wide open; a bent finger always comes back to its neighbours
                 q = q @ Quaternion(rest.inverted() @ Vector((0, 1, 0)), math.atan(s * d[0]) * (1 - min(1, max(.22, spread)) * (1 - .8 * min(1, abs(c[i])))))
             pb.rotation_quaternion = q

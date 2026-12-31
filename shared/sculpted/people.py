@@ -60,7 +60,7 @@ def head(name, q, parent=None):
             c.ball((0, -.040, z(-.128)), (.045 * q["fat"] * W, .040, .022 * q["fat"]), sk, .030)                              # a soft second chin
         c.ball((s * .070 * W * q["jaw"], -.004, z(-.090)), (.018, .030, .026), sk, .035)                                  # corner of the jaw
         if q["hollow"]:                                                                                                     # thin people: the cheek falls in under the bone
-            c.ball((s * .080 * W, -.066, z(-.060)), (.020, .026, .026), None, .030 * q["hollow"], cut=True)
+            c.ball((s * (.080 + .016 * (1 - min(1, q["hollow"]))) * W, -.066, z(-.060)), (.020, .026, .030), None, .030, cut=True)   # a little hollow = a flatter one, never a smaller soft edge: .22 looked like a slot cut into the cheek (31 Dec 2026)
         tilt = q["brow_tilt"] * .012
         c.limb((s * .012, -.103, .044 - tilt), (s * .074 * W, -.080, .050 + tilt), .0125 * q["brow"], .010 * q["brow"], sk, .024)
         c.ball((s * q["gap"], -.112, .013), (.034, .019, .028), None, .026, cut=True)                                        # eye socket
@@ -278,12 +278,17 @@ def _hair(name, q, root, rnd, out):
             c.ball((0, .036, .060), (.108 * W, .114, .104), q["hair_a"]); c.ball((0, .046, .016), (.096 * W, .084, .066), q["hair_a"], .02)
             for s in (-1, 1):
                 c.string([(s * .096 * W, -.034, .092), (s * .0995 * W, -.020, .056), (s * .0985 * W, -.018, .010)], [.008, .010, .005], q["hair_a"], .006)
+                for k in range(1, 5):                                           # from the sideburn back over the ear: one piece of hair, no skin between
+                    c.string([(s * .094 * W, -.034 + .014 * k, .100), (s * .1015 * W, -.022 + .013 * k, .070), (s * .1010 * W, -.018 + .011 * k, .050 - .002 * k)], [.009, .0095, .005], q["hair_a"], .006)
+            for i in range(61):                                                 # the ground of the hairline: without it every tuft stands alone on the forehead like a thorn
+                th = (i - 30) / 30 * 1.42; aw = abs(th); e = .70 if aw < .9 else .70 - 1.1 * (aw - .9) if aw < 1.4 else .15; e += .035 * math.sin(i * 2.1)
+                c.string([on(th, e - .02, -.0035), on(th, e + .10, .0008), on(th, e + .26, .0022), on(th, e + .50, .0010)], [.0016, .0052, .0070, .0070], q["hair_a"], .004, 3)
             for i in range(330):
                 ph, th = math.asin(-.40 + 1.40 * (i + .5) / 330), (i * 2.39996) % (2 * math.pi) - math.pi; aw = abs(th)
                 if ph < (.70 if aw < .9 else .70 - 1.1 * (aw - .9) if aw < 1.4 else .12 if aw < 1.8 else -.40):
                     continue
                 back = 1 if math.cos(th) > -.2 else -1
-                c.string([on(th, ph, .001), on(th * .98, ph + .10 * back, .0052), on(th * .96, ph + .21 * back, .0008)], [.0030, .0044, .0010], pick(), .0006, 3)
+                c.string([on(th, ph, .001), on(th * .98, ph + .10 * back, .0052), on(th * .96, ph + .21 * back, .0008)], [.0014, .0044, .0010], pick(), .0012, 3)
         elif kind == "bob":                                                     # parted on one side, falls to the jaw and turns in
             c.ball((0, .034, .058), (.109 * W, .116, .104), q["hair_a"])
             for i in range(46):

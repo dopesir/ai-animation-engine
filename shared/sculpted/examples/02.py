@@ -23,7 +23,7 @@ def pose(t, V, who):
     lift = mix(t, (q[0].start - .3, 0.0), (q[0].start, 1.0), (q[1].start, 1.0), (q[1].start + .3, 0.0), (q[2].start - .2, 0.0), (q[2].start + .1, .8), (q[2].end + .2, 0.0))
     B.reach(a, "R", (-.11 + .06 * lift, -.17 - .05 * lift, .605 + .13 * lift), palm="up" if lift > .4 else "down", out=.12); B.fingers(a, "R", .18, .4); B.reach(a, "L", (-.45, -.24, .50), palm="in", out=.25); B.fingers(a, "L", .35)
     three = q[1].start - .15 < t < q[1].end + .25; two = gone < t; h = mix(t, (q[1].start - .2, 0.0), (q[1].start, 1.0), (q[1].end + .2, 1.0), (q[1].end + .45, 0.0), (gone - .1, 0.0), (gone + .05, 1.0))
-    B.reach(b, "L", (.17 - .10 * h, .08 + .06 * h, .60 + .20 * h), palm="front" if h > .5 else "down", point=(0, -.1, 1) if h > .5 else None); B.fingers(b, "L", [.9, 0, 0, 0, .95] if three else ([.9, 0, 0, .95, .95] if two else .15), .6); B.reach(b, "R", (.46, .05, .60), palm="down"); B.fingers(b, "R", .12, .4)
+    B.reach(b, "L", (.17 - .10 * h, .08 + .06 * h, .60 + .20 * h), palm="front" if h > .5 else "down", point=(0, -.1, 1) if h > .5 else None); B.fingers(b, "L", [.9, 0, 0, 0, .95] if three else ([.9, 0, 0, .95, .95] if two else .15), .6); B.rest(b, "R", .345, .06, .566, point=(-.25, -1))
 
 
 def shots(V):
