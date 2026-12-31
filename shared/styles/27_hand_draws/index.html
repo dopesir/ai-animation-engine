@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 3 — Draw-On Whiteboard &amp; Diagram (explainer-video-skills)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #fbf8f1; font-family: 'Inter', sans-serif; }
+  .board {
+    position: relative; width: 1920px; height: 1080px;
+    background: radial-gradient(circle at 38% 35%, #fffdf8 0%, #f4eee1 70%, #e9dfd0 100%);
+    overflow: hidden;
+  }
+  svg#scene { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  .label-block {
+    position: absolute; font-family: 'SpaceGrotesk', sans-serif; color: #1c1917;
+    pointer-events: none; will-change: opacity, clip-path, transform;
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="draftGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(120, 102, 78, 0.08)" stroke-width="1"/>
+      </pattern>
+      <filter id="markerShadow" x="-10%" y="-10%" width="120%" height="120%">
+        <feDropShadow dx="4" dy="10" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.18"/>
+      </filter>
+    </defs>
+
+    <!-- Warm drafting paper background + fine ruled margin -->
+    <rect width="1920" height="1080" fill="url(#draftGrid)"/>
+    <line x1="120" y1="88" x2="1800" y2="88" stroke="#c8bcab" stroke-width="2"/>
+    <line x1="120" y1="992" x2="1800" y2="992" stroke="#c8bcab" stroke-width="2"/>
+
+    <!-- Color fills (appear strictly AFTER their outline strokes complete!) -->
+    <g id="fills">
+      <rect id="f_linen" x="230" y="210" width="440" height="530" rx="6" fill="#f3ead8" opacity="0"/>
+      <rect id="f_ochre" x="268" y="250" width="364" height="126" rx="8" fill="#d97706" opacity="0"/>
+      <rect id="f_crimson" x="268" y="394" width="364" height="176" rx="8" fill="#be123c" opacity="0"/>
+      <rect id="f_indigo" x="268" y="588" width="364" height="114" rx="8" fill="#1e1b4b" opacity="0"/>
+      <circle id="f_loupe_lens" cx="620" cy="490" r="118" fill="#0f172a" opacity="0"/>
+      <polygon id="f_flake" points="562,475 606,434 674,458 680,522 612,544 556,512" fill="#be123c" opacity="0"/>
+      <polygon id="f_tio2" points="602,474 622,462 642,474 642,498 622,510 602,498" fill="#e0f2fe" opacity="0"/>
+      <rect id="f_stamp" x="960" y="695" width="540" height="112" rx="10" transform="rotate(-3 1230 751)" fill="#fee2e2" opacity="0"/>
+    </g>
+
+    <!-- Sequential ink paths drawn in deterministic reading order -->
+    <g id="strokes" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Beat 1: Wooden easel + canvas + 3 color fields + price underline -->
+      <path class="draw" data-t0="0.15" data-dur="0.75" d="M 380 210 L 220 885 M 520 210 L 680 885 M 185 742 L 715 742" stroke="#5c3d28" stroke-width="11"/>
+      <path class="draw" data-t0="0.90" data-dur="0.95" data-fill="f_linen" d="M 230 210 L 670 210 L 670 740 L 230 740 Z" stroke="#1c1917" stroke-width="7"/>
+      <path class="draw" data-t0="1.88" data-dur="0.65" data-fill="f_ochre" d="M 268 250 L 632 250 L 632 376 L 268 376 Z" stroke="#9a3412" stroke-width="5"/>
+      <path class="draw" data-t0="2.55" data-dur="0.75" data-fill="f_crimson" d="M 268 394 L 632 394 L 632 570 L 268 570 Z" stroke="#881337" stroke-width="5"/>
+      <path class="draw" data-t0="3.32" data-dur="0.58" data-fill="f_indigo" d="M 268 588 L 632 588 L 632 702 L 268 702 Z" stroke="#1e1b4b" stroke-width="5"/>
+      <path class="draw" data-t0="3.95" data-dur="0.70" d="M 960 326 L 1540 326 M 960 342 L 1380 342" stroke="#d97706" stroke-width="6"/>
+
+      <!-- Beat 2: Conservator magnifying loupe + crimson paint flake + Titanium crystal structure + arrow -->
+      <path class="draw" data-t0="5.45" data-dur="0.95" data-fill="f_loupe_lens" d="M 620 372 A 118 118 0 1 1 619.9 372 M 704 574 L 806 676" stroke="#b45309" stroke-width="12"/>
+      <path class="draw" data-t0="6.42" data-dur="0.68" data-fill="f_flake" d="M 562 475 L 606 434 L 674 458 L 680 522 L 612 544 L 556 512 Z" stroke="#fda4af" stroke-width="4"/>
+      <path class="draw" data-t0="7.12" data-dur="0.62" data-fill="f_tio2" d="M 602 474 L 622 462 L 642 474 L 642 498 L 622 510 L 602 498 Z" stroke="#0284c7" stroke-width="5"/>
+      <path class="draw" data-t0="7.76" data-dur="0.82" d="M 960 548 L 1560 548 M 1532 532 L 1564 548 L 1532 564 M 1010 528 L 1010 568 M 1490 528 L 1490 568" stroke="#0369a1" stroke-width="5"/>
+
+      <!-- Beat 3: Forensic FORGED Seal Box & Red Slash -->
+      <path class="draw" data-t0="9.02" data-dur="0.92" data-fill="f_stamp" d="M 962 710 L 1498 682 L 1504 794 L 968 822 Z" stroke="#dc2626" stroke-width="8"/>
+      <path class="draw" data-t0="9.96" data-dur="0.65" d="M 760 490 Q 860 660 950 755" stroke="#dc2626" stroke-width="4" stroke-dasharray="10 8"/>
+    </g>
+
+    <!-- Vector Marker Hand Asset — Nib point calibrated strictly at local (14, 132) -->
+    <g id="pen-hand" filter="url(#markerShadow)" opacity="0">
+      <!-- Marker body & felt nib pointing down-left toward stroke tip (14, 132) -->
+      <polygon points="14,132 28,112 36,120" fill="#111827"/>
+      <polygon points="28,112 128,14 146,32 46,130" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+      <polygon points="36,104 54,86 72,104 54,122" fill="#d97706"/>
+      <!-- Clean stylized illustrator hand & sleeve gripping barrel -->
+      <path d="M 74 52 C 92 24, 134 14, 166 26 C 194 36, 206 72, 182 96 C 154 122, 118 118, 92 102 C 74 90, 62 72, 74 52 Z" fill="#efc3a4" stroke="#854d27" stroke-width="3"/>
+      <path d="M 62 66 C 54 78, 66 94, 86 90 C 102 86, 108 72, 96 60 Z" fill="#e2ae8c" stroke="#854d27" stroke-width="2.5"/>
+      <polygon points="168,18 280,-55 316,-8 192,82" fill="#1f2937"/>
+    </g>
+  </svg>
+
+  <!-- Progressive Editorial Typography (Positioned strictly inside clear zones -> 0 DOM overlap) -->
+  <div class="label-block" id="lbl_lead" data-qa-box="lead" style="left:960px;top:175px;width:720px;opacity:0;">
+    <div style="font-size:96px;line-height:0.96;letter-spacing:-0.03em;color:#1c1917;">$80,000,000</div>
+    <div style="font-family:Inter,sans-serif;font-weight:600;font-size:26px;color:#57534e;margin-top:16px;">
+      60 FORGED CANVASES &middot; QUEENS GARAGE &middot; CLAIM: 1957
+    </div>
+  </div>
+
+  <div class="label-block" id="lbl_micro" data-qa-box="micro" style="left:960px;top:418px;width:720px;opacity:0;">
+    <div style="font-size:44px;color:#0369a1;">TITANIUM WHITE (TiO2 RUTILE)</div>
+    <div style="font-family:Inter,sans-serif;font-weight:600;font-size:22px;color:#334155;margin-top:8px;">
+      1957 ALLEGED PAINTING &nbsp;&nbsp;&mdash;&gt;&nbsp;&nbsp; 1962 COMMERCIAL PIGMENT
+    </div>
+  </div>
+
+  <div class="label-block" id="lbl_verdict" data-qa-box="verdict" style="left:995px;top:726px;width:480px;text-align:center;transform:rotate(-3deg);opacity:0;">
+    <div style="font-size:42px;color:#b91c1c;letter-spacing:0.04em;">FORGED &middot; CONFIRMED</div>
+  </div>
+</div>
+
+<script>
+const NIB = { x: 14, y: 132 };
+const FPS = 30;
+window.__READY = false;
+
+const strokes = [];
+const handEl = document.getElementById('pen-hand');
+
+function setupPaths() {
+  document.querySelectorAll('#strokes .draw').forEach((el) => {
+    const len = el.getTotalLength();
+    el.setAttribute('data-len', len);
+    el.style.strokeDasharray = `${len}`;
+    el.style.strokeDashoffset = `${len}`;
+    strokes.push({
+      el,
+      len,
+      t0: parseFloat(el.dataset.t0),
+      dur: parseFloat(el.dataset.dur),
+      fillEl: el.dataset.fill ? document.getElementById(el.dataset.fill) : null,
+    });
+  });
+}
+
+function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
+function easeOut(x) { const c = clamp(x); return 1 - Math.pow(1 - c, 3); }
+
+function renderAtTime(t) {
+  let activeHand = null;
+  const camZoom = 1.0 + t * 0.005;
+  const camDx = -t * 3.5;
+  document.getElementById('scene').style.transform = `translate3d(${camDx.toFixed(1)}px, 0, 0) scale(${camZoom.toFixed(4)})`;
+  document.getElementById('scene').style.transformOrigin = '45% 48%';
+
+  for (let i = 0; i < strokes.length; i++) {
+    const s = strokes[i];
+    const k = clamp((t - s.t0) / s.dur);
+    s.el.style.strokeDashoffset = `${s.len * (1 - k)}`;
+
+    if (s.fillEl) {
+      const fk = clamp((t - (s.t0 + s.dur)) / 0.32);
+      s.fillEl.setAttribute('opacity', fk.toFixed(3));
+    }
+
+    if (t >= s.t0 && t < s.t0 + s.dur) {
+      const p = s.el.getPointAtLength(s.len * k);
+      activeHand = { x: p.x - NIB.x, y: p.y - NIB.y, opacity: 1, tilt: Math.sin(k * 16) * 2.2 };
+    } else if (!activeHand && i < strokes.length - 1) {
+      // Smooth hop / lift arc between strokes rather than dragging blindly across ink
+      const next = strokes[i + 1];
+      const gapStart = s.t0 + s.dur;
+      if (t >= gapStart && t < next.t0 && next.t0 - gapStart < 1.2) {
+        const u = (t - gapStart) / Math.max(0.05, next.t0 - gapStart);
+        const p0 = s.el.getPointAtLength(s.len);
+        const p1 = next.el.getPointAtLength(0);
+        const lift = Math.sin(u * Math.PI);
+        activeHand = {
+          x: (p0.x + (p1.x - p0.x) * u) - NIB.x,
+          y: (p0.y + (p1.y - p0.y) * u - lift * 42) - NIB.y,
+          opacity: clamp(1 - lift * 0.55),
+          tilt: -6 * lift,
+        };
+      }
+    }
+  }
+
+  if (activeHand) {
+    handEl.setAttribute('opacity', activeHand.opacity.toFixed(2));
+    handEl.setAttribute('transform', `translate(${activeHand.x.toFixed(1)}, ${activeHand.y.toFixed(1)}) rotate(${activeHand.tilt.toFixed(1)} ${NIB.x} ${NIB.y})`);
+  } else {
+    handEl.setAttribute('opacity', '0');
+  }
+
+  // Editorial label clip reveals aligned to reading order & VO beats
+  const l1 = document.getElementById('lbl_lead');
+  const p1 = easeOut((t - 0.35) / 0.70);
+  l1.style.opacity = p1.toFixed(3);
+  l1.style.clipPath = `inset(0 ${((1 - p1) * 100).toFixed(1)}% 0 0)`;
+
+  const l2 = document.getElementById('lbl_micro');
+  const p2 = easeOut((t - 5.75) / 0.65);
+  l2.style.opacity = p2.toFixed(3);
+  l2.style.clipPath = `inset(0 ${((1 - p2) * 100).toFixed(1)}% 0 0)`;
+
+  const l3 = document.getElementById('lbl_verdict');
+  const p3 = easeOut((t - 9.85) / 0.35);
+  l3.style.opacity = p3.toFixed(3);
+}
+
+async function init() {
+  await document.fonts.ready;
+  setupPaths();
+  renderAtTime(0);
+  window.__READY = true;
+
+  if (new URLSearchParams(location.search).get('autoplay') === '1') {
+    const start = performance.now();
+    const step = (now) => {
+      const dt = ((now - start) / 1000) % 11.98;
+      renderAtTime(dt);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+window.__renderAtTime = (t) => renderAtTime(t);
+init();
+</script>
+</body>
+</html>

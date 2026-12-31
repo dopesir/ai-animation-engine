@@ -1,0 +1,118 @@
+{
+ "language": "hi",
+ "voices": {
+  "keeper": {
+   "hm_psi": 0.75,
+   "hm_omega": 0.25
+  }
+ },
+ "pans": {
+  "keeper": 0
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "keeper",
+   "text": "चालीस साल मैंने रोशनी दी।",
+   "meaning": "For forty years I gave light.",
+   "captions": [
+    "चालीस साल मैंने",
+    "रोशनी दी।"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "keeper",
+   "text": "कोई जहाज़ नहीं आया।",
+   "meaning": "No ship came.",
+   "captions": [
+    "कोई जहाज़ नहीं आया।"
+   ],
+   "gap": 0.7,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "keeper",
+   "text": "फिर, कल रात...",
+   "meaning": "Then, last night ...",
+   "captions": [
+    "फिर, कल रात..."
+   ],
+   "gap": 0.7,
+   "act": {
+    "feeling": 0.55,
+    "pace": 0.4,
+    "takes": 3
+   }
+  },
+  {
+   "who": "keeper",
+   "text": "किसी ने जवाब दिया।",
+   "meaning": "somebody answered.",
+   "captions": [
+    "किसी ने जवाब दिया।"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.7,
+    "pace": 0.4,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.start",
+   "plus": -0.4,
+   "sfx": "sea",
+   "gain": 0.09,
+   "pan": 0,
+   "name": "the sea",
+   "args": [
+    10.0
+   ]
+  },
+  {
+   "on": "0.start",
+   "plus": -0.3,
+   "sfx": "scratch",
+   "gain": 0.1,
+   "pan": 0.2,
+   "name": "the pencil",
+   "args": [
+    2.4,
+    9
+   ]
+  },
+  {
+   "on": "1.start",
+   "plus": -0.1,
+   "sfx": "scratch",
+   "gain": 0.1,
+   "pan": 0.2,
+   "name": "the pencil",
+   "args": [
+    2.0,
+    8
+   ]
+  },
+  {
+   "on": "3.start",
+   "plus": -0.05,
+   "sfx": "bell",
+   "gain": 0.14,
+   "pan": 0,
+   "name": "the answer"
+  }
+ ],
+ "music": []
+}

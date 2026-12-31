@@ -1,0 +1,120 @@
+{
+ "language": "hi",
+ "voices": {
+  "customer": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  },
+  "granny": {
+   "hf_beta": 0.75,
+   "hf_alpha": 0.25
+  }
+ },
+ "pans": {
+  "customer": -0.2,
+  "granny": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "customer",
+   "text": "क्या यह चिराग़ इच्छाएँ पूरी करता है?",
+   "meaning": "Does this lamp grant wishes?",
+   "captions": [
+    "क्या यह चिराग़ इच्छाएँ",
+    "पूरी करता है?"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.7,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "granny",
+   "text": "सिर्फ़ तीन।",
+   "meaning": "Only three.",
+   "captions": [
+    "सिर्फ़ तीन।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "customer",
+   "text": "मुझे थोड़ी छूट चाहिए।",
+   "meaning": "I want a small discount.",
+   "captions": [
+    "मुझे थोड़ी छूट चाहिए।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.8,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "granny",
+   "text": "अब बची हैं दो।",
+   "meaning": "Now two are left.",
+   "captions": [
+    "अब बची हैं दो।"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "1.start",
+   "plus": -0.05,
+   "sfx": "tap",
+   "gain": 0.25,
+   "pan": 0.2,
+   "name": "her finger on the counter"
+  },
+  {
+   "on": "3.start",
+   "plus": -0.45,
+   "sfx": "swish",
+   "gain": 0.25,
+   "pan": 0,
+   "name": "a wish is gone"
+  }
+ ],
+ "music": [
+  {
+   "on": "3.start",
+   "plus": -0.42,
+   "beat": 0.14,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "C5",
+     1
+    ],
+    [
+     1,
+     "G4",
+     0.8
+    ],
+    [
+     2,
+     "C4",
+     0.9
+    ]
+   ]
+  }
+ ]
+}

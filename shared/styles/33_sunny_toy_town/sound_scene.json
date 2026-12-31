@@ -1,0 +1,119 @@
+{
+ "voices": {
+  "baker": {
+   "af_heart": 0.6,
+   "bf_lily": 0.4
+  },
+  "post": {
+   "bm_daniel": 0.6,
+   "am_puck": 0.4
+  }
+ },
+ "pans": {
+  "baker": 0.2,
+  "post": -0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "baker",
+   "text": "A letter? For me?",
+   "captions": [
+    "A letter?",
+    "For me?"
+   ],
+   "gap": 0.2,
+   "speed": 1.0
+  },
+  {
+   "who": "post",
+   "text": "It is from your cat.",
+   "captions": [
+    "It is from",
+    "your cat."
+   ],
+   "gap": 0.35,
+   "speed": 0.95
+  },
+  {
+   "who": "baker",
+   "text": "My cat can write?",
+   "captions": [
+    "My cat",
+    "can write?"
+   ],
+   "gap": 0.45,
+   "speed": 0.95
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.start",
+   "plus": -0.15,
+   "sfx": "swish",
+   "gain": 0.2,
+   "pan": -0.2,
+   "name": "the letter"
+  }
+ ],
+ "music": [
+  {
+   "on": "0.start",
+   "plus": -0.1,
+   "beat": 0.26,
+   "gain": 0.09,
+   "notes": [
+    [
+     0,
+     "C4",
+     1
+    ],
+    [
+     2,
+     "E4",
+     0.8
+    ],
+    [
+     4,
+     "G4",
+     0.9
+    ],
+    [
+     6,
+     "E4",
+     0.7
+    ],
+    [
+     8,
+     "A4",
+     0.9
+    ],
+    [
+     10,
+     "G4",
+     0.8
+    ],
+    [
+     12,
+     "E4",
+     0.8
+    ],
+    [
+     14,
+     "C4",
+     1
+    ],
+    [
+     17,
+     "G4",
+     1
+    ],
+    [
+     18,
+     "C5",
+     1
+    ]
+   ]
+  }
+ ]
+}

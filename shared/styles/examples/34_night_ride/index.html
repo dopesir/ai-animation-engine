@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Poppins';font-weight:700;src:url(fonts/Poppins-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#efe6d3}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#film{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:60px;width:960px;top:300px;text-align:center;font:700 84px/1.08 'Poppins';color:#1c1822;-webkit-text-stroke:18px #fff8e8;paint-order:stroke fill}
+</style><link rel="icon" href="data:,">
+</head><body>
+<div id="root" data-duration="6"><canvas id="film" width="1080" height="1920"></canvas><div id="cap"></div></div>
+<script src="ink.js"></script>
+<script src="people.js"></script>
+<script src="worlds.js"></script>
+<script>
+'use strict';
+// ##################################################################################################
+// #  LIVING INK BOOK. ink.js = pen, paper, watercolour, light. people.js = people. worlds.js = 5 worlds #
+// #  Page units = pixels at zoom 1. Every shot starts with cam({ x, y, z }): what is in the middle. #
+// #  L.P ink lines on the paper . L.A watercolour under them . L.C people and things on top         #
+// ##################################################################################################
+const splash=(g,x,y,r,seed,fn)=>{if(r<4)return;clipq(g,splatShape(x,y,r,seed,17,.22),fn)};                                      // everything painted in fn appears only inside a growing blot
+const sheet=()=>{U.uR1=[-1400,-1400,4200,4200]};                                                                             // the paper is bigger than the picture: no desk to see
+const capEl=document.getElementById('cap');function captions(t){const c=VOICE.caption(t);capEl.textContent=c?c.text:'';capEl.style.transform=c?`scale(${.86+.14*back(clamp((t-c.start)/.16))}) rotate(${(hash(c.start*100|0)-.5)*3}deg)`:''}
+
+// ##################################################################################################
+// ---- SCENE: five worlds, one cat. Every world is one sentence long. A small example, replace it completely.
+const S=i=>VOICE.line(i).start-.12,END=VOICE.total+1,C1={colour:'#f0953a',scarf:'#2f7de0'},GY=1420;
+const ground=(g,y=GY)=>pen(g,Array.from({length:52},(_,i)=>[-900+i*60,y+n1(i*.7,3)*6]),9,{ta:.004,tb:.004,min:.7,still:1});
+const street=cache(-500,300,2200,1500,1.2,g=>{ground(g);houseInk(g,170,GY,2.5,3);treeInk(g,860,GY,2.0,9);cloudLine(g,760,620,130,3);cloudLine(g,240,520,96,8);for(const[x,q]of[[330,2],[620,1.6],[960,2.1],[60,1.7]])tuft(g,x,GY+2,q,x);hatch(g,[[-460,GY+30],[1560,GY+30],[1560,GY+330],[-460,GY+330]],.06,26,2.4,{seed:5,len:90,skip:.3})});
+const inside=[40,40,1040,1880];
+// 1 pencil on paper: nobody has painted it yet
+shot(0,S(1),(t,T)=>{const go=clamp((T-S(1)+.75)/.75)**2;cam({x:540+go*60,y:1070,z:1.02+.03*t});sheet();U.uGo=[340+T*18,300];street(L.P);gull(L.P,520+T*30,820,1.1,T*9);
+  cat(L.C,'cat',T,{...C1,x:500+go*900,y:GY,s:1.72,ink:0,mood:go?'cross':'surprised',look:[.8,-.1+.5*sin(T*1.4)],roll:go*24,lean:-go*.16,wind:go});if(T<S(1)-.75)for(let i=0;i<3;i++)exclaimMark(790+i*46,900-i*26,ss(.5+i*.16,.62+i*.16,T))});
+const exclaimMark=(x,y,k)=>{if(k>0)mass(L.C,[{q:[[x-9*k,y-80*k],[x+11*k,y-84*k],[x+6*k,y-26*k],[x-5*k,y-26*k]],c:'#e2362b'},{q:circ(x+1,y-6,9*k),c:'#e2362b'}],4)};
+// 2 printed dots: speed
+const road=x=>1130+.16*(x-540)+50*sin(x/330);
+shot(S(1),S(2),(t,T)=>{const x=180+t*560;cam({x:x+130,y:1000,z:.98,r:.05});dotWorld(T,{sun:[x+330-t*40,640,330],ground:1500});wordRoad(L.C,'ZOOOOOOOOOM',road,{x0:-160,w:330,h:640,rise:i=>spring(t-(i-2.6)*.24,1.9,5.5)});
+  for(let i=0;i<5;i++)pen(L.C,Array.from({length:14},(_,k)=>[x-150-k*50,road(x-150-k*50)-34-i*13+10*sin(k*.6-T*9)]),10,{c:RAINBOW[i],ta:.03,tb:.7,seed:i});cat(L.C,'cat',T,{...C1,x,y:road(x),s:1.62,lean:.12+.03*sin(T*9),roll:T*14,wind:1,look:[.9,-.1]});speed(L.C,x+130,900,1300,1500,.5,T,{n:12,c:'rgba(255,250,235,.8)'})});
+// 3 wet ink: the night
+shot(S(2),S(3),(t,T)=>{const sh=9*Math.exp(-t*5);cam({x:560+sh*sin(T*60),y:1010,z:.92+.05*t});sheet();U.uGo=[-300,-500];street(L.P);const x=690+t*22;inkMonster(110+t*70,GY-360,330+30*t,T,{look:[.9,.15],open:ss(.15,.3,t)});
+  fillq(L.M,spl([[-900,GY-120],[-300,GY-190],[120,GY-160],[430+t*70,GY-20],[380+t*70,GY+30],[-900,GY+600]],true),'#f00');cat(L.C,'cat',T,{...C1,x,y:GY,s:1.55,mood:'surprised',look:[-.95,-.3],lean:-.05,roll:T*18,wind:1})});
+// 4 every colour in the black
+shot(S(3),S(4),(t,T)=>{const ring=VOICE.at('bell')-S(3),k=ss(ring,ring+.75,t);cam({x:lerp(640,520,k),y:lerp(1120,1000,k),z:lerp(1.35,.95,k)});sheet();U.uGo=[-300,-500];ground(L.P);inkWave(430,GY+80,1150,T);wet();
+  const c=cat(L.C,'cat',T,{...C1,x:760,y:GY,s:1.5,mood:k>.2?'happy':'cross',look:[-.8,-.35],roll:4,wind:.4});if(k>0){lightBloom(470,GY-420,1900*k,1);burst(L.C,...c.bell,t-ring,14,300,{a0:-1.2,da:2.2,w:10,L:60,T:.5,c:i=>RAINBOW[i%7]})}});
+// 5 thick paint: morning
+shot(S(4),VOICE.line(4).end+.1,(t,T)=>{cam({x:540,y:960,z:1.0+.05*t});const u=clamp(t/.6);paintedSky(T,{horizon:1330,sun:740,reveal:u<1});if(u<1){sheet();ground(L.P);brushIn(u)}const y=1240+16*sin(T*2.2);
+  for(let i=0;i<6;i++)pen(L.C,Array.from({length:16},(_,k)=>[430-k*48,y-8+i*13+k*k*1.5+12*sin(k*.6-T*6)]),13,{c:RAINBOW[i],ta:.03,tb:.6,seed:i});for(let i=0;i<3;i++)gull(L.C,170+i*120,600-i*50+12*sin(T*2+i),1.2,T*8+i,5);
+  cat(L.C,'cat',T,{...C1,x:560,y,s:1.62,lean:-.08+.02*sin(T*2),roll:T*10,wind:.8,look:[.7,-.4]})});
+// 6 it was a drawing on a table
+shot(VOICE.line(4).end+.1,END,(t,T)=>{cam({x:560,y:980,z:lerp(.80,.72,ss(0,1.4,t)),r:-.05,tx:.12});street(L.P);panelBox(L.P,[90,90,990,1830],8,{still:1});const r=1500*eo(clamp(t/.8));splash(L.A,540,1000,r,4,()=>{const g=L.A;fillq(g,[[0,0],[1080,0],[1080,1880],[0,1880]],'#9ad4ec');fillq(g,[[0,GY],[1080,GY],[1080,1880],[0,1880]],'#f2cf8e');houseWash(g,170,GY,2.5,'#e2553f');treeWash(g,860,GY,2.0,'#5cae5a')});
+  cat(L.C,'cat',T,{...C1,x:540,y:GY,s:1.62,mood:'happy',look:[.2,.1],roll:3});onTheTable(inside,230*ss(.2,.9,t)+8*sin(T*2));U.uGo=[700,500]});
+initGL(document.getElementById('film'));
+window.renderAt=t=>{frame(t);captions(t)};
+window.__renderAtTime=window.renderAt;
+</script></body></html>

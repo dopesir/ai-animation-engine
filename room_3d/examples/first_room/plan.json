@@ -1,0 +1,100 @@
+{
+ "_note": "times belong to the words in sound_scene.json; new words = new times",
+ "format": "short",
+ "story": {
+  "want": "Walter wants his card back",
+  "obstacle": "Slick says there is no card, while he holds it up",
+  "turn": "Walter points at the hand that holds it",
+  "feeling": "we know more than the liar thinks",
+  "end": "Slick looks straight at us, caught",
+  "question": "does he really not see the card in his own hand?",
+  "expects": "that the liar gets away with it"
+ },
+ "first_picture": "Slick already holds the big $500 card and Walter reaches for it",
+ "lines": [
+  {
+   "who": "walter",
+   "start": 0.3,
+   "end": 1.602,
+   "text": "Did you take my card?"
+  },
+  {
+   "who": "slick",
+   "start": 2.002,
+   "end": 2.894,
+   "text": "What card?"
+  },
+  {
+   "who": "walter",
+   "start": 3.594,
+   "end": 4.622,
+   "text": "In your hand."
+  }
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 1.88,
+   "place": "room",
+   "size": "medium",
+   "people": [
+    "walter",
+    "slick"
+   ],
+   "does": "Walter reaches out for his card while Slick holds it up",
+   "reacts": "Slick grins and looks down at him",
+   "touches": "Slick's hand and the card",
+   "shows": "$500",
+   "beats": [
+    1.0
+   ],
+   "sound": "soft swish"
+  },
+  {
+   "from": 1.88,
+   "to": 3.47,
+   "place": "room",
+   "size": "close",
+   "people": [
+    "slick"
+   ],
+   "does": "Slick shrugs with one arm and holds the card in front of us",
+   "reacts": "the card stays in the picture and gives him away",
+   "touches": "Slick's hand and the card",
+   "shows": "$500",
+   "beats": [
+    2.88
+   ],
+   "sound": "swish of the shrug"
+  },
+  {
+   "from": 3.47,
+   "to": 4.74,
+   "place": "room",
+   "size": "medium",
+   "people": [
+    "walter",
+    "slick"
+   ],
+   "does": "Walter bends forward and puts his finger on the card",
+   "reacts": "Slick turns his head to us",
+   "touches": "finger and card",
+   "shows": "$500",
+   "sound": "tap on the card"
+  },
+  {
+   "from": 4.74,
+   "to": 5.57,
+   "place": "room",
+   "size": "close",
+   "people": [
+    "slick"
+   ],
+   "does": "Slick stares straight at us with the card still in his hand",
+   "reacts": "his grin is gone",
+   "touches": "his hand and the card",
+   "shows": "$500",
+   "sound": "three falling notes"
+  }
+ ]
+}

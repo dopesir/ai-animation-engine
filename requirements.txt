@@ -1,0 +1,10 @@
+numpy>=2.0
+scipy>=1.14
+pillow>=11
+opencv-python-headless>=4.10
+playwright>=1.49
+faster-whisper>=1.1
+kokoro-onnx>=0.4.9
+soundfile>=0.12
+yt-dlp>=2025.1
+OpenEXR>=3.3

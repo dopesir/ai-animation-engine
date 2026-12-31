@@ -1,0 +1,109 @@
+{
+  "_note": "Checked directly against each publisher's official policy page. Write 'yes' only after reading the page yourself.",
+  "games": {
+    "Rockstar Games (GTA 6, GTA V, Red Dead Redemption 2)": {
+      "link": "https://support.rockstargames.com/articles/200153756/Policy-on-posting-copyrighted-Rockstar-Games-material",
+      "date_checked": "2026-12-24",
+      "monetization_status": "non-commercial",
+      "summary": "Take-Two/Rockstar policy states fan use must be non-commercial (meaning no making money through posted game footage) and grants no explicit YouTube monetization permission; takedowns apply to leaks, spoilers/isolated cutscenes, in-game TV, and exploits."
+    },
+    "ELDEN RING": {
+      "publisher": "Bandai Namco Entertainment",
+      "link": "https://www.bandainamcoent.co.jp/english/videopolicy/",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Individuals (not legal entities) may post gameplay videos and use platform-official monetization (YouTube Partner Program, Super Chat). Must include spoiler warnings for story parts and avoid infringing third-party music/IP."
+    },
+    "ELDEN RING NIGHTREIGN": {
+      "publisher": "Bandai Namco Entertainment",
+      "link": "https://www.bandainamcoent.co.jp/english/videopolicy/",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Covered by Bandai Namco Video Policy: individuals may post gameplay and monetize via YouTube Partner Program; spoiler warning for story, no third-party music."
+    },
+    "Baldur's Gate 3": {
+      "publisher": "Larian Studios",
+      "link": "https://larian.com/fan-content-policy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Larian Fan Content Policy explicitly allows YouTube/Twitch ad revenue, sponsorships (non-harmful, clearly disclosed), and donations; no paywalls or selling raw game assets."
+    },
+    "Forza Horizon 6": {
+      "publisher": "Microsoft / Xbox Game Studios",
+      "link": "https://www.xbox.com/en-US/developers/rules",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Microsoft Game Content Usage Rules explicitly allow posting on YouTube/Twitch and earning ad revenue via platform partner programs. Requires Microsoft attribution notice + rules link in description."
+    },
+    "Sea of Thieves": {
+      "publisher": "Microsoft / Xbox Game Studios (Rare)",
+      "link": "https://www.xbox.com/en-US/developers/rules",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Microsoft Game Content Usage Rules explicitly allow posting on YouTube/Twitch and earning ad revenue via platform partner programs. Requires Microsoft attribution notice + rules link in description."
+    },
+    "Counter-Strike 2": {
+      "publisher": "Valve Corporation",
+      "link": "https://store.steampowered.com/video_policy",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Valve Video Policy explicitly allows monetizing gameplay videos via YouTube Partner Program; no paywalls or distributing standalone raw assets."
+    },
+    "Minecraft": {
+      "publisher": "Microsoft / Xbox Game Studios (Mojang)",
+      "link": "https://www.xbox.com/en-US/developers/rules",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Microsoft Game Content Usage Rules explicitly allow posting on YouTube/Twitch and earning ad revenue via platform partner programs. Requires Microsoft attribution notice + rules link in description."
+    },
+    "Resident Evil Requiem": {
+      "publisher": "CAPCOM Co., Ltd.",
+      "link": "https://www.capcom-games.com/en/video-policy/",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Capcom Video Policy permits commentary/reaction/speedrun/gameplay videos on YouTube and explicitly allows monetization via YouTube Partner Program and ads (no paywalls, avoid third-party licensed music)."
+    },
+    "Monster Hunter Wilds": {
+      "publisher": "CAPCOM Co., Ltd.",
+      "link": "https://www.capcom-games.com/en/video-policy/",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Capcom Video Policy permits commentary/reaction/speedrun/gameplay videos on YouTube and explicitly allows monetization via YouTube Partner Program and ads (no paywalls, avoid third-party licensed music)."
+    },
+    "Resident Evil 2 Remake": {
+      "publisher": "CAPCOM Co., Ltd.",
+      "link": "https://www.capcom-games.com/en/video-policy/",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Capcom Video Policy permits commentary/reaction/speedrun/gameplay videos on YouTube and explicitly allows monetization via YouTube Partner Program and ads (no paywalls, avoid third-party licensed music)."
+    },
+    "VALORANT": {
+      "publisher": "Riot Games",
+      "link": "https://www.riotgames.com/en/legal",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Riot Games Legal Jibber Jabber permits individual creators to publish gameplay videos on YouTube and passively earn ad revenue via YouTube Partner Program (no paywalls or legal entity commercial projects)."
+    },
+    "Cyberpunk 2077": {
+      "publisher": "CD Projekt Red",
+      "link": "https://www.cdprojektred.com/en/fan-content",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "CDPR Fan Content Guideline allows monetizing gameplay videos/streams via YouTube/Twitch partner programs (no paywalls). Must state unofficial fan work and avoid non-streamable licensed radio music."
+    },
+    "The Witcher 3": {
+      "publisher": "CD Projekt Red",
+      "link": "https://www.cdprojektred.com/en/fan-content",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "CDPR Fan Content Guideline allows monetizing gameplay videos/streams via YouTube/Twitch partner programs (no paywalls); mark as unofficial fan work."
+    },
+    "Valve games (CS2, Portal, Half-Life, Dota 2, TF2)": {
+      "publisher": "Valve Corporation",
+      "link": "https://store.steampowered.com/video_policy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Valve Video Policy explicitly allows monetizing gameplay videos via YouTube Partner Program; no paywalls or distributing standalone raw assets."
+    }
+  }
+}

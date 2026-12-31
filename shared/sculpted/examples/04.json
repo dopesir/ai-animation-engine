@@ -1,0 +1,119 @@
+{
+ "language": "hi",
+ "voices": {
+  "inspector": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  },
+  "chef": {
+   "hm_psi": 0.75,
+   "hm_omega": 0.25
+  }
+ },
+ "pans": {
+  "inspector": -0.2,
+  "chef": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "inspector",
+   "text": "सूप में बाल है!",
+   "meaning": "There is a hair in the soup!",
+   "captions": [
+    "सूप में बाल है!"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.8,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "chef",
+   "text": "नामुमकिन!",
+   "meaning": "Impossible!",
+   "captions": [
+    "नामुमकिन!"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.9,
+    "pace": 0.4,
+    "takes": 3
+   }
+  },
+  {
+   "who": "inspector",
+   "text": "क्यों?",
+   "meaning": "Why?",
+   "captions": [
+    "क्यों?"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.6,
+    "pace": 0.4,
+    "takes": 3
+   }
+  },
+  {
+   "who": "chef",
+   "text": "ख़ुद देख लीजिए!",
+   "meaning": "See for yourself!",
+   "captions": [
+    "ख़ुद देख लीजिए!"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.8,
+    "pace": 0.4,
+    "takes": 3
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "1.start",
+   "plus": -0.02,
+   "sfx": "tap",
+   "gain": 0.4,
+   "pan": 0.2,
+   "name": "his hand on the table"
+  },
+  {
+   "on": "3.start",
+   "plus": -0.3,
+   "sfx": "swish",
+   "gain": 0.35,
+   "pan": 0.2,
+   "name": "the hat goes up"
+  }
+ ],
+ "music": [
+  {
+   "on": "3.start",
+   "plus": -0.05,
+   "beat": 0.16,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "C4",
+     1
+    ],
+    [
+     0.5,
+     "E4",
+     1
+    ],
+    [
+     1,
+     "C5",
+     1
+    ]
+   ]
+  }
+ ]
+}

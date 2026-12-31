@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Poppins';font-weight:700;src:url(fonts/Poppins-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#7cc4ee}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:60px;width:960px;top:1330px;text-align:center;font:700 86px/1.08 'Poppins';color:#fff;-webkit-text-stroke:20px #17304f;paint-order:stroke fill}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="icon" href="data:,">
+</head><body>
+<div id="root" data-duration="6"><canvas id="c" width="1080" height="1920"></canvas><div id="cap"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// ##################################################################################################
+// #  STYLE KIT   keep this part and write your own SCENE below.                                     #
+// #  A toy town of painted clay: strong colours, one low warm sun, everything small, real and busy. #
+// #  1 = one metre. A person is about 1.75 tall and faces +z (towards the camera). Angles: degrees. #
+// #  Same t, same picture: no Math.random(), no clock. rng(seed) gives fixed luck.                  #
+// ##################################################################################################
+const W = 1080, H = 1920, D = Math.PI / 180, TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+const back = (x) => { x = clamp(x) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x ** 2; };                    // overshoots, then settles
+const rng = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mixCol = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+// the paint box: use these, and one accent per shot
+const C = { red: '#d9331f', orange: '#f0821e', yellow: '#f6bf26', green: '#2f8f4a', teal: '#2b9a9a', blue: '#1f62b8', navy: '#1d2f5c', sky: '#57b0e6', pink: '#f29bb0', lilac: '#a98bd0', white: '#fbf4e6', cream: '#f3dfb4', wood: '#8a4b26', stone: '#d9bf93', brown: '#5b3320', skin: ['#f2c19a', '#d99a6c', '#a86a42', '#7a4a2e'] };
+
+// ---- light and camera look: day (0), sunset (1), night (2); in between is mixed
+const TIMES = [
+  { sun: '#ffe2ac', power: 4.1, from: [-7, 8.5, 6.5], top: '#2f86d6', low: '#bfe4f5', amb: '#a9cdf2', bounce: '#e8b878', a: 1.05, fog: '#cfe6ee', env: .34, lamp: 0 },
+  { sun: '#ff9a55', power: 3.3, from: [-10, 3.6, 5], top: '#6a62b0', low: '#ffb37a', amb: '#b79bd6', bounce: '#e08a5a', a: .8, fog: '#f0a985', env: .26, lamp: .6 },
+  { sun: '#8fb0ff', power: 1.25, from: [6, 9, 5], top: '#0d1a48', low: '#2d4c94', amb: '#4668c0', bounce: '#4a4f7e', a: .85, fog: '#24386f', env: .14, lamp: 1 },
+];
+function makeStage() {
+  CRAFT.softShadows(THREE);
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, W / H, .3, 400);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.fog = new THREE.Fog('#cfe6ee', 18, 120);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1), sun = new THREE.DirectionalLight(0xffffff, 3); scene.add(hemi, sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 6;
+  const skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, n: { value: 0 } },
+    vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec3 p; uniform vec3 a, b; uniform float n; float h(vec3 q){ return fract(sin(dot(q, vec3(12.9, 78.2, 37.7))) * 43758.5); }
+      void main(){ vec3 d = normalize(p); vec3 c = mix(b, a, pow(clamp(d.y * 1.5, 0., 1.), .6)); vec3 g = floor(d * 130.); vec3 f = fract(d * 130.) - .5; float s = step(.992, h(g)) * smoothstep(.28, .0, length(f)); gl_FragColor = vec4(c + s * n * 1.4, 1.); }` });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), skyM); scene.add(sky);
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType);
+  const mk = (k) => new THREE.WebGLRenderTarget(W / k, H / k, { type: THREE.HalfFloatType, depthBuffer: false }), ao = [mk(2), mk(2)], soft = [mk(2), mk(2)], glow = [mk(4), mk(4), mk(12), mk(12)];
+  const names = ['a', 'b', 'c', 'e'], base = '#include <packing>\nvarying vec2 v; uniform sampler2D a, b, c, e; uniform vec2 d; uniform vec4 k; float dep(sampler2D s, vec2 q){ float z = texture2D(s, q).r * 2. - 1.; return 2. * .3 * 400. / (400.3 - z * 399.7); }';
+  const pass = (fs) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: base + fs, uniforms: { a: { value: null }, b: { value: null }, c: { value: null }, e: { value: null }, d: { value: new THREE.Vector2() }, k: { value: new THREE.Vector4() }, M: { value: new THREE.Matrix4() }, S: { value: new THREE.Matrix4() }, q: { value: new THREE.Vector3() }, u: { value: new THREE.Vector3() } } });
+  // dark where things touch: compare the depth of 20 neighbours
+  const pAO = pass(`void main(){ float z = dep(a, v); if (z > 90.) { gl_FragColor = vec4(1.); return; } float s = 0., r = k.x / z; float t0 = fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2))) * 43758.5) * 6.28;
+    for (int i = 0; i < 14; i++) { float f = (float(i) + .5) / 14.; float t = t0 + float(i) * 2.4; vec2 o = vec2(cos(t), sin(t) * ${(W / H).toFixed(4)}) * r * sqrt(f); float q1 = z - dep(a, v + o), q2 = z - dep(a, v - o); float n = smoothstep(.8, .3, abs(q1)) * smoothstep(.8, .3, abs(q2)); s += smoothstep(.004, .055, (q1 + q2) * .5) * n; } gl_FragColor = vec4(vec3(1. - s / 14. * 1.5), 1.); }`);
+  const pBlur = pass('void main(){ vec4 s = vec4(0.); float w = 0.; for (int i = -5; i <= 5; i++) { float g = exp(-float(i * i) / 11.); s += texture2D(a, v + d * float(i)) * g; w += g; } gl_FragColor = s / w; }');
+  const pBright = pass('void main(){ vec3 x = min(texture2D(a, v).rgb, vec3(6.)); float m = max(x.r, max(x.g, x.b)); gl_FragColor = vec4(x * smoothstep(1.0, 2.0, m), 1.); }');
+  // blur by distance from the focus, 28 taps; sharp things do not bleed into the blur
+  const pDof = pass(`float coc(float z){ return clamp(abs(1. / z - 1. / k.x) * k.y, 0., k.z); } void main(){ float z = dep(b, v), r = coc(z); vec3 s = texture2D(a, v).rgb; float w = 1.;
+    for (int i = 0; i < 28; i++) { float f = sqrt((float(i) + .5) / 28.), t = float(i) * 2.4; vec2 o = vec2(cos(t), sin(t)) * f * k.z; float z2 = dep(b, v + o * d), r2 = coc(z2); float rr = z2 > z ? min(r, r2) : r2; float g = smoothstep(f * k.z - 1.5, f * k.z + .5, rr); s += min(texture2D(a, v + o * d).rgb, vec3(5.)) * g; w += g; } gl_FragColor = vec4(s / w, 1.); }`);
+  const pEnd = pass(`vec3 enc(vec3 x){ return mix(x * 12.92, 1.055 * pow(x, vec3(1. / 2.4)) - .055, step(.0031308, x)); } vec3 film(vec3 x){ return clamp(x * (2.3 * x + .10) / (x * (2.1 * x + .62) + .16), 0., 1.); }
+    void main(){ vec3 x = texture2D(a, v).rgb; x += (texture2D(b, v).rgb * .35 + texture2D(c, v).rgb * .6) * k.x; x = film(x * k.y); float l = dot(x, vec3(.3, .59, .11)); x = mix(vec3(l), x, 1.10); vec2 q = v - .5; x *= 1. - .42 * dot(q, q); gl_FragColor = vec4(enc(clamp(x, 0., 1.)), 1.); }`);
+  // sun rays: walk through the air and count how much of it the sun reaches
+  const pRay = pass(`uniform mat4 M, S; uniform vec3 q, u; void main(){ vec4 h = M * vec4(v * 2. - 1., texture2D(a, v).r * 2. - 1., 1.); vec3 w = h.xyz / h.w - q; float l = min(length(w), 24.); w = normalize(w); float s = 0., j = fract(sin(dot(gl_FragCoord.xy, vec2(71.7, 19.3))) * 9471.3);
+      for (int i = 0; i < 20; i++) { vec3 p = q + w * l * (float(i) + j) / 20.; vec4 c = S * vec4(p, 1.); float in_ = step(0., c.x) * step(c.x, 1.) * step(0., c.y) * step(c.y, 1.); s += mix(.6, step(c.z - .002, unpackRGBAToDepth(textureLod(b, c.xy, 0.))), in_) * exp(-max(p.y, 0.) * .12); } float f = max(dot(w, normalize(u)), 0.); gl_FragColor = vec4(vec3(s / 20. * l * (.35 + 1.6 * f * f * f)), 1.); }`);
+  const pMul = pass('uniform vec3 u; void main(){ vec3 x = texture2D(a, v).rgb; float o = texture2D(b, v).r; gl_FragColor = vec4(x * mix(vec3(.24, .20, .30), vec3(1.), o) + u * texture2D(c, v).r, 1.); }'), ray = [mk(4), mk(4)];
+  const full = [mk(1), mk(1)], quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pEnd), ps = new THREE.Scene(), pc = new THREE.Camera(); quad.frustumCulled = false; ps.add(quad);
+  const run = (m, to, tex, dx = 0, dy = 0, k = []) => { quad.material = m; tex.forEach((q, i) => m.uniforms[names[i]].value = q && (q.isTexture ? q : q.texture)); m.uniforms.d.value.set(dx, dy); m.uniforms.k.value.set(k[0] || 0, k[1] || 0, k[2] || 0, k[3] || 0); renderer.setRenderTarget(to); renderer.render(ps, pc); };
+  const lamps = [], fire = [0, 1].map(() => { const l = new THREE.PointLight('#ffb560', 0, 14, 1.6); scene.add(l); return l; });
+  const stage = { renderer, scene, camera, sun, lamps, fire, rays: 1, focus: 6, blur: 1, lamp: 0,
+    time(k) {                                                                                          // 0 day, 1 sunset, 2 night
+      const i = Math.min(1, Math.floor(k)), f = clamp(k - i), A = TIMES[i], B = TIMES[i + 1], m = (n) => mixCol(A[n], B[n], f), v = (n) => lerp(A[n], B[n], f);
+      sun.color.copy(m('sun')); sun.intensity = v('power'); sun.position.set(...A.from.map((q, j) => lerp(q, B.from[j], f))).multiplyScalar(2.6).add(sun.target.position); hemi.color.copy(m('amb')); hemi.groundColor.copy(m('bounce')); hemi.intensity = v('a');
+      skyM.uniforms.a.value.copy(m('top')); skyM.uniforms.b.value.copy(m('low')); skyM.uniforms.n.value = smooth(1.3, 2, k); scene.fog.color.copy(m('fog')); scene.environmentIntensity = v('env'); stage.lamp = v('lamp'); fire.forEach((l) => l.intensity = 15 * stage.lamp); lamps.forEach((f) => f(stage.lamp));
+    },
+    look(eye, to, fov = 32, focus) { camera.position.set(...eye); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...to); camera.updateMatrixWorld(); stage.focus = focus || camera.position.distanceTo(new THREE.Vector3(...to)); },     // focus: metres to what is sharp
+    ready: () => renderer.compileAsync(scene, camera),
+    render() {
+      sky.position.copy(camera.position); renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      run(pAO, ao[0], [rt.depthTexture], 0, 0, [.42]); run(pBlur, ao[1], [ao[0]], 1.4 / W, 0); run(pBlur, ao[0], [ao[1]], 0, 1.4 / H);
+      pRay.uniforms.M.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse); pRay.uniforms.S.value.copy(sun.shadow.matrix); pRay.uniforms.q.value.copy(camera.position); pRay.uniforms.u.value.copy(sun.position).sub(sun.target.position); run(pRay, ray[0], [rt.depthTexture, sun.shadow.map]); run(pBlur, ray[1], [ray[0]], 4 / W, 0); run(pBlur, ray[0], [ray[1]], 0, 4 / H);
+      pMul.uniforms.u.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(.0042 * sun.intensity * stage.rays); run(pMul, full[0], [rt, ao[0], ray[0]]); run(pDof, full[1], [full[0], rt.depthTexture], 1 / W, 1 / H, [stage.focus, 95 * stage.blur * Math.sqrt(32 / camera.fov), 20]);
+      run(pBright, glow[0], [full[1]]); run(pBlur, glow[1], [glow[0]], 4 / W, 0); run(pBlur, glow[0], [glow[1]], 0, 4 / H); run(pBlur, glow[3], [glow[0]], 12 / W, 0); run(pBlur, glow[2], [glow[3]], 0, 12 / H); run(pBlur, glow[3], [glow[2]], 20 / W, 0); run(pBlur, glow[2], [glow[3]], 0, 20 / H);
+      run(pEnd, null, [full[1], glow[0], glow[2]], 0, 0, [.8, .92]);
+    } };
+  return stage;
+}
+
+// ---- clay. Everything that never moves goes into one pile (one drawing call), painted by colour
+const _g = new Map(), once = (k, f) => { if (!_g.has(k)) _g.set(k, f()); return _g.get(k); };
+const clay = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .52, clearcoat: .35, clearcoatRoughness: .35, ...o });
+const box = (w, h, d, r = .03) => once(['b', w, h, d, r].join(), () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)));
+const ball = (r, sx = 1, sy = 1, sz = 1) => once(['s', r, sx, sy, sz].join(), () => new THREE.SphereGeometry(r, 28, 20).scale(sx, sy, sz));
+const rod = (r1, r2, h, n = 18) => once(['c', r1, r2, h, n].join(), () => new THREE.CylinderGeometry(r1, r2, h, n));
+const turned = (pts, n = 32) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), n);        // turned on a lathe: cups, lanterns, skirts. pts: [[radius, height], ...] from below
+const capsule = (r, l) => once(['k', r, l].join(), () => new THREE.CapsuleGeometry(r, l, 8, 18));
+const _p = new WeakMap(), plain = (g) => { if (!_p.has(g)) _p.set(g, bare(g)); return _p.get(g).clone(); };
+const bare = (g) => { g = g.index ? g.toNonIndexed() : g.clone(); for (const n of Object.keys(g.attributes)) if (!['position', 'normal'].includes(n)) g.deleteAttribute(n); return g; };
+function pile() {                                                                                     // const P = pile(); P.kind = 'wood'; P.add(geometry, colour, [x, y, z], [rx, ry, rz], scale); scene.add(P.done()).  kind: plaster wood stone cloth clay leaf (see CRAFT.surface)
+  const all = {}, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  return { kind: 'clay', add(g, col, p = [0, 0, 0], r = [0, 0, 0], s = 1) { const h = plain(g), c = new THREE.Color(col), n = h.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); h.setAttribute('color', new THREE.BufferAttribute(a, 3));
+      e.set(r[0] * D, r[1] * D, r[2] * D); h.applyMatrix4(m.compose(new THREE.Vector3(...p), q.setFromEuler(e), new THREE.Vector3(...(Array.isArray(s) ? s : [s, s, s])))); (all[this.kind] ||= []).push(h); return this; },
+    done(o = {}) { const G = new THREE.Group(), dull = { plaster: [.86, 0], wood: [.6, .15], stone: [.8, .05], cloth: [.8, 0], clay: [.5, .35], leaf: [.7, .1] }; for (const k in all) { const [rough, coat] = dull[k] || [.6, .2], x = new THREE.Mesh(mergeGeometries(all[k]), CRAFT.surface(THREE, clay('#ffffff', { vertexColors: true, roughness: rough, clearcoat: coat, ...o }), k)); x.castShadow = x.receiveShadow = true; G.add(x); } return G; } };
+}
+const sculpted = (key, parts, fine) => once('sc' + key, () => CRAFT.sculpt(THREE, parts(), { fine })), painted = (kind = 'clay', o = {}) => CRAFT.surface(THREE, clay('#ffffff', { vertexColors: true, ...o }), kind);
+const part = (parent, g, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(g, typeof mat === 'string' ? clay(mat) : mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+const group = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+
+// ---- the town
+function paving(scene, { w = 16, z0 = -30, z1 = 9, seed = 3 } = {}) {                                   // every stone is its own stone
+  const R = rng(seed), rows = [], s = .46; for (let z = z1, j = 0; z > z0; z -= s * .8, j++) for (let x = -w / 2 + (j % 2) * s * .55; x < w / 2; x += s * 1.12) rows.push([x, z]);
+  const m = new THREE.InstancedMesh(box(s * 1.05, .16, s * .74, .055), CRAFT.surface(THREE, clay('#ffffff', { roughness: .74, clearcoat: .1 }), 'stone'), rows.length), o = new THREE.Object3D();
+  rows.forEach(([x, z], i) => { o.position.set(x + (R() - .5) * .04, -.09 + (R() - .5) * .03, z + (R() - .5) * .03); o.rotation.set((R() - .5) * .05, (R() - .5) * .1, (R() - .5) * .05); o.scale.set(.92 + R() * .1, 1, .92 + R() * .1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, mixCol('#d8b987', R() > .8 ? '#b9a58c' : '#ecd6a4', R())); });
+  m.receiveShadow = true; scene.add(m); part(scene, new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), '#a98a62', 0, -.12, -20); return m;
+}
+function house(P, x, z, { w = 4.4, h = 5.2, d = 4, wall = C.yellow, roof = C.red, shut = C.teal, floors = 2, turn = 0, seed = 1 } = {}) {     // into a pile. turn: 90 = its front looks to the right
+  const R = rng(seed), a = turn * D, at = (px, py, pz) => [x + px * Math.cos(a) + pz * Math.sin(a), py, z - px * Math.sin(a) + pz * Math.cos(a)], put = (g, c, p, r = [0, 0, 0], s) => P.add(g, c, at(...p), [r[0], r[1] + turn, r[2]], s), f = d / 2;
+  P.kind = 'plaster'; put(box(w, h, d, .06), wall, [0, h / 2, 0]); P.kind = 'stone'; put(box(w + .1, .5, d + .1, .05), C.stone, [0, .25, 0]); put(box(w + .3, .2, d + .3, .06), C.white, [0, h, 0]);
+  P.kind = 'clay'; const rise = 1.5, half = d / 2 + .35, len = Math.hypot(rise, half), tilt = Math.atan2(rise, half) / D;                 // the roof: two slopes covered with round tiles
+  for (const s of [1, -1]) { P.add(box(w + .5, .1, len, .03), mixCol(roof, '#601508', .35), at(0, h + rise / 2 + .1, s * half / 2), [s * tilt, turn, 0].map((v, i) => i === 0 && turn ? 0 : v), 1); if (turn) break;
+    for (let i = 0; i < Math.round(w / .24) + 2; i++) for (let j = 0; j < 6; j++) { const u = (j + .5) / 6; put(rod(.12, .135, len / 6 + .07, 10), mixCol(roof, R() > .5 ? '#f0633a' : '#a82414', R() * .5), [-w / 2 - .18 + i * .24, h + .17 + rise * (1 - u), s * half * u], [s * (90 - 0) + s * tilt - (s < 0 ? 0 : 0), 0, 0]); } }
+  put(box(.5, 1.3, .5, .04), C.white, [w * .28, h + 1.4, -.3]); put(box(.62, .14, .62, .04), C.red, [w * .28, h + 2.05, -.3]);
+  P.kind = 'wood'; const n = Math.max(2, Math.round(w / 1.6));
+  for (let k = 0; k < floors; k++) for (let i = 0; i < n; i++) { const px = (i + .5) * w / n - w / 2, py = h * (k + .62) / floors + .1; if (k === 0 && floors > 1) continue;
+    put(box(.78, 1.16, .1, .03), C.white, [px, py, f]); put(box(.62, 1.0, .1, .02), '#2d4a68', [px, py, f + .02]); put(box(.05, 1.0, .1, .01), C.white, [px, py, f + .05]); put(box(.62, .05, .1, .01), C.white, [px, py + .1, f + .05]);
+    for (const s of [-1, 1]) { put(box(.36, 1.12, .07, .02), shut, [px + s * .6, py, f + .06], [0, s * 8, 0]); for (let q = 0; q < 6; q++) put(box(.28, .05, .05, .01), mixCol(shut, '#ffffff', .22), [px + s * .6, py - .42 + q * .165, f + .1], [18, s * 8, 0]); }
+    put(box(.86, .2, .26, .04), C.wood, [px, py - .72, f + .14]); for (let q = 0; q < 7; q++) put(ball(.09), [C.red, C.pink, C.yellow, C.green][Math.floor(R() * 4)], [px - .36 + q * .12, py - .58 + R() * .06, f + .16 + R() * .06]); }
+}
+function stall(P, x, z, { w = 2.6, cloth = C.red, goods = C.orange, turn = 0, seed = 1 } = {}) {              // market stall with a striped roof, bowls of fruit, a table cloth
+  const R = rng(seed), a = turn * D, put = (g, c, p, r = [0, 0, 0], s) => P.add(g, c, [x + p[0] * Math.cos(a) + p[2] * Math.sin(a), p[1], z - p[0] * Math.sin(a) + p[2] * Math.cos(a)], [r[0], r[1] + turn, r[2]], s), n = Math.round(w / .26);
+  P.kind = 'wood'; for (const s of [-1, 1]) for (const q of [-.6, .6]) put(rod(.05, .05, q > 0 ? 2.25 : 2.7), C.wood, [s * w / 2, q > 0 ? 1.12 : 1.35, q]);
+  put(box(w, .1, 1, .03), C.wood, [0, .95, .15]);
+  P.kind = 'cloth'; for (let i = 0; i < n; i++) { const px = -w / 2 + (i + .5) * w / n, c = i % 2 ? C.white : cloth; put(box(w / n + .005, .045, 1.62, .015), c, [px, 2.5, .12], [19, 0, 0]); put(rod(w / n / 2, w / n / 2, .05, 20), c, [px, 2.18, .9], [90, 0, 0]); put(box(w / n, .16, .045, .01), c, [px, 2.26, .9]); put(box(w / n + .005, .78, .05, .015), i % 2 ? C.white : mixCol(cloth, C.blue, .75), [px, .56, .66]); }
+  P.kind = 'clay'; for (let k = 0; k < Math.floor(w / .62); k++) { const px = -w / 2 + .42 + k * .62, g = [goods, C.yellow, C.green, C.red][(k + seed) % 4]; put(turned([[0, 0], [.13, .01], [.24, .12], [.25, .14], [.12, .04], [0, .04]], 24), k % 2 ? C.blue : C.white, [px, 1.0, .3]); for (let i = 0; i < 12; i++) { const t = i * 2.4, q = i < 7 ? .14 : i < 11 ? .07 : 0; put(ball(.075), mixCol(g, '#ffffff', R() * .12), [px + Math.cos(t) * q, 1.13 + (i < 7 ? 0 : i < 11 ? .09 : .17), .3 + Math.sin(t) * q]); } }
+}
+function tree(P, x, z, { h = 3.4, kind = 'cloud', seed = 1, color } = {}) {                                 // 'cloud' = flat green clouds on a bent trunk, 'blossom' = pink
+  const R = rng(seed), lean = (R() - .5) * .8, col = color || (kind === 'blossom' ? '#f29bb8' : R() > .4 ? '#2f8a55' : '#2676a6');
+  P.kind = 'wood'; for (let i = 0; i < 7; i++) { const u = i / 7; P.add(rod(.15 - u * .1, .17 - u * .1, h / 6.4, 10), C.brown, [x + lean * u * u * 1.6, h * (u + .07), z], [0, 0, -lean * u * 40]); }
+  P.kind = 'leaf'; for (let k = 0; k < (kind === 'blossom' ? 16 : 6); k++) { const u = k / 6, px = x + lean * 1.5 + (R() - .5) * 1.9, py = kind === 'blossom' ? h + (R() - .3) * 1.3 : h * .62 + k * .42, pz = z + (R() - .5) * 1.2, r = kind === 'blossom' ? .42 + R() * .3 : .95 - u * .38;
+    for (let q = 0; q < 14; q++) { const t = q * 2.4, e = Math.sqrt(q / 14) * r; P.add(ball(.26), mixCol(col, q % 3 ? '#ffffff' : '#103020', .06 + R() * .14), [px + Math.cos(t) * e, py + (R() * .16) * (kind === 'blossom' ? 2 : 1), pz + Math.sin(t) * e * .8], [0, 0, 0], [1, kind === 'blossom' ? .9 : .62, 1]); } }
+}
+function hills(P, { z = -70, seed = 5 } = {}) { const R = rng(seed); P.kind = 'leaf'; P.add(new THREE.ConeGeometry(34, 34, 40, 6), '#5d86b8', [-14, 13, z - 30]); P.add(new THREE.ConeGeometry(11.4, 11.4, 40, 2), '#f6f3ee', [-14, 24.6, z - 30]); for (let i = 0; i < 9; i++) P.add(ball(1), mixCol('#4f9a63', '#3f7fa6', R()), [-44 + i * 11, -2, z + R() * 14], [0, 0, 0], [10 + R() * 6, 6 + R() * 7, 8]); }
+function balloon(scene, x, y, z, a = C.pink, b = C.white, s = 1) {                                          // hot air balloon; move its position
+  const g = group(scene, x, y, z); g.scale.setScalar(s); const P = pile(), pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20; pts.push([Math.max(.01, 1.5 * Math.sin(Math.PI * (u * .86 + .14)) ** .8), -1.7 + u * 3.5]); }
+  for (let i = 0; i < 12; i++) P.add(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), 4, i * TAU / 12, TAU / 12), i % 2 ? a : b); P.add(box(.5, .4, .5), C.wood, [0, -2.5, 0]); for (const s of [-1, 1]) for (const q of [-1, 1]) P.add(rod(.015, .015, .9, 6), C.brown, [s * .27, -2, q * .27], [q * 6, 0, -s * 6]);
+  g.add(P.done({ side: THREE.DoubleSide })); return g;
+}
+const hang = (a, b, u, sag) => new THREE.Vector3(...a).lerp(new THREE.Vector3(...b), u).add(new THREE.Vector3(0, -sag * 4 * u * (1 - u), 0));
+function flags(scene, a, b, { n = 14, sag = .5, colors = [C.red, C.yellow, C.blue, C.white, C.green] } = {}) {      // a string of little flags from a to b: returns wind(t)
+  scene.add(part(scene, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, .2, .4, .6, .8, 1].map((u) => hang(a, b, u, sag))), 40, .012, 6), C.brown));
+  const tri = new THREE.ExtrudeGeometry(new THREE.Shape([[-.14, 0], [.14, 0], [0, -.34]].map((p) => new THREE.Vector2(...p))), { depth: .015, bevelEnabled: false }), dir = Math.atan2(-(b[2] - a[2]), b[0] - a[0]);
+  const F = Array.from({ length: n }, (_, i) => { const g = group(scene, ...hang(a, b, (i + .5) / n, sag)); g.rotation.order = 'YXZ'; g.rotation.y = dir; part(g, tri, clay(colors[i % colors.length], { side: THREE.DoubleSide })); return g; });
+  return (t) => F.forEach((g, i) => { g.rotation.x = .55 * CRAFT.wind(t, g.position.x, g.position.z) + .06 * Math.sin(t * 9 + i); });
+}
+function lanterns(stage, a, b, { n = 7, sag = .45, colors = [C.orange, C.white, C.red], size = 1 } = {}) {          // a string of paper lanterns: they glow by themselves at sunset and night, sway in the wind and jump with the music. Returns swing(t)
+  part(stage.scene, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, .2, .4, .6, .8, 1].map((u) => hang(a, b, u, sag))), 40, .012, 6), C.brown);
+  const pts = [[0, 0], [.07, 0], [.07, .03]]; for (let i = 0; i <= 12; i++) pts.push([.075 + .1 * Math.sin(Math.PI * i / 12) ** .6 + (i % 2) * .006, .03 + i * .028]); pts.push([.07, .37], [.07, .40], [0, .40]); const g0 = turned(pts, 24);
+  const L = Array.from({ length: n }, (_, i) => { const g = group(stage.scene, ...hang(a, b, (i + .5) / n, sag)), c = colors[i % colors.length], m = clay(c, { emissive: mixCol(c, '#ffb050', .55), emissiveIntensity: 0, roughness: .8 }); g.scale.setScalar(size); part(g, g0, m, 0, -.48, 0); part(g, rod(.06, .06, .05), C.navy, 0, -.08, 0); part(g, rod(.055, .055, .04), C.navy, 0, -.47, 0); part(g, rod(.012, .02, .16, 8), C.red, 0, -.57, 0); stage.lamps.push((k) => m.emissiveIntensity = k * 1.9); return g; });
+  return (t) => L.forEach((g, i) => { g.rotation.z = .16 * CRAFT.wind(t, g.position.x, g.position.z) + .22 * VOICE.hit(t - (i % 4) * .03) * (i % 2 ? 1 : -1); g.rotation.x = .1 * Math.sin(t * 1.7 + i * 1.3); });
+}
+function petals(scene, { n = 60, colors = [C.pink, C.white, C.yellow], seed = 9 } = {}) {                          // drifting petals: returns fall(t)
+  const R = rng(seed), m = new THREE.InstancedMesh(ball(.035, 1, .25, .7), clay('#ffffff'), n), o = new THREE.Object3D(), S = Array.from({ length: n }, () => [R() * 10 - 5, R() * 5, R() * 9 - 5, R() * 9, .35 + R() * .4]); S.forEach((_, i) => m.setColorAt(i, new THREE.Color(colors[i % colors.length]))); m.frustumCulled = false; scene.add(m);
+  return (t) => { S.forEach(([x, y, z, p, v], i) => { o.position.set(x + .5 * Math.sin(t * 1.3 + p) + t * .25, ((y - t * v) % 5 + 5) % 5, z); o.rotation.set(t * 3 + p, t * 2 + p, p); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; };
+}
+function crowd(scene, spots, seed = 4) {                                                                            // people in the background: spots [[x, z, turn]]. Returns live(t)
+  const R = rng(seed), mat = painted('cloth', { roughness: .75, clearcoat: .05 }), G = spots.map(([x, z, r = 0]) => { const c = [C.red, C.teal, C.yellow, C.lilac, C.navy, C.green, C.pink][Math.floor(R() * 7)], c2 = [C.white, C.cream, C.navy, C.red][Math.floor(R() * 4)], s = C.skin[Math.floor(R() * 4)], h = [C.brown, '#2a1c18', '#c98a3a', '#8c8c92'][Math.floor(R() * 4)], dress = R() > .5, hat = R() > .55;
+    const g = new THREE.Mesh(CRAFT.sculpt(THREE, [{ limb: [[0, .8, 0], [0, 1.18, 0]], r: [.14, .15], color: c }, { limb: [[-.13, 1.26, 0], [.13, 1.26, 0]], r: .07, color: c, melt: .08 }, dress ? { limb: [[0, .82, 0], [0, .25, 0]], r: [.14, .25], color: c, melt: .05 } : { limb: [[.07, .75, 0], [.08, .1, 0]], r: [.085, .06], color: C.navy, mirror: true, melt: .02 },
+      { limb: [[.19, 1.25, 0], [.24, 1.0, .03]], r: [.06, .05], color: c, mirror: true, melt: .02 }, { limb: [[.24, 1.0, .03], [.2, .84, .15]], r: [.048, .042], color: c, mirror: true, melt: .02 }, { ball: [.19, .81, .18], r: .045, color: s, mirror: true, melt: .01 }, { ball: [.08, .04, .05], r: [.055, .045, .1], color: C.brown, mirror: true, melt: .01 },
+      { limb: [[0, 1.3, 0], [0, 1.42, 0]], r: .055, color: s, melt: .02 }, { ball: [0, 1.56, .01], r: [.13, .15, .13], color: s, melt: .02 }, { ball: [0, 1.545, .145], r: .025, color: s, melt: .02 }, { ball: [0, 1.61, -.04], r: [.145, .13, .13], color: h, melt: .01 }, ...(hat ? [{ ball: [0, 1.66, -.01], r: [.27, .018, .27], color: C.cream, melt: .01 }, { ball: [0, 1.71, -.01], r: [.14, .09, .14], color: C.cream, melt: .02 }] : []),
+      { box: [0, .86, 0], half: [.3, .03, .3], paint: true, color: c2, soft: .006 }], { fine: 46 }), mat); g.castShadow = g.receiveShadow = true; g.position.set(x, 0, z); g.rotation.y = r * D; g.scale.setScalar(.86 + R() * .2); scene.add(g); return [g, R() * 6, r]; });
+  return (t) => G.forEach(([g, p, r]) => { g.position.y = .018 * Math.abs(Math.sin(t * 2.6 + p)) + .03 * VOICE.hit(t); g.rotation.z = .035 * Math.sin(t * 1.9 + p); g.rotation.y = (r + 9 * Math.sin(t * .8 + p)) * D; });
+}
+
+// ---- people who speak. person({ skin, hair: ['short' | 'bun' | 'curly', colour], coat, shirt, trousers | skirt, hat: ['cap' | 'straw' | 'baker', colour], moustache, apron })
+function person(scene, s = {}) {
+  const K = { spec: s, root: group(scene) }, sk = s.skin || C.skin[0], pink = mixCol(sk, '#e0503c', .45), co = s.coat || C.blue, skin = CRAFT.surface(THREE, clay(sk, { clearcoat: .15 }), 'skin'), face = painted('skin', { clearcoat: .15 }), coat = CRAFT.surface(THREE, clay(co, { roughness: .7, clearcoat: .05 }), 'cloth'), dark = clay('#241a1e', { roughness: .25, clearcoat: 1 }), wear = painted('cloth', { roughness: .7, clearcoat: .05 }), id = JSON.stringify(s);
+  K.hip = group(K.root, 0, .84, 0); K.body = group(K.hip);
+  part(K.body, sculpted('body' + id, () => [{ ball: [0, 0, 0], r: [.152, .13, .118], color: co }, { ball: [0, .2, .012], r: [.15, .2, .122], color: co, melt: .08 }, { ball: [0, .4, 0], r: [.165, .15, .112], color: co, melt: .08 }, { limb: [[-.165, .475, 0], [.165, .475, 0]], r: .066, color: co, melt: .07 }, { limb: [[0, .52, 0], [0, .555, 0]], r: [.078, .066], color: co, melt: .012 }, { box: [0, .625, 0], half: [.09, .05, .09], color: s.shirt || C.white, paint: true, soft: .002 }, ...(s.skirt ? [] : [{ limb: [[0, .02, 0], [0, -.17, 0]], r: [.158, .188], color: co, melt: .06 }, { box: [0, -.42, 0], half: [.5, .25, .5], cut: true, melt: .02 }]),
+    { limb: [[0, .54, .1], [0, .39, .13]], r: [.052, .006], color: s.shirt || C.white, paint: true, soft: .002 }, ...(s.apron ? [{ box: [0, .14, .15], half: [.105, .26, .13], color: s.apron, paint: true, soft: .003 }] : [{ box: [0, .1, .15], half: [.003, .27, .1], color: mixCol(co, '#000000', .45), paint: true, soft: .002 }])], 110), wear);
+  if (!s.apron) for (let i = 0; i < 3; i++) part(K.body, ball(.013), C.yellow, .025, .29 - i * .11, .125);
+  if (s.skirt) part(K.hip, sculpted('skirt' + id, () => [{ limb: [[0, 0, 0], [0, -.46, 0]], r: [.172, .30], color: s.skirt }, { box: [0, -.86, 0], half: [.6, .36, .6], cut: true, melt: .03 }, { ball: [0, -.6, 0], r: [.25, .28, .25], cut: true }, ...(s.apron ? [{ box: [0, -.15, .3], half: [.14, .23, .28], color: s.apron, paint: true, soft: .003 }] : []), { box: [0, -.455, 0], half: [.6, .012, .6], color: mixCol(s.skirt, '#ffffff', .55), paint: true, soft: .003 }], 84), wear);
+  K.neck = group(K.body, 0, .58, 0); K.head = group(K.neck, 0, .2, 0); part(K.neck, rod(.05, .055, .14), skin, 0, .03, 0);
+  part(K.head, sculpted('head' + sk, () => [{ ball: [0, .025, -.008], r: [.157, .165, .155], color: sk }, { ball: [0, -.07, .022], r: [.12, .1, .112], color: sk, melt: .08 }, { ball: [.074, -.045, .088], r: [.055, .05, .05], color: sk, melt: .05, mirror: true }, { ball: [0, -.138, .07], r: .042, color: sk, melt: .06 }, { limb: [[0, .03, .142], [0, -.014, .172]], r: [.013, .03], color: sk, melt: .03 },
+    { ball: [.158, -.008, -.01], r: [.018, .04, .029], color: sk, melt: .018, mirror: true, turn: [0, -18, -8] }, { ball: [.172, -.008, -.002], r: [.012, .022, .016], cut: true, melt: .01, mirror: true }, { ball: [.062, .036, .178], r: [.034, .038, .03], cut: true, melt: .03, mirror: true },
+    { ball: [.092, -.05, .125], r: .02, paint: true, color: pink, soft: .03, strong: .75, mirror: true }, { ball: [0, -.016, .2], r: .012, paint: true, color: pink, soft: .02, strong: .5 }, { ball: [.175, -.008, -.01], r: .03, paint: true, color: pink, soft: .02, strong: .5, mirror: true }], 72), face);
+  K.eyes = [-1, 1].map((q) => { const g = group(K.head, q * .062, .035, .134); part(g, ball(.034, 1, 1.18, .55), '#ffffff'); const p = group(g, 0, 0, .014); part(p, ball(.0185, 1, 1.1, .5), dark); part(p, ball(.006), new THREE.MeshBasicMaterial({ color: '#ffffff' }), .006, .008, .008); const L = group(g); L.scale.set(1.03, 1.17, .66); const lid = part(L, once('lid', () => new THREE.SphereGeometry(.0365, 28, 12, 0, TAU, 0, Math.PI / 2)), skin); return { g, p, lid }; });
+  const hc = clay((s.hair || [])[1] || C.brown, { roughness: .45 }); K.brows = [-1, 1].map((q) => { const b = part(K.head, capsule(.0095, .045), hc, q * .064, .089, .152); b.rotation.z = Math.PI / 2; return b; });
+  K.mouth = group(K.head, 0, -.080, .138); K.hole = part(K.mouth, ball(.03, 1, 1, .4), clay('#6b1622', { roughness: .6 })); K.teeth = part(K.mouth, box(.036, .010, .012, .004), '#ffffff', 0, .012, .008); K.tongue = part(K.mouth, ball(.017, 1.1, .5, .5), '#e0596a', 0, -.014, .006);
+  const line = (y) => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.04, 0, -.004), new THREE.Vector3(0, y, .012), new THREE.Vector3(.04, 0, -.004)), 14, .006, 8); K.lips = { smile: part(K.mouth, line(-.045), '#7d2a2a'), flat: part(K.mouth, line(0), '#7d2a2a'), sad: part(K.mouth, line(.04), '#7d2a2a', 0, -.012, 0) };
+  const [hk = 'short'] = s.hair || [];
+  if (hk === 'curly') for (let i = 0; i < 40; i++) { const u = i / 40, a = i * 2.4, r = Math.sqrt(1 - (1 - u * 1.05) ** 2); part(K.head, ball(.055), hc, Math.cos(a) * r * .15, .05 + (1 - u * .9) * .14, Math.sin(a) * r * .13 - .05); }
+  else part(K.head, sculpted('hair' + id, () => [{ ball: [0, .045, -.022], r: [.171, .163, .164], color: hc.color }, { ball: [0, -.075, .115], r: [.155, .165, .16], cut: true, melt: .02 }, { box: [0, -.2, 0], half: [.3, .13, .3], cut: true, melt: .03 }, { ball: [.158, -.02, .0], r: [.03, .05, .035], cut: true, melt: .015, mirror: true },
+    ...(s.hat ? [] : [0, 1, 2, 3, 4].map((i) => ({ limb: [[.05 - i * .012, .19, .04], [-.10 + i * .055, .115 + .012 * Math.sin(i * 2), .135]], r: [.036, .014], color: hc.color, melt: .025 }))), ...(hk === 'bun' ? [{ ball: [0, .16, -.15], r: .075, color: hc.color, melt: .03 }] : [])], 72), painted('wood', { roughness: .42, clearcoat: .3 }));
+  if (s.moustache) part(K.head, sculpted('mous' + id, () => [{ limb: [[.012, -.047, .158], [.06, -.058, .138]], r: [.019, .013], color: hc.color, mirror: true, melt: .012 }, { limb: [[.06, -.058, .138], [.086, -.04, .118]], r: [.013, .003], color: hc.color, mirror: true, melt: .012 }], 60), painted('wood', { roughness: .5 }));
+  const [ht, hcol = C.navy] = s.hat || []; K.hatFrom = K.head.children.length; if (ht === 'cap') { part(K.head, rod(.17, .172, .09, 30), hcol, 0, .15, -.01); part(K.head, ball(.185, 1, .34, 1), hcol, 0, .195, -.01); part(K.head, ball(.1, 1.2, .14, 1), '#15182a', 0, .118, .145); part(K.head, ball(.022), C.yellow, 0, .16, .165); }
+  if (ht === 'straw') { part(K.head, rod(.31, .32, .025, 36), hcol, 0, .135, -.01); part(K.head, rod(.14, .17, .12, 30), hcol, 0, .19, -.01); part(K.head, rod(.172, .174, .04, 30), C.red, 0, .155, -.01); } if (ht === 'baker') { part(K.head, rod(.15, .15, .09, 28), hcol, 0, .165, -.01); for (let i = 0; i < 6; i++) part(K.head, ball(.09), hcol, Math.cos(i * TAU / 6) * .09, .25, Math.sin(i * TAU / 6) * .09 - .01); part(K.head, ball(.11), hcol, 0, .28, -.01); }
+  K.head.children.slice(K.hatFrom).forEach((h) => h.position.y += .014);
+  const limb = (parent, x, y, r, l1, l2, m) => { const [r1, r2, r3] = r, a = group(parent, x, y, 0); a.rotation.order = 'XZY'; part(a, sculpted(['l', r1, r2, l1].join(), () => [{ limb: [[0, 0, 0], [0, -l1, 0]], r: [r1, r2] }], 34), m); const b = group(a, 0, -l1, 0); part(b, sculpted(['l', r2, r3, l2].join(), () => [{ limb: [[0, 0, 0], [0, -l2, 0]], r: [r2, r3] }], 34), m); return [a, b]; };
+  [K.armL, K.elbL] = limb(K.body, .2, .475, [.062, .05, .044], .27, .22, coat); [K.armR, K.elbR] = limb(K.body, -.2, .475, [.062, .05, .044], .27, .22, coat);     // L = the person's left hand (right in the picture when it faces us)
+  K.hands = [K.elbL, K.elbR].map((e, i) => { const g = group(e, 0, -.27, 0); part(g, turned([[0, -.004], [.045, -.004], [.053, .004], [.053, .034], [.044, .042], [0, .042]], 24), s.shirt || C.white); part(g, sculpted('palm', () => [{ limb: [[0, 0, 0], [0, -.035, 0]], r: [.028, .034] }, { box: [0, -.045, 0], half: [.017, .024, .034], round: .014, melt: .02 }], 34), skin); g.fingers = [-1.5, -.5, .5, 1.5].map((f) => { const k = group(g, 0, -.062, f * .0175); part(k, capsule(.0098, .036), skin, 0, -.02, 0); return k; }); const th = group(g, 0, -.026, .03); part(th, capsule(.0115, .032), skin, 0, -.02, 0); th.rotation.x = -.8; return g; });
+  const tr = CRAFT.surface(THREE, clay(s.trousers || C.navy, { roughness: .75, clearcoat: .05 }), 'cloth'), shoe = clay(s.shoes || C.brown, { roughness: .35, clearcoat: .7 }); [K.legL, K.kneeL] = limb(K.hip, .082, -.02, [.076, .066, .057], .4, .34, tr); [K.legR, K.kneeR] = limb(K.hip, -.082, -.02, [.076, .066, .057], .4, .34, tr);
+  K.feet = [K.kneeL, K.kneeR].map((k) => { const f = group(k, 0, -.38, 0); part(f, sculpted('shoe', () => [{ ball: [0, 0, -.01], r: [.052, .045, .06] }, { ball: [0, -.012, .085], r: [.05, .033, .07], melt: .05 }, { box: [0, -.09, .04], half: [.2, .05, .3], cut: true, melt: .01 }], 44), shoe); return f; });
+  return K;
+}
+// pose(K, { x, z, yaw, lean, turn, hop, crouch, armL: [forward, out, elbow], armR, legL: [forward, knee], legR, head: [down, turn, tilt], curl: 0 open .. 1 fist, point: 'L' | 'R' })
+function pose(K, p) {
+  const { x = 0, z = 0, yaw = 0, lean = 0, turn = 0, hop = 0, crouch = 0, armL = [0, 8, 12], armR = [0, 8, 12], legL = [0, 0], legR = [0, 0], head = [0, 0, 0], curl = .35 } = p, c = crouch * 42;
+  K.root.position.set(x, hop, z); K.root.rotation.y = yaw * D; K.body.rotation.set((lean + c * .5) * D, turn * D, 0);
+  const arm = (a, e, [f, o, b], s) => { a.rotation.set(-f * D, 0, s * o * D); e.rotation.x = -b * D; }; arm(K.armL, K.elbL, armL, 1); arm(K.armR, K.elbR, armR, -1);
+  const drop = []; [[K.legL, K.kneeL, K.feet[0], legL], [K.legR, K.kneeR, K.feet[1], legR]].forEach(([l, k, f, [a, b]]) => { a += c; b += c * 2; l.rotation.x = -a * D; k.rotation.x = b * D; f.rotation.x = (a - b) * D * (Math.abs(a) > 30 && !c ? .4 : 1); drop.push(.4 * Math.cos(a * D) + .38 * Math.cos((a - b) * D)); });
+  K.hip.position.y = Math.max(...drop) + .06; K.head.rotation.set((head[0] - (lean + c * .5) * .6) * D, head[1] * D, head[2] * D);
+  K.hands.forEach((h, i) => { const pt = p.point === (i ? 'R' : 'L'); h.fingers.forEach((f, j) => f.rotation.z = (i ? 1 : -1) * (pt ? (j === 3 ? .05 : 1.7) : curl * 1.6)); });
+}
+const FEEL = { calm: [0, 0, .06, 'smile'], happy: [.014, .12, .12, 'smile'], doubt: [.004, -.25, .26, 'flat'], surprised: [.03, .15, -.15, 'flat'], cross: [-.014, -.5, .24, 'sad'], sad: [.008, .5, .26, 'sad'] };      // brow height, brow slant, lids, mouth at rest
+// speak(K, 'mum', t, stage, 'happy', [look x, look y]): after pose() and stage.look(). Mouth, blinking and the data for the check come by themselves
+function speak(K, who, t, stage, feel = 'calm', look = [0, 0], mix) {
+  const A = FEEL[feel], B = mix ? FEEL[mix[0]] : A, k = mix ? clamp(mix[1]) : 0, open = VOICE.mouth(t, who), v = (i) => lerp(A[i], B[i], k), shut = Math.max(ACT.blink(who, t), 0), o = clamp((open - .05) * 1.05);
+  K.eyes.forEach((e) => { e.p.position.set(clamp(look[0], -1, 1) * .013, clamp(look[1], -1, 1) * .012, .014); const l = lerp(v(2), 1, shut); e.lid.rotation.x = lerp(-58, 88, l) * D; });
+  K.brows.forEach((b, i) => { const q = i ? 1 : -1; b.position.y = .089 + v(0) + .008 * open; b.rotation.z = Math.PI / 2 - q * v(1); });
+  const wide = 1.05 - .25 * Math.sin(t * 17 + ACT.seed(who)) * o; K.hole.visible = K.teeth.visible = K.tongue.visible = o > .04; K.hole.scale.set(wide, .22 + 1.05 * o, 1); K.teeth.scale.set(wide, 1, 1); K.teeth.position.y = .004 + .019 * o; K.tongue.position.y = -.004 - .017 * o; for (const n in K.lips) K.lips[n].visible = o <= .04 && n === (k > .5 ? B : A)[3];
+  ACT.three(THREE, stage.camera, t, who, { head: K.head, top: [K.head, 0, .2, 0], mouth: [K.mouth, 0, 0, .02], handL: K.hands[0], handR: K.hands[1], footL: K.feet[0], footR: K.feet[1], hip: K.hip, mouthSize: [.13, .11], plantedL: K.root.position.y < .001, plantedR: K.root.position.y < .001 }, o);
+}
+function cat(scene, x, y, z, color = C.orange) {                                                                     // a sitting cat: live(t, turn of the head)
+  const g = group(scene, x, y, z), m = CRAFT.surface(THREE, clay(color, { roughness: .8, clearcoat: 0 }), 'felt'), w = clay(C.white), fur = painted('felt', { roughness: .8, clearcoat: 0 }), dk = mixCol(color, '#5a1c08', .55);
+  part(g, sculpted('cat' + color, () => [{ ball: [0, .12, -.03], r: [.13, .125, .14], color }, { limb: [[0, .14, 0], [0, .3, .035]], r: [.105, .07], color, melt: .08 }, { limb: [[.05, .2, .09], [.052, .035, .125]], r: [.036, .03], color, mirror: true, melt: .03 }, { ball: [.054, .026, .15], r: [.036, .026, .046], color: C.white, mirror: true, melt: .015 }, { ball: [.11, .07, .02], r: [.05, .07, .09], color, mirror: true, melt: .03 }, { ball: [0, .22, .12], r: [.055, .09, .05], color: C.white, paint: true, soft: .012 }, ...[.16, .22, .28].map((h) => ({ box: [0, h, -.14], half: [.2, .012, .1], color: dk, paint: true, soft: .01 }))], 70), fur);
+  const h = group(g, 0, .38, .05); part(h, sculpted('cath' + color, () => [{ ball: [0, 0, 0], r: [.118, .1, .1], color }, { ball: [.035, -.032, .078], r: [.036, .028, .032], color: C.white, mirror: true, melt: .025 }, { limb: [[.072, .06, 0], [.092, .15, -.005]], r: [.044, .006], color, mirror: true, melt: .02 }, { limb: [[.074, .08, .034], [.09, .135, .012]], r: [.022, .003], color: C.pink, paint: true, mirror: true, soft: .004 }, ...[-1, 0, 1].map((i) => ({ box: [i * .03, .085, .05], half: [.006, .035, .06], color: dk, paint: true, soft: .005 }))], 66), fur);
+  for (const s of [-1, 1]) { part(h, ball(.024, 1, 1.15, .5), clay('#d9e36a', { roughness: .15, clearcoat: 1 }), s * .046, .018, .088); part(h, ball(.0125, .6, 1.4, .5), clay('#15151a', { roughness: .1, clearcoat: 1 }), s * .046, .018, .0975); } part(h, ball(.0125, 1.2, .8, .7), C.pink, 0, -.014, .108);
+  const tail = Array.from({ length: 9 }, (_, i) => part(g, ball(.04), i > 6 ? w : m)); return { g, h, live(t, yaw = 0) { h.rotation.y = yaw * D; h.rotation.z = .06 * Math.sin(t * 1.4); tail.forEach((q, i) => { const u = i / 8; q.position.set(.13 + .2 * Math.sin(u * 1.8) + .07 * u * Math.sin(t * 2.4 + u * 3), .05 + u * u * .32, -.08); }); } };
+}
+const capEl = document.getElementById('cap');
+function captions(t) { const c = VOICE.caption(t); capEl.textContent = c ? c.text : ''; capEl.style.transform = c ? `scale(${.86 + .14 * back((t - c.start) / .16)})` : ''; }
+
+// ##################################################################################################
+// ---- SCENE: the letter. A small example (three lines, two people). Replace it completely.
+const stage = makeStage(), { scene } = stage;
+paving(scene); const P = pile(); hills(P);
+house(P, -5.6, -7, { w: 5, wall: C.yellow, shut: C.teal, h: 5.4, seed: 2 }); house(P, .4, -10.5, { w: 5.6, wall: '#3b7fc0', shut: C.white, h: 4.7, seed: 3, roof: '#e0522c' }); house(P, 6.4, -7.4, { w: 4.8, wall: '#f4e6cc', shut: C.red, h: 6, seed: 4, floors: 3 });
+stall(P, -3.3, -2.3, { cloth: C.red, goods: C.orange, seed: 1, turn: 8 }); stall(P, 3.1, -2.7, { cloth: C.green, goods: C.yellow, seed: 2, turn: -10 }); stall(P, .1, -5.6, { cloth: C.orange, seed: 3 }); tree(P, -7.6, -3.4, { seed: 3, h: 4.6 }); tree(P, 5.9, -3.9, { kind: 'blossom', seed: 5, h: 3.4 }); tree(P, -2.6, -9.6, { seed: 8, h: 6.4 }); scene.add(P.done({ roughness: .6 }));
+const alive = [flags(scene, [-5, 4.4, -3.4], [4.6, 4.7, -4], { n: 22, sag: .7 }), flags(scene, [-5.5, 5.2, -6], [5, 4.2, -2], { n: 24, sag: .8 }), lanterns(stage, [-4.6, 3.3, -1.7], [4.4, 3.4, -2.2], { n: 13, sag: .35 }), lanterns(stage, [-4, 4, -4.6], [4.6, 3.9, -5], { n: 12, colors: [C.white, C.sky] }), petals(scene), crowd(scene, [[-1.9, -3.6, 30], [-1.2, -4.0, -40], [1.7, -3.9, 20], [2.3, -4.6, -30], [-3.7, -4.4, 60], [.6, -7, 0], [1.2, -6.8, 50], [-.9, -6.6, -10], [4.4, -1.4, -70], [-4.5, -.9, 80]])];
+stage.fire[0].position.set(-1.5, 2.6, 1.6); stage.fire[1].position.set(2.2, 2.7, -.6);                      // lantern light on the people, only at sunset and night
+const air = [balloon(scene, -7, 15, -42, C.pink), balloon(scene, 8, 19, -55, C.yellow, C.red), balloon(scene, 3.2, 12, -60, C.teal)];
+const post = person(scene, { skin: C.skin[0], hair: ['short', '#7a3d1c'], coat: C.blue, shirt: C.white, trousers: C.navy, hat: ['cap', C.blue], moustache: true }), baker = person(scene, { skin: C.skin[2], hair: ['bun', '#2c1a16'], coat: C.red, skirt: C.yellow, apron: C.white, shirt: C.white, hat: ['baker', C.white] });
+const puss = cat(scene, .03, 0, -.25), letter = group(post.hands[1], 0, -.11, 0); part(letter, box(.012, .15, .22, .004), C.cream); part(letter, ball(.02, .5, 1, 1), C.red, .008, 0, 0);
+const bag = group(post.hip, .2, -.05, .02); part(bag, box(.12, .24, .28, .04), C.wood); part(bag, box(.13, .1, .29, .03), C.brown, .003, .08, 0);
+const L = [0, 1, 2].map((i) => VOICE.line(i)), LET = VOICE.at('letter'), CAT = VOICE.at('cat'), END = VOICE.at('write', 9);
+const SHOTS = CRAFT.shots([
+  { to: L[1].start - .12, eye: [.1, 1.5, 5.5], look: [0, 1.2, 0] },                                                          // both, the street behind them
+  { to: L[2].start - .12, eye: [.75, 1.55, 2.6], look: [-.42, 1.45, .1], focus: 2.55, blur: 1.3 },                           // close: he knows it sounds mad
+  { eye: [-.1, 1.35, 5.0], look: [.08, .98, 0] },                                                                            // wide again: now we see the cat
+]);
+window.renderAt = (t) => {
+  stage.time(0); alive.forEach((f) => f(t)); air.forEach((b, i) => { b.position.y += (([15, 19, 12][i] + Math.sin(t * .5 + i) * .4) - b.position.y); });
+  const talk = VOICE.mouth(t, 'baker'), beat = Math.sin(t * 7.5) * smooth(0, .3, talk); const s = VOICE.silent, one = !s && t < L[1].start - .12, two = !one && !s && t < L[2].start - .12, give = back(clamp((t - .15) / .4)), q = !s && t >= L[2].start - .12 ? t - L[2].start : -1, sway = Math.sin(t * 2.3);
+  pose(post, { x: -.52, z: .1, yaw: 52, lean: 3 + 3 * give, armR: [lerp(10, 78, give), -8, lerp(60, 14, give)], armL: two ? [40 + 6 * sway, 16, 80] : [4, 9, 20 + 3 * sway], head: [two ? 2 : -2, two ? 6 * Math.sin(t * 3) : 0, 4 * sway], curl: .85 });
+  pose(baker, { x: .52, z: .05, yaw: -52, lean: -3 + 2 * sway * .4 - (q > 0 ? 4 * easeOut(q * 4) : 0), armL: q > 0 ? [lerp(30, 74, back(q / .3)), lerp(20, -4, back(q / .3)), lerp(70, 138, back(q / .3))] : [28, 14, 92], turn: 5 * sway + 4 * beat, armR: [34 + 20 * smooth(LET, LET + .3, t) * (one ? 1 : .4) + 14 * beat + (q > 0 ? 26 * back((q - .3) / .35) : 0), 10 + (q > 0 ? 16 * back((q - .3) / .35) : 0), 84 - 10 * beat], head: [q > .5 ? 14 : 0, q > .5 ? lerp(0, 14, back((q - .5) / .3)) : 0, 6 * Math.sin(t * 1.7) + 5 * beat], curl: .25 });
+  puss.live(t, q > .5 ? lerp(-20, 30, back((q - .5) / .3)) : -20); puss.g.rotation.y = -.25;
+  const c = SHOTS(t); stage.blur = c.blur; stage.look(c.eye, c.look, c.fov, c.focus);
+  speak(post, 'post', t, stage, two ? 'doubt' : 'calm', [.6, two ? -.1 : .1], two ? ['happy', (t - CAT) / .2] : null); speak(baker, 'baker', t, stage, q > 0 ? 'surprised' : 'happy', q > .5 ? [.4, -.8] : [-.5, .1]);
+  stage.render(); captions(t);
+};
+await stage.ready();                                                        // the card prepares all surfaces side by side
+for (let i = 0; i < 2; i++) window.renderAt(0);
+window.__renderAtTime = window.renderAt;
+</script></body></html>

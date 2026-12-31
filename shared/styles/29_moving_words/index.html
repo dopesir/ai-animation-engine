@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 5 — Motion-Craft + Anti-PPT (bang-motion + emilkowalski + charlie947)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #14171f; color: #f4efe6; }
+  #viewport { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #14171f; }
+  /* Continuous single spatial camera canvas (4400px wide world — anti-PPT: zero slide fade cuts!) */
+  #world {
+    position: absolute; top: 0; left: 0; width: 4400px; height: 1080px;
+    will-change: transform; transform-origin: 0 0;
+  }
+  .datum-rail {
+    position: absolute; left: 120px; width: 4160px; height: 1px; background: rgba(244, 239, 230, 0.14);
+  }
+  /* Beat 1 World Zone (x: 0..1920) */
+  .canvas-frame {
+    position: absolute; left: 260px; top: 190px; width: 460px; height: 610px;
+    background: #efe6d2; border: 6px solid #c7baa2; padding: 34px; display: flex; flex-direction: column; gap: 22px;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.45);
+  }
+  .swatch { border-radius: 6px; width: 100%; transform-origin: left center; will-change: transform, opacity; }
+  .lead-num {
+    position: absolute; left: 860px; top: 290px; font-family: 'SpaceGrotesk', sans-serif;
+    font-size: 132px; line-height: 0.94; letter-spacing: -0.04em; color: #f59e0b; will-change: transform, opacity;
+  }
+  .lead-meta {
+    position: absolute; left: 868px; top: 452px; font-family: 'Inter', sans-serif; font-weight: 600;
+    font-size: 28px; letter-spacing: 0.04em; color: #f4efe6; will-change: transform, opacity;
+  }
+  .lead-loc {
+    position: absolute; left: 868px; top: 504px; font-family: 'Inter', sans-serif;
+    font-size: 22px; color: #94a3b8; will-change: transform, opacity;
+  }
+  /* Physical red forensics connector linking Zone 1 -> Zone 2 */
+  #threadSvg { position: absolute; left: 0; top: 0; width: 4400px; height: 1080px; pointer-events: none; }
+
+  /* Beat 2 World Zone (x: 1650..3200) */
+  .loupe-rig {
+    position: absolute; left: 1960px; top: 270px; width: 440px; height: 440px;
+    will-change: transform, opacity;
+  }
+  .micro-title {
+    position: absolute; left: 2520px; top: 320px; font-family: 'SpaceGrotesk', sans-serif;
+    font-size: 74px; line-height: 1.02; letter-spacing: -0.03em; color: #f8fafc;
+  }
+  .micro-bar-wrap { position: absolute; left: 2524px; top: 486px; width: 620px; }
+  .micro-dates {
+    display: flex; justify-content: space-between; font-family: 'Inter', sans-serif; font-weight: 600;
+    font-size: 24px; color: #38bdf8; margin-top: 18px;
+  }
+
+  /* Beat 3 Verdict Zone (x: 3100..4300) */
+  .verdict-slab {
+    position: absolute; left: 3280px; top: 340px; width: 680px;
+    border-top: 2px solid rgba(244, 239, 230, 0.25); padding-top: 32px;
+  }
+  .verdict-kicker {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: 0.12em; color: #94a3b8;
+  }
+  .verdict-head {
+    font-family: 'SpaceGrotesk', sans-serif; font-size: 98px; line-height: 0.96; color: #f4efe6; margin-top: 12px;
+  }
+  .verdict-stamp {
+    display: inline-block; margin-top: 36px; padding: 18px 38px;
+    background: #991b1b; border: 5px solid #ef4444; color: #fef2f2;
+    font-family: 'SpaceGrotesk', sans-serif; font-size: 38px; letter-spacing: 0.06em;
+    transform-origin: center; will-change: transform, opacity;
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="world">
+    <div class="datum-rail" style="top:96px"></div>
+    <div class="datum-rail" style="top:984px"></div>
+
+    <!-- Continuous Crimeboard Red Thread guiding camera visually from Zone 1 -> Zone 2 -> Zone 3 -->
+    <svg id="threadSvg" viewBox="0 0 4400 1080">
+      <path id="thread1" d="M 490 480 C 1100 720, 1520 260, 2180 490" fill="none" stroke="#dc2626" stroke-width="4" stroke-dasharray="10 8"/>
+      <path id="thread2" d="M 2180 490 C 2680 650, 2940 310, 3420 460" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 8"/>
+    </svg>
+
+    <!-- Zone 1: Forged Studio Canvas -->
+    <div class="canvas-frame" id="canvasFrame">
+      <div class="swatch" id="sw1" style="height:152px;background:#c2410c;"></div>
+      <div class="swatch" id="sw2" style="height:212px;background:#9f1239;"></div>
+      <div class="swatch" id="sw3" style="height:132px;background:#1e1b4b;"></div>
+    </div>
+    <div class="lead-num" id="leadNum" data-qa-box="z1_num">$80M FORGED</div>
+    <div class="lead-meta" id="leadMeta" data-qa-box="z1_meta">60 LOST CANVASES &middot; QUEENS GARAGE</div>
+    <div class="lead-loc" id="leadLoc" data-qa-box="z1_loc">PROVENANCE CLAIM: 1957</div>
+
+    <!-- Zone 2: Optical Loupe & TiO2 Crystals -->
+    <div class="loupe-rig" id="loupeRig">
+      <svg viewBox="0 0 440 440" width="440" height="440">
+        <line x1="304" y1="304" x2="412" y2="412" stroke="#92400e" stroke-width="28" stroke-linecap="round"/>
+        <circle cx="200" cy="200" r="168" fill="#0f172a" stroke="#d97706" stroke-width="18"/>
+        <circle cx="200" cy="200" r="148" fill="none" stroke="#fde68a" stroke-width="2.5"/>
+        <polygon points="122,182 182,130 262,158 272,240 190,268 114,228" fill="#be123c" stroke="#fda4af" stroke-width="3"/>
+        <g id="tio2Group" transform-origin="200 200">
+          <circle cx="182" cy="186" r="20" fill="#ffffff" stroke="#38bdf8" stroke-width="5"/>
+          <circle cx="228" cy="212" r="13" fill="#e0f2fe" stroke="#22d3ee" stroke-width="4"/>
+          <circle cx="206" cy="156" r="10" fill="#ffffff" stroke="#38bdf8" stroke-width="3"/>
+        </g>
+      </svg>
+    </div>
+    <div class="micro-title" id="microTitle" data-qa-box="z2_title">TITANIUM WHITE<br>IN 1957 PAINT</div>
+    <div class="micro-bar-wrap" data-qa-box="z2_bar">
+      <div style="height:6px;background:rgba(255,255,255,0.16);border-radius:3px;overflow:hidden;">
+        <div id="tiBarFill" style="height:100%;width:100%;background:#22d3ee;transform-origin:left center;transform:scaleX(0);"></div>
+      </div>
+      <div class="micro-dates">
+        <span style="color:#f59e0b">1957 CANVAS CLAIM</span>
+        <span>1962 TITANIUM RUTILE</span>
+      </div>
+    </div>
+
+    <!-- Zone 3: Decisive Verdict -->
+    <div class="verdict-slab">
+      <div class="verdict-kicker" data-qa-box="z3_kicker">FORENSIC VERDICT</div>
+      <div class="verdict-head" id="verdictHead" data-qa-box="z3_head">ONE MOLECULE<br>CONFESSED</div>
+      <div class="verdict-stamp" id="verdictStamp" data-qa-box="z3_stamp">FORGED // TiO2 PROOF</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Exact implementation of cubic-bezier(0.16, 1, 0.3, 1) & Emil choreography roles (Lead -> Support -> Accent)
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, t0, t1) => clamp((t - t0) / Math.max(0.0001, t1 - t0));
+function easeOutExpoish(x) {
+  const t = clamp(x);
+  return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+}
+function easeInOutQuad(x) {
+  const t = clamp(x);
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+function animRange(t, t0, t1, fromVal, toVal, ease = easeOutExpoish) {
+  return fromVal + (toVal - fromVal) * ease(seg(t, t0, t1));
+}
+
+const worldEl = document.getElementById('world');
+const sw1 = document.getElementById('sw1'), sw2 = document.getElementById('sw2'), sw3 = document.getElementById('sw3');
+const leadNum = document.getElementById('leadNum'), leadMeta = document.getElementById('leadMeta'), leadLoc = document.getElementById('leadLoc');
+const loupeRig = document.getElementById('loupeRig'), tiBarFill = document.getElementById('tiBarFill'), tio2Group = document.getElementById('tio2Group');
+const verdictStamp = document.getElementById('verdictStamp');
+const th1 = document.getElementById('thread1'), th2 = document.getElementById('thread2');
+const th1Len = th1.getTotalLength(), th2Len = th2.getTotalLength();
+th1.style.strokeDasharray = th1Len; th2.style.strokeDasharray = th2Len;
+
+window.__READY = false;
+
+function renderAtTime(t) {
+  // Continuous Camera World X Track + slow ambient dolly creep (zero freeze/slide deck holds!)
+  let camX = 0;
+  let camScale = 1.0 + t * 0.0045;
+  if (t < 5.15) {
+    camX = -t * 14;
+  } else if (t >= 5.15 && t < 8.75) {
+    const k = easeOutExpoish(seg(t, 5.15, 6.25));
+    camX = (-5.15 * 14) + (-1620 - (-5.15 * 14)) * k - (t - 5.15) * 8;
+    camScale += Math.sin(k * Math.PI) * -0.04;
+  } else if (t >= 8.75) {
+    const k = easeOutExpoish(seg(t, 8.75, 9.75));
+    const xStart = (-5.15 * 14) + (-1620 - (-5.15 * 14)) - (8.75 - 5.15) * 8;
+    camX = xStart + (-2350 - xStart) * k - (t - 8.75) * 8;
+  }
+  worldEl.style.transform = `translate3d(${camX.toFixed(1)}px, 0, 0) scale(${camScale.toFixed(4)})`;
+
+  // Thread progression connecting spatial zones
+  const tp1 = easeOutExpoish(seg(t, 4.7, 6.0));
+  th1.style.strokeDashoffset = (th1Len * (1 - tp1)).toFixed(1);
+  const tp2 = easeOutExpoish(seg(t, 8.4, 9.5));
+  th2.style.strokeDashoffset = (th2Len * (1 - tp2)).toFixed(1);
+
+  // Beat 1 Choreography: Lead = $80M FORGED (0.2s), Support = swatches (0.3s+non-uniform), Loc = static settle
+  const kLead = easeOutExpoish(seg(t, 0.20, 0.85));
+  leadNum.style.opacity = kLead.toFixed(3);
+  leadNum.style.transform = `translate3d(0, ${((1 - kLead) * 44).toFixed(1)}px, 0) scale(${(0.92 + kLead * 0.08).toFixed(4)})`;
+
+  const kSup = easeOutExpoish(seg(t, 0.34, 0.96)); // overlaps Lead, never uniform queue
+  leadMeta.style.opacity = kSup.toFixed(3);
+  leadMeta.style.transform = `translate3d(0, ${((1 - kSup) * 26).toFixed(1)}px, 0)`;
+
+  const kLoc = easeOutExpoish(seg(t, 0.48, 1.05));
+  leadLoc.style.opacity = kLoc.toFixed(3);
+
+  sw1.style.transform = `scaleX(${easeOutExpoish(seg(t, 0.40, 1.05)).toFixed(4)})`;
+  sw2.style.transform = `scaleX(${easeOutExpoish(seg(t, 0.52, 1.18)).toFixed(4)})`;
+  sw3.style.transform = `scaleX(${easeOutExpoish(seg(t, 0.62, 1.28)).toFixed(4)})`;
+
+  // Beat 2 Choreography: Loupe Lead glides in from scale 0.88 -> 1.0, Crystals pop right as loupe locks (~80%)
+  const lIn = easeOutExpoish(seg(t, 5.55, 6.55));
+  loupeRig.style.opacity = lIn.toFixed(3);
+  loupeRig.style.transform = `translate3d(${((1 - lIn) * 60).toFixed(1)}px, ${((1 - lIn) * -35).toFixed(1)}px, 0) scale(${(0.88 + lIn * 0.12).toFixed(4)})`;
+
+  const cPop = easeOutExpoish(seg(t, 6.35, 6.95));
+  tio2Group.setAttribute('transform', `scale(${(0.88 + cPop * 0.12).toFixed(4)})`);
+  tio2Group.setAttribute('opacity', cPop.toFixed(3));
+  tiBarFill.style.transform = `scaleX(${easeOutExpoish(seg(t, 6.0, 7.2)).toFixed(4)})`;
+
+  // Beat 3 Stamp Slam (scale 1.24 -> 1.0, never 0, rotated crisp)
+  const sIn = easeOutExpoish(seg(t, 9.08, 9.48));
+  verdictStamp.style.opacity = sIn.toFixed(3);
+  verdictStamp.style.transform = `rotate(-4deg) scale(${(1.26 - sIn * 0.26).toFixed(4)})`;
+}
+
+async function init() {
+  await document.fonts.ready;
+  renderAtTime(0);
+  window.__READY = true;
+  if (new URLSearchParams(location.search).get('autoplay') === '1') {
+    const start = performance.now();
+    const tick = (now) => {
+      renderAtTime(((now - start) / 1000) % 11.98);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
+window.__renderAtTime = (t) => renderAtTime(t);
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 7 — Lemo-Opuscar Archive Light Table</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0e1013; font-family: 'Inter', sans-serif; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0e1013; }
+  #gl, #ov { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  #qaLayer { position: absolute; inset: 0; pointer-events: none; }
+  .qa-proxy { position: absolute; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="ov" width="1920" height="1080"></canvas>
+  <div id="qaLayer">
+    <div id="qaCard" class="qa-proxy" data-qa-box="caption-plate"></div>
+    <div id="qaSub" class="qa-proxy" data-qa-box="subtitle-strip"></div>
+    <div id="qaTag" class="qa-proxy" data-qa-box="index-badge"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const W = 1920, H = 1080, DUR = 11.977;
+  const ORANGE = '#ff5a1f', INK = '#15171a', PLATE = 'rgba(14,15,17,0.86)';
+  const LENS_RW = 395, MAG = 2.15;
+
+  // Deterministic math helpers (adapted cleanly from lemomo-ai/lemo-opuscar/styles/archive-lighttable/demo/film.js)
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const seg = (t, a, b) => clamp((t - a) / Math.max(1e-6, b - a), 0, 1);
+  const ss = x => x * x * (3 - 2 * x);
+  const eo = x => 1 - Math.pow(1 - x, 3);
+  const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const lerp = (a, b, x) => a + (b - a) * x;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Monotone cubic spline (Fritsch-Carlson) for filmic non-overshooting camera tracks
+  function track(keys) {
+    const n = keys.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][1] - keys[i][1]) / (keys[i + 1][0] - keys[i][0]));
+    for (let i = 0; i < n; i++) m.push(i === 0 || i === n - 1 ? 0 : (d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+      if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+    }
+    return t => {
+      if (t <= keys[0][0]) return keys[0][1];
+      if (t >= keys[n - 1][0]) return keys[n - 1][1];
+      let i = 0; while (t > keys[i + 1][0]) i++;
+      const h = keys[i + 1][0] - keys[i][0], u = (t - keys[i][0]) / h, u2 = u * u, u3 = u2 * u;
+      return (2 * u3 - 3 * u2 + 1) * keys[i][1] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * keys[i + 1][1] + (u3 - u2) * h * m[i + 1];
+    };
+  }
+  const track2 = keys => {
+    const x = track(keys.map(k => [k[0], k[1][0]]));
+    const y = track(keys.map(k => [k[0], k[1][1]]));
+    return t => [x(t), y(t)];
+  };
+  const rot = (v, a) => {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [c * v[0] - s * v[1], s * v[0] + c * v[1]];
+  };
+
+  // ---------------- World Geometry: 3 Physical Artifacts on the Light Table ----------------
+  const IT = {
+    tg:     { c: [-1520, -140], r: -2.4, k: 1.0, size: [1760, 1220] },  // Archival Acquisition Ledger
+    neg:    { c: [260, -20],    r: 1.8,  k: 1.0, size: [1660, 1280] },  // Silver-Gelatin Paint-Chip Glass Negative
+    chrono: { c: [2040, 20],    r: -1.5, k: 1.0, size: [1760, 1220] },  // XRF & Patent Chronology Plate
+  };
+  const toW = (it, p) => {
+    const o = rot([(p[0] - it.size[0] / 2) * it.k, (p[1] - it.size[1] / 2) * it.k], it.r * Math.PI / 180);
+    return [it.c[0] + o[0], it.c[1] + o[1]];
+  };
+
+  // Lit band regions inside Ledger texture coordinates (px): [x0, y0, x1, y1]
+  const TG_LOC = [130, 412, 1480, 488];
+  const TG_ART = [130, 560, 1480, 636];
+  const TG_VAL = [130, 712, 1480, 796];
+
+  // Loupe World Anchors
+  const L1W = toW(IT.tg, [780, 600]);
+  const L2W = toW(IT.neg, [830, 640]);
+  const L3W = toW(IT.chrono, [880, 610]);
+  const TABLE_C = [260, -20];
+
+  // Timeline Hit Anchors matching shared audio beats (b01: 0.22-5.316, b02: 5.556-8.793, b03: 9.033-11.327)
+  const HIT = {
+    drop1: 0.65, dive1: 1.15, rise1: 4.10, lift1: 4.55,
+    drop2: 5.20, dive2: 5.70, develop: 5.85, rise2: 8.10, lift2: 8.45,
+    drop3: 8.85, dive3: 9.25, rise3: 10.45, lift3: 10.75,
+    pullback: 11.45
+  };
+
+  const CAM = [
+    [0.0,            [-1420, -260],  0.40, -1.2],
+    [HIT.drop1,      [-1360, -160],  0.54,  0.8],
+    [HIT.dive1,      [-1260, -140],  0.64,  1.2],
+    [2.60,           [-1220, -110],  0.68,  0.9],
+    [HIT.rise1,      [-1180, -100],  0.71,  0.4],
+    [HIT.lift1,      [-800, -90],    0.50, -0.6],
+    [HIT.drop2,      [390, -20],     0.58, -1.0],
+    [HIT.dive2,      [440, -10],     0.68, -0.4],
+    [7.20,           [480, 0],       0.73,  0.2],
+    [HIT.rise2,      [510, 10],      0.75,  0.4],
+    [HIT.lift2,      [1150, 20],     0.48,  0.8],
+    [HIT.drop3,      [2160, 25],     0.58, -0.9],
+    [HIT.dive3,      [2200, 30],     0.67, -0.5],
+    [HIT.rise3,      [2240, 35],     0.72,  0.0],
+    [HIT.lift3,      [1420, -10],    0.34,  0.2],
+    [HIT.pullback,   TABLE_C,        0.262, 0.0],
+    [DUR,            [TABLE_C[0] + 24, TABLE_C[1] - 10], 0.254, 0.0],
+  ];
+  const camC = track2(CAM.map(k => [k[0], k[1]]));
+  const camLZ = track(CAM.map(k => [k[0], Math.log(k[2])]));
+  const camR = track(CAM.map(k => [k[0], k[3]]));
+  const camAt = t => ({ c: camC(t), z: Math.exp(camLZ(t)), th: camR(t) * Math.PI / 180 });
+  function w2s(w, cam) {
+    const d = rot([(w[0] - cam.c[0]) * cam.z, (w[1] - cam.c[1]) * cam.z], cam.th);
+    return [W / 2 + d[0], H / 2 + d[1]];
+  }
+
+  function dive(lw, tDrop, tLift, keysS, keysC) {
+    const p0 = camAt(tDrop).z * MAG;
+    const p1 = camAt(tLift).z * MAG;
+    return {
+      lw, tDrop, tLift,
+      S: track([[tDrop, p0], ...keysS, [tLift, p1]]),
+      C: track2([[tDrop, lw], ...keysC, [tLift, lw]]),
+    };
+  }
+  const D1 = dive(L1W, HIT.drop1, HIT.lift1,
+    [[HIT.dive1, 0.72], [2.6, 0.78], [HIT.rise1, 0.80]],
+    [[HIT.dive1, toW(IT.tg, [610, 470])], [2.6, toW(IT.tg, [630, 585])], [HIT.rise1, toW(IT.tg, [650, 725])]]
+  );
+  const D2 = dive(L2W, HIT.drop2, HIT.lift2,
+    [[HIT.dive2, 1.48], [7.2, 1.62], [HIT.rise2, 1.56]],
+    [[HIT.dive2, L2W], [7.2, toW(IT.neg, [850, 635])], [HIT.rise2, toW(IT.neg, [870, 620])]]
+  );
+  const D3 = dive(L3W, HIT.drop3, HIT.lift3,
+    [[HIT.dive3, 0.74], [9.85, 0.79], [HIT.rise3, 0.77]],
+    [[HIT.dive3, toW(IT.chrono, [880, 560])], [9.85, toW(IT.chrono, [880, 575])], [HIT.rise3, toW(IT.chrono, [880, 585])]]
+  );
+  const DIVES = [D1, D2, D3];
+
+  function shot(t) {
+    const cam = camAt(t);
+    let dv = null;
+    for (const d of DIVES) if (t >= d.tDrop - 0.35 && t <= d.tLift + 0.35) { dv = d; break; }
+    const st = {
+      cam, t, on: 0, A: 0, lift: 1, ls: [0, 0], R: 0, S: 1, ic: [0, 0], k: 0.16,
+      mode: 0, dev: 0, dive: dv, sceneDim: 0,
+      tgLit: [0, 0, 0], tgDim: 0, chronoLit: 0, chronoDim: 0,
+      light: 0.72 + 0.24 * eo(seg(t, 0.0, 0.35)) + 0.04 * Math.sin(t * 2.2),
+    };
+    if (dv) {
+      const inn = seg(t, dv.tDrop - 0.35, dv.tDrop);
+      const out = seg(t, dv.tLift, dv.tLift + 0.35);
+      st.on = 1;
+      st.A = eo(inn) * (1 - ss(out));
+      st.lift = 1 + 0.35 * (1 - eo(inn)) + 0.35 * eo(out);
+      st.ls = w2s(dv.lw, cam);
+      st.R = LENS_RW * cam.z * st.lift;
+      const tt = clamp(t, dv.tDrop, dv.tLift);
+      st.S = dv.S(tt);
+      st.ic = dv.C(tt);
+      if (t < dv.tDrop || t > dv.tLift) st.S = cam.z * MAG * st.lift;
+    }
+    if (dv === D1) {
+      st.mode = 1;
+      st.tgLit = [
+        eo(seg(t, 0.70, 1.55)),
+        eo(seg(t, 1.65, 2.55)),
+        eo(seg(t, 2.75, 3.85)),
+      ];
+      st.tgDim = ss(seg(t, 0.70, 1.40)) * 0.45;
+      st.k = 0.09;
+    }
+    if (dv === D2) {
+      st.mode = 2;
+      st.dev = t < HIT.develop ? 0.0 : (t < HIT.develop + 1.05 ? 1.25 * eio(seg(t, HIT.develop, HIT.develop + 1.0)) : 1.28);
+      st.k = 0.14 * (1 - 0.35 * ss(seg(t, HIT.develop, HIT.develop + 1.1)));
+    }
+    if (dv === D3) {
+      st.mode = 3;
+      st.chronoLit = eo(seg(t, 9.05, 9.85));
+      st.chronoDim = ss(seg(t, 9.05, 9.60)) * 0.35;
+      st.k = 0.09;
+    }
+    return st;
+  }
+
+  // ---------------- Procedural High-Resolution Archive Artifacts ----------------
+  function makeLedgerTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1760; c.height = 1220;
+    const x = c.getContext('2d');
+    const rnd = mulberry32(4401);
+
+    // Warm cotton archival card with subtle translucent paper grain & ruled lines
+    x.fillStyle = '#f3eee0';
+    x.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 6500; i++) {
+      x.fillStyle = rnd() > 0.5 ? 'rgba(60,48,32,0.03)' : 'rgba(255,255,255,0.04)';
+      x.fillRect(rnd() * c.width, rnd() * c.height, 2 + rnd() * 6, 1.5);
+    }
+    // Outer rule and punch binder margin
+    x.strokeStyle = '#33302b'; x.lineWidth = 4;
+    x.strokeRect(46, 46, c.width - 92, c.height - 92);
+    x.strokeStyle = 'rgba(180,55,40,0.45)'; x.lineWidth = 2.5;
+    x.beginPath(); x.moveTo(118, 46); x.lineTo(118, c.height - 46); x.stroke();
+
+    // Horizontal ruled ledger lines
+    x.strokeStyle = 'rgba(42,68,95,0.20)'; x.lineWidth = 2;
+    for (let y = 210; y < 1110; y += 72) {
+      x.beginPath(); x.moveTo(76, y); x.lineTo(c.width - 76, y); x.stroke();
+    }
+
+    // Header stamp
+    x.fillStyle = '#201e1a';
+    x.font = '600 28px "Inter", sans-serif';
+    x.fillText('GALLERY // PROVENANCE DOSSIER NO. 044-R', 148, 126);
+    x.fillStyle = '#b23b26';
+    x.fillRect(148, 152, 420, 4);
+
+    // Redacted / catalog stamp top right
+    x.save();
+    x.translate(1410, 148); x.rotate(-0.06);
+    x.strokeStyle = 'rgba(185,48,32,0.72)'; x.lineWidth = 4;
+    x.strokeRect(-185, -36, 370, 72);
+    x.fillStyle = 'rgba(185,48,32,0.78)';
+    x.font = '700 28px "SpaceGrotesk", sans-serif';
+    x.textAlign = 'center';
+    x.fillText('ACQUISITION RECORD', 0, 10);
+    x.restore();
+
+    // Main Ledger Rows tightly composed for optical loupe read
+    x.textAlign = 'left';
+    x.fillStyle = '#3c3932';
+    x.font = '600 20px "Inter", sans-serif';
+    x.fillText('ORIGIN // FABRICATION SITE', 340, 404);
+    x.fillStyle = '#151412';
+    x.font = '700 36px "SpaceGrotesk", sans-serif';
+    x.fillText('QUEENS GARAGE, NY', 340, 462);
+
+    x.fillStyle = '#3c3932';
+    x.font = '600 20px "Inter", sans-serif';
+    x.fillText('FORGERY ARCHITECT // AGE 70', 340, 548);
+    x.fillStyle = '#151412';
+    x.font = '700 36px "SpaceGrotesk", sans-serif';
+    x.fillText('PEI-SHEN QIAN // MATH', 340, 608);
+
+    x.fillStyle = '#3c3932';
+    x.font = '600 20px "Inter", sans-serif';
+    x.fillText('AUCTION CLAIM VALUATION', 340, 696);
+    x.fillStyle = '#111111';
+    x.font = '700 48px "SpaceGrotesk", sans-serif';
+    x.fillText('$80,000,000 ROTHKO', 340, 766);
+
+    // Sub-ledger notes + physical Rothko swatch clipping pinned bottom right
+    x.fillStyle = '#47433c';
+    x.font = '400 25px "Inter", sans-serif';
+    x.fillText('NOTE 01: Stretcher bars aged via tea-staining & electric heat gun.', 148, 888);
+    x.fillText('NOTE 02: Surface brushwork fooled senior museum curators for 15 yrs.', 148, 958);
+    x.fillText('NOTE 03: Microscopic core sample extracted from crimson upper band.', 148, 1028);
+
+    // Pinned Rothko canvas color-study swatch bottom right
+    x.save();
+    x.translate(1490, 968); x.rotate(0.04);
+    x.fillStyle = '#e7dfd0'; x.fillRect(-130, -135, 260, 270);
+    x.fillStyle = '#a31c24'; x.fillRect(-105, -110, 210, 125);
+    x.fillStyle = '#241b26'; x.fillRect(-105, 25, 210, 88);
+    x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = 3;
+    x.strokeRect(-130, -135, 260, 270);
+    x.restore();
+    return c;
+  }
+
+  function makeNegativeTextures() {
+    // Returns { pos: bright positive pigment micrograph canvas, mask: emulsion mask (chipped glass corner) }
+    const W2 = 1660, H2 = 1280;
+    const posC = document.createElement('canvas'); posC.width = W2; posC.height = H2;
+    const px = posC.getContext('2d');
+    const maskC = document.createElement('canvas'); maskC.width = W2; maskC.height = H2;
+    const mx = maskC.getContext('2d');
+    const rnd = mulberry32(9902);
+
+    // Mask: glass plate with dark border and clipped corner at bottom-right so light table glows cleanly beneath
+    mx.fillStyle = '#000'; mx.fillRect(0, 0, W2, H2);
+    mx.fillStyle = '#fff';
+    mx.beginPath();
+    mx.moveTo(46, 46);
+    mx.lineTo(W2 - 46, 46);
+    mx.lineTo(W2 - 46, H2 - 210);
+    mx.lineTo(W2 - 220, H2 - 46);
+    mx.lineTo(46, H2 - 46);
+    mx.closePath();
+    mx.fill();
+
+    // Positive plate content (remember shader transforms !dev into silver-gelatin negative T = 0.035 + 0.9*(1-pos)^1.25)
+    // So here: deep velvet ground = dark (becomes bright glow in negative; becomes deep microscope ground when developed!)
+    // Bright pigments / TiO2 crystals = high RGB in pos!
+    px.fillStyle = '#181a1f';
+    px.fillRect(0, 0, W2, H2);
+
+    // Crimson oil paint strata bands across center (layered impasto striations)
+    for (let band = 0; band < 18; band++) {
+      const y = 330 + band * 34 + (rnd() - 0.5) * 14;
+      const g = px.createLinearGradient(220, y, W2 - 220, y);
+      g.addColorStop(0.0, 'rgba(130,22,32,0.18)');
+      g.addColorStop(0.35, band % 3 === 0 ? 'rgba(218,52,64,0.88)' : 'rgba(175,34,46,0.68)');
+      g.addColorStop(0.75, 'rgba(195,42,52,0.82)');
+      g.addColorStop(1.0, 'rgba(110,18,28,0.15)');
+      px.strokeStyle = g;
+      px.lineWidth = 14 + rnd() * 14;
+      px.beginPath();
+      px.moveTo(190, y);
+      px.bezierCurveTo(560, y - 38 + rnd() * 76, 1100, y - 38 + rnd() * 76, W2 - 190, y + (rnd() - 0.5) * 20);
+      px.stroke();
+    }
+
+    // Center dark-field focal aperture + sharp Rutile TiO2 crystalline inclusions!
+    const cx = W2 / 2, cy = H2 / 2;
+    const rad = px.createRadialGradient(cx, cy, 40, cx, cy, 460);
+    rad.addColorStop(0, 'rgba(255,255,255,0.18)');
+    rad.addColorStop(0.65, 'rgba(220,70,70,0.08)');
+    rad.addColorStop(1, 'rgba(0,0,0,0.65)');
+    px.fillStyle = rad;
+    px.fillRect(0, 0, W2, H2);
+
+    // Draw crystal TiO2 granules (anisotropic crisp polygons + cyan-white halogen halo — forensic trace!)
+    const crystals = [];
+    for (let i = 0; i < 42; i++) {
+      const ang = rnd() * Math.PI * 2;
+      const dist = 20 + Math.pow(rnd(), 0.72) * 320;
+      crystals.push({
+        x: cx + Math.cos(ang) * dist,
+        y: cy + Math.sin(ang) * dist,
+        r: (i < 9 ? 28 : 11) + rnd() * 20,
+        rot: rnd() * Math.PI,
+      });
+    }
+    for (const cr of crystals) {
+      px.save();
+      px.translate(cr.x, cr.y); px.rotate(cr.rot);
+      // Soft halo around synthetic pigment crystal
+      const hg = px.createRadialGradient(0, 0, cr.r * 0.2, 0, 0, cr.r * 1.65);
+      hg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      hg.addColorStop(0.45, 'rgba(220,242,255,0.45)');
+      hg.addColorStop(1, 'rgba(220,242,255,0.0)');
+      px.fillStyle = hg;
+      px.beginPath(); px.arc(0, 0, cr.r * 1.65, 0, Math.PI * 2); px.fill();
+
+      // Faceted hexagonal TiO2 rutile crystal
+      px.fillStyle = '#ffffff';
+      px.strokeStyle = '#ff7b47';
+      px.lineWidth = 2.5;
+      px.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3;
+        const rr = cr.r * (k % 2 === 0 ? 0.92 : 0.74);
+        if (k === 0) px.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else px.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      px.closePath(); px.fill(); px.stroke();
+      px.restore();
+    }
+
+    // Film frame border markings (4x5 sheet film notches & index)
+    px.strokeStyle = 'rgba(255,255,255,0.85)';
+    px.lineWidth = 5;
+    px.strokeRect(72, 72, W2 - 144, H2 - 144);
+    px.fillStyle = 'rgba(255,255,255,0.92)';
+    px.font = '600 28px "Inter", sans-serif';
+    px.fillText('FILM PLATE 56-TIO2 // CRIMSON STRATA + TITANIUM WHITE (400X UV)', 106, 128);
+    px.font = '700 44px "SpaceGrotesk", sans-serif';
+    px.fillStyle = '#ffffff';
+    px.fillText('RUTILE TiO2 DETECTED', 106, H2 - 102);
+
+    // Optical reticle crosshairs inside plate
+    px.strokeStyle = 'rgba(255,90,31,0.75)';
+    px.lineWidth = 3;
+    px.beginPath();
+    px.arc(cx, cy, 290, 0, Math.PI * 2);
+    px.moveTo(cx - 330, cy); px.lineTo(cx - 245, cy);
+    px.moveTo(cx + 245, cy); px.lineTo(cx + 330, cy);
+    px.moveTo(cx, cy - 330); px.lineTo(cx, cy - 245);
+    px.moveTo(cx, cy + 245); px.lineTo(cx, cy + 330);
+    px.stroke();
+
+    return { pos: posC, mask: maskC };
+  }
+
+  function makeChronoTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1760; c.height = 1220;
+    const x = c.getContext('2d');
+    const rnd = mulberry32(1962);
+
+    x.fillStyle = '#f2efe7';
+    x.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 4500; i++) {
+      x.fillStyle = rnd() > 0.5 ? 'rgba(0,0,0,0.025)' : 'rgba(255,255,255,0.03)';
+      x.fillRect(rnd() * c.width, rnd() * c.height, 3, 2);
+    }
+    x.strokeStyle = '#25272b'; x.lineWidth = 4;
+    x.strokeRect(46, 46, c.width - 92, c.height - 92);
+
+    x.fillStyle = '#15171a';
+    x.font = '600 28px "Inter", sans-serif';
+    x.fillText('CHRONOLOGY ASSAY // XRF SPECTROSCOPY vs PATENT REGISTRY', 120, 128);
+
+    // Millimeter scale ticks along central axis y = 630
+    const yAxis = 630, xA = 670, xB = 1090;
+    x.strokeStyle = '#2b2d30'; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(320, yAxis); x.lineTo(c.width - 320, yAxis); x.stroke();
+    for (let k = 0; k <= 32; k++) {
+      const tx = 340 + k * 34;
+      const major = k % 5 === 0;
+      x.lineWidth = major ? 3.5 : 1.5;
+      x.beginPath();
+      x.moveTo(tx, yAxis - (major ? 22 : 11));
+      x.lineTo(tx, yAxis + (major ? 22 : 11));
+      x.stroke();
+    }
+
+    // 1956 Stamp vs 1962 Patent Stamp framed cleanly inside loupe
+    x.fillStyle = '#15171a';
+    x.beginPath(); x.arc(xA, yAxis, 13, 0, Math.PI * 2); x.fill();
+    x.font = '700 56px "SpaceGrotesk", sans-serif';
+    x.fillText('1956', xA - 62, yAxis - 48);
+    x.font = '600 20px "Inter", sans-serif';
+    x.fillStyle = '#4b4e54';
+    x.fillText('CANVAS DATED', xA - 74, yAxis + 64);
+
+    // Caliper highlight span across 1956 -> 1962
+    x.strokeStyle = '#c83e12'; x.lineWidth = 5;
+    x.beginPath();
+    x.moveTo(xA, yAxis - 122); x.lineTo(xA, yAxis - 144);
+    x.lineTo(xB, yAxis - 144); x.lineTo(xB, yAxis - 122);
+    x.stroke();
+
+    x.fillStyle = '#c83e12';
+    x.beginPath(); x.arc(xB, yAxis, 14, 0, Math.PI * 2); x.fill();
+    x.font = '700 56px "SpaceGrotesk", sans-serif';
+    x.fillText('1962', xB - 62, yAxis - 48);
+    x.font = '600 20px "Inter", sans-serif';
+    x.fillText('TiO2 PATENT', xB - 66, yAxis + 64);
+
+    x.fillStyle = '#c83e12';
+    x.font = '700 44px "SpaceGrotesk", sans-serif';
+    x.textAlign = 'center';
+    x.fillText('+6 YEARS GAP', (xA + xB) / 2, yAxis - 168);
+    x.fillStyle = '#15171a';
+    x.font = '700 24px "Inter", sans-serif';
+    x.fillText('IMPOSSIBLE PIGMENT', (xA + xB) / 2, yAxis + 115);
+
+    // Stamp Verdict Bottom
+    x.textAlign = 'left';
+    x.fillStyle = '#15171a';
+    x.font = '700 44px "SpaceGrotesk", sans-serif';
+    x.fillText('ANACHRONISTIC PIGMENT CONFIRMED // EXHIBITION WITHDRAWN', 120, 1020);
+    return c;
+  }
+
+  // ---------------- WebGL2 Shader Renderer ----------------
+  const glCanvas = document.getElementById('gl');
+  const gl = glCanvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+  const ovCanvas = document.getElementById('ov');
+  const ov = ovCanvas.getContext('2d');
+
+  const VS = `#version 300 es
+  in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+
+  const FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D tTg, tNeg, tNegM, tChrono;
+  uniform vec4 uTg, uNeg, uChrono; // center.xy, rot rad, scale
+  uniform vec2 uCam;
+  uniform float uZ, uRot, uT, uLight;
+  uniform vec2 uLensC;
+  uniform float uLensR, uLensOn, uLensA, uLift;
+  uniform vec2 uIntC;
+  uniform float uS, uK, uDev, uMode;
+  uniform vec3 uTgLit;
+  uniform float uTgDim, uChronoLit, uChronoDim;
+  out vec4 o;
+
+  float h21(vec2 p){
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float vn(vec2 p){
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(
+      mix(h21(i), h21(i + vec2(1, 0)), f.x),
+      mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x),
+      f.y
+    );
+  }
+  vec2 rot2(vec2 v, float a){
+    float c = cos(a), s = sin(a);
+    return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+  }
+  vec4 tg(sampler2D t, vec2 uv, float fpx){
+    vec2 sz = vec2(textureSize(t, 0));
+    vec2 f = vec2(max(fpx, 0.25)) / sz;
+    return textureGrad(t, uv, vec2(f.x, 0.), vec2(0., f.y));
+  }
+  vec2 itemUV(vec4 it, sampler2D t, vec2 w){
+    vec2 sz = vec2(textureSize(t, 0));
+    return (rot2(w - it.xy, -it.z) / it.w + sz * 0.5) / sz;
+  }
+  bool inside(vec2 uv){
+    return uv.x > 0. && uv.y > 0. && uv.x < 1. && uv.y < 1.;
+  }
+  float band(vec2 px, vec4 b, float p, float fe){
+    float ex = smoothstep(b.x - 30., b.x + 10., px.x) * (1. - smoothstep(mix(b.x, b.z, p) - 10., mix(b.x, b.z, p) + 40., px.x));
+    float ey = smoothstep(b.y - fe, b.y + fe * 0.35, px.y) * (1. - smoothstep(b.w - fe * 0.35, b.w + fe, px.y));
+    return ex * ey * step(0.001, p);
+  }
+  vec3 lightTable(vec2 w){
+    vec2 lo = vec2(-2700., -1250.), hi = vec2(3250., 1220.);
+    vec2 d = min(w - lo, hi - w);
+    float e = min(d.x, d.y);
+    vec2 cd = (w - vec2(260., -20.)) / vec2(3600., 1800.);
+    float L = (1. - 0.14 * dot(cd, cd)) + (vn(w * 0.015) - 0.5) * 0.012 + (vn(w * 0.0022) - 0.5) * 0.014;
+    vec3 lit = vec3(0.955, 0.966, 0.980) * L * uLight + vec3(0.036, 0.038, 0.042) * (1. - uLight);
+    vec3 frame = vec3(0.32, 0.33, 0.35) + 0.05 * vn(vec2(w.x * 0.003, w.y * 0.35)) - 0.14 * smoothstep(0., 95., e + 95.);
+    vec3 desk = vec3(0.056, 0.059, 0.065) + 0.012 * vn(w * 0.004);
+    return e > 0. ? lit : (e > -95. ? frame : desk);
+  }
+  vec3 paper(vec3 L, vec3 tex, float lit, float dim){
+    vec3 base = L * tex * 1.01 + vec3(0.02) * (1. - uLight);
+    vec3 ink = L * pow(tex, vec3(1.55)) * 1.15;
+    return mix(base * mix(1., 0.64, dim), ink, lit);
+  }
+  vec3 negative(vec3 L, vec3 posRGB, float m, float dev, vec3 col){
+    float lum = dot(posRGB, vec3(0.299, 0.587, 0.114));
+    float T = 0.045 + 0.88 * pow(clamp(1. - lum, 0., 1.), 1.25);
+    vec3 neg = L * T * vec3(0.96, 0.91, 0.82);
+    vec3 posc = posRGB * (0.28 + 0.72 * uLight);
+    return mix(col, mix(neg, posc, dev), m);
+  }
+  float speck(vec2 p, float cell, float thr){
+    vec2 g = floor(p / cell), f = p / cell - g;
+    if (h21(g) < thr) return 0.;
+    vec2 c = vec2(0.2) + 0.6 * vec2(h21(g + 3.1), h21(g + 7.7));
+    float r = 0.05 + 0.12 * h21(g + 1.3);
+    return smoothstep(r, r * 0.35, length(f - c));
+  }
+  vec3 scene(vec2 w, bool interior, float dev, float fp){
+    vec3 L = lightTable(w), col = L;
+
+    // 1. Archival Ledger
+    vec2 u = itemUV(uTg, tTg, w);
+    if (inside(u)){
+      vec2 px = u * vec2(textureSize(tTg, 0));
+      float lit = max(
+        band(px, vec4(${TG_LOC.join('.,')}.), uTgLit.x, 12.),
+        max(
+          band(px, vec4(${TG_ART.join('.,')}.), uTgLit.y, 12.),
+          band(px, vec4(${TG_VAL.join('.,')}.), uTgLit.z, 12.)
+        )
+      );
+      col = paper(L, tg(tTg, u, fp / uTg.w).rgb, lit, uTgDim);
+    }
+
+    // 2. Negative Slide (turns positive inside developing lens)
+    u = itemUV(uNeg, tNeg, w);
+    if (inside(u)){
+      float m = tg(tNegM, u, fp / uNeg.w).r;
+      vec3 prgb = tg(tNeg, u, fp / uNeg.w).rgb;
+      col = negative(L, prgb, m, interior ? dev : 0., col);
+    }
+
+    // 3. Patent & XRF Chronology Strip
+    u = itemUV(uChrono, tChrono, w);
+    if (inside(u)){
+      vec2 px = u * vec2(textureSize(tChrono, 0));
+      float lit = band(px, vec4(240., 280., 1520., 740.), uChronoLit, 14.);
+      col = paper(L, tg(tChrono, u, fp / uChrono.w).rgb, lit, uChronoDim);
+    }
+
+    // Table surface dust fixed to glass
+    float dd = speck(w, 85., 0.955) * 0.45 + speck(w + 27., 24., 0.975) * 0.30;
+    col *= 1. - dd * (interior ? 0.35 : 0.75) * 0.55;
+    return col;
+  }
+
+  void main(){
+    vec2 s = vec2(gl_FragCoord.x, 1080. - gl_FragCoord.y);
+    vec2 w = uCam + rot2(s - vec2(960., 540.), -uRot) / uZ;
+    vec2 dl = s - uLensC;
+    float r = length(dl);
+    float rho = r / max(uLensR, 1.);
+    vec3 table = scene(w, false, 0., 1. / uZ);
+    vec3 col = table;
+
+    if (uLensOn > 0.5){
+      vec2 sd = s - (uLensC + vec2(26., 34.) * (uLift - 1.) * uLensR / 120.);
+      float sr = length(sd) / max(uLensR, 1.);
+      vec3 under = table * (1. - 0.22 * (uLift - 1.) / 0.35 * uLensA * smoothstep(1.55, 1.05, sr));
+      vec3 lc;
+      if (rho < 1.0){
+        float dev = uDev >= 1.22 ? 1. : 1. - smoothstep(uDev - 0.14, uDev, rho);
+        vec3 c3;
+        for (int i = 0; i < 3; i++){
+          float k = uK * (1. + float(i - 1) * 0.10);
+          vec2 q = dl / (1. + k * rho * rho) * (1. - float(i - 1) * 0.004 * uK / 0.16);
+          vec2 wi = uIntC + rot2(q, -uRot) / uS;
+          c3[i] = scene(wi, true, dev, 1. / uS)[i];
+        }
+        lc = c3;
+        float front = (uDev > 0.01 && uDev < 1.15) ? exp(-pow((rho - uDev) / 0.024, 2.)) : 0.;
+        lc += vec3(1.0, 0.48, 0.16) * 0.28 * front * smoothstep(0.04, 0.30, uDev);
+        lc *= 1. - 0.26 * smoothstep(0.76, 1.0, rho);
+        vec2 hp = dl / max(uLensR, 1.) - vec2(-0.38, -0.46);
+        lc += vec3(0.06) * exp(-dot(hp, hp) * 7.);
+      } else if (rho < 1.068){
+        float u = (rho - 1.0) / 0.068;
+        vec2 nd = dl / max(r, 1.);
+        float lit = max(0., dot(nd, normalize(vec2(-0.55, -0.83))));
+        float bev = exp(-pow((u - 0.18) / 0.09, 2.)) * 0.9 + exp(-pow((u - 0.85) / 0.07, 2.)) * 0.5;
+        lc = vec3(0.040, 0.042, 0.046) + vec3(0.62, 0.64, 0.66) * pow(lit, 5.) * bev + 0.05 * bev;
+      } else if (rho < 1.29){
+        float u = (rho - 1.068) / 0.222;
+        vec2 s2 = uLensC + dl * (0.955 + 0.045 * u);
+        vec2 w2 = uCam + rot2(s2 - vec2(960., 540.), -uRot) / uZ;
+        lc = scene(w2, false, 0., 1. / uZ) * 0.93 + 0.035 * uLight;
+        lc *= 1. - 0.45 * exp(-pow(u / 0.05, 2.));
+        lc += vec3(0.20, 0.21, 0.22) * exp(-pow((u - 0.93) / 0.035, 2.)) * uLight;
+        lc *= 1. - 0.24 * exp(-pow((u - 1.0) / 0.015, 2.));
+      } else {
+        lc = under * (1. - (0.07 * exp(-pow((rho - 1.30) / 0.05, 2.)) + 0.03 * exp(-pow((rho - 1.29) / 0.25, 2.))) * (2. - uLift));
+      }
+      col = mix(under, lc, uLensA);
+    }
+
+    vec2 sv = (s - vec2(960., 540.)) / vec2(1100., 760.);
+    col *= 1. - 0.10 * dot(sv, sv);
+    float g = h21(s + fract(floor(uT * 30.) * 0.6180339) * vec2(311.7, 217.3)) - 0.5;
+    col += g * 0.014;
+    o = vec4(clamp(col, 0., 1.), 1.);
+  }`;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+
+  let prog, U, texTg, texNeg, texNegM, texChrono;
+
+  function initWebGL() {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const aLoc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(aLoc);
+    gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+    const names = [
+      'tTg','tNeg','tNegM','tChrono','uTg','uNeg','uChrono',
+      'uCam','uZ','uRot','uT','uLight','uLensC','uLensR','uLensOn','uLensA','uLift',
+      'uIntC','uS','uK','uDev','uMode','uTgLit','uTgDim','uChronoLit','uChronoDim'
+    ];
+    U = {};
+    for (const n of names) U[n] = gl.getUniformLocation(prog, n);
+
+    const makeTex = (unit, src) => {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+
+    const negPair = makeNegativeTextures();
+    texTg = makeTex(0, makeLedgerTexture());
+    texNeg = makeTex(1, negPair.pos);
+    texNegM = makeTex(2, negPair.mask);
+    texChrono = makeTex(3, makeChronoTexture());
+
+    gl.uniform1i(U.tTg, 0);
+    gl.uniform1i(U.tNeg, 1);
+    gl.uniform1i(U.tNegM, 2);
+    gl.uniform1i(U.tChrono, 3);
+
+    const itU = it => [it.c[0], it.c[1], it.r * Math.PI / 180, it.k];
+    gl.uniform4fv(U.uTg, itU(IT.tg));
+    gl.uniform4fv(U.uNeg, itU(IT.neg));
+    gl.uniform4fv(U.uChrono, itU(IT.chrono));
+  }
+
+  // ---------------- Canvas 2D Annotation, Leader & Subtitle Overlay ----------------
+  const qaCard = document.getElementById('qaCard');
+  const qaSub = document.getElementById('qaSub');
+  const qaTag = document.getElementById('qaTag');
+
+  function setProxy(el, box) {
+    if (!box) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.style.left = box.x + 'px';
+    el.style.top = box.y + 'px';
+    el.style.width = box.w + 'px';
+    el.style.height = box.h + 'px';
+  }
+
+  function drawOverlay(st, t) {
+    ov.clearRect(0, 0, W, H);
+    const cardBox = { x: 1320, y: 120, w: 510, h: 250 };
+    const subBox  = { x: 180,  y: 960, w: 1560, h: 76 };
+    const tagBox  = { x: 76,   y: 54,  w: 440, h: 52 };
+
+    // Top-left archival case identifier pill
+    ov.fillStyle = PLATE;
+    ov.fillRect(tagBox.x, tagBox.y, tagBox.w, tagBox.h);
+    ov.fillStyle = ORANGE;
+    ov.fillRect(tagBox.x, tagBox.y, 4, tagBox.h);
+    ov.fillStyle = '#f8f9fa';
+    ov.font = '600 18px "Inter", sans-serif';
+    ov.textBaseline = 'middle';
+    ov.fillText('ARCHIVE CASE 044 // GALLERY DOSSIER', tagBox.x + 18, tagBox.y + tagBox.h / 2 + 1);
+    setProxy(qaTag, tagBox);
+
+    // Per-dive hairline leaders + single clean Caption Plate right of optical loupe
+    let activeCard = null;
+    if (st.mode === 1 && t >= 0.45 && t <= 4.75) {
+      const a = eo(seg(t, 0.45, 0.85)) * (1 - ss(seg(t, 4.25, 4.75)));
+      const anc = [st.ls[0] + st.R * 0.78, st.ls[1] - st.R * 0.56];
+      const elbow = [anc[0] + 95, anc[1] - 75];
+      const dst = [1320, 225];
+      const pL = eo(seg(t, 0.55, 1.05));
+      ov.save();
+      ov.globalAlpha = a;
+      // Anchor ring + hairline leader
+      ov.strokeStyle = ORANGE; ov.lineWidth = 2.5;
+      ov.beginPath(); ov.arc(anc[0], anc[1], 10, 0, Math.PI * 2); ov.stroke();
+      ov.fillStyle = ORANGE; ov.beginPath(); ov.arc(anc[0], anc[1], 4, 0, Math.PI * 2); ov.fill();
+      ov.beginPath();
+      ov.moveTo(anc[0], anc[1]);
+      ov.lineTo(lerp(anc[0], elbow[0], clamp(pL * 1.4, 0, 1)), lerp(anc[1], elbow[1], clamp(pL * 1.4, 0, 1)));
+      if (pL > 0.45) {
+        const u2 = (pL - 0.45) / 0.55;
+        ov.lineTo(lerp(elbow[0], dst[0], u2), lerp(elbow[1], dst[1], u2));
+      }
+      ov.stroke();
+
+      // Caption plate
+      ov.fillStyle = PLATE;
+      ov.fillRect(cardBox.x, cardBox.y, cardBox.w, cardBox.h);
+      ov.fillStyle = ORANGE;
+      ov.fillRect(cardBox.x, cardBox.y, 4, cardBox.h);
+      ov.fillStyle = '#aeb6c2';
+      ov.font = '600 18px "Inter", sans-serif';
+      ov.fillText('LOT 044 // QUEENS GARAGE VALUATION', cardBox.x + 28, cardBox.y + 42);
+      ov.fillStyle = '#ffffff';
+      ov.font = '700 84px "SpaceGrotesk", sans-serif';
+      ov.fillText('$80M', cardBox.x + 28, cardBox.y + 132);
+      ov.fillStyle = ORANGE;
+      ov.font = '600 22px "Inter", sans-serif';
+      ov.fillText('30+ FAKE MARK ROTHKO CANVASES', cardBox.x + 28, cardBox.y + 206);
+      ov.restore();
+      activeCard = cardBox;
+    } else if (st.mode === 2 && t >= 5.25 && t <= 8.55) {
+      const a = eo(seg(t, 5.25, 5.65)) * (1 - ss(seg(t, 8.15, 8.55)));
+      const anc = [st.ls[0] + st.R * 0.72, st.ls[1] - st.R * 0.58];
+      const elbow = [anc[0] + 85, anc[1] - 75];
+      const pL = eo(seg(t, 5.35, 5.85));
+      ov.save();
+      ov.globalAlpha = a;
+      ov.strokeStyle = ORANGE; ov.lineWidth = 2.5;
+      ov.beginPath(); ov.arc(anc[0], anc[1], 10, 0, Math.PI * 2); ov.stroke();
+      ov.fillStyle = ORANGE; ov.beginPath(); ov.arc(anc[0], anc[1], 4, 0, Math.PI * 2); ov.fill();
+      ov.beginPath();
+      ov.moveTo(anc[0], anc[1]);
+      ov.lineTo(lerp(anc[0], elbow[0], clamp(pL * 1.4, 0, 1)), lerp(anc[1], elbow[1], clamp(pL * 1.4, 0, 1)));
+      if (pL > 0.45) ov.lineTo(lerp(elbow[0], 1320, (pL - 0.45) / 0.55), lerp(elbow[1], 225, (pL - 0.45) / 0.55));
+      ov.stroke();
+
+      ov.fillStyle = PLATE;
+      ov.fillRect(cardBox.x, cardBox.y, cardBox.w, cardBox.h);
+      ov.fillStyle = ORANGE;
+      ov.fillRect(cardBox.x, cardBox.y, 4, cardBox.h);
+      ov.fillStyle = '#aeb6c2';
+      ov.font = '600 18px "Inter", sans-serif';
+      ov.fillText('PLATE 56-TIO2 // POSITIVE MICROGRAPH', cardBox.x + 28, cardBox.y + 42);
+      ov.fillStyle = '#ffffff';
+      ov.font = '700 84px "SpaceGrotesk", sans-serif';
+      ov.fillText('TiO₂ PW6', cardBox.x + 28, cardBox.y + 132);
+      ov.fillStyle = ORANGE;
+      ov.font = '600 22px "Inter", sans-serif';
+      ov.fillText('MICROSCOPIC RUTILE WHITE TRACE', cardBox.x + 28, cardBox.y + 206);
+      ov.restore();
+      activeCard = cardBox;
+    } else if (st.mode === 3 && t >= 8.90 && t <= 10.75) {
+      const a = eo(seg(t, 8.90, 9.25)) * (1 - ss(seg(t, 10.40, 10.75)));
+      const anc = [st.ls[0] + st.R * 0.72, st.ls[1] - st.R * 0.58];
+      const pL = eo(seg(t, 8.95, 9.45));
+      ov.save();
+      ov.globalAlpha = a;
+      ov.strokeStyle = ORANGE; ov.lineWidth = 2.5;
+      ov.beginPath(); ov.arc(anc[0], anc[1], 10, 0, Math.PI * 2); ov.stroke();
+      ov.fillStyle = ORANGE; ov.beginPath(); ov.arc(anc[0], anc[1], 4, 0, Math.PI * 2); ov.fill();
+      ov.beginPath(); ov.moveTo(anc[0], anc[1]); ov.lineTo(lerp(anc[0], 1320, pL), lerp(anc[1], 225, pL)); ov.stroke();
+
+      ov.fillStyle = PLATE;
+      ov.fillRect(cardBox.x, cardBox.y, cardBox.w, cardBox.h);
+      ov.fillStyle = ORANGE;
+      ov.fillRect(cardBox.x, cardBox.y, 4, cardBox.h);
+      ov.fillStyle = '#aeb6c2';
+      ov.font = '600 18px "Inter", sans-serif';
+      ov.fillText('CHRONOLOGY CHECK // ANACHRONISM', cardBox.x + 28, cardBox.y + 42);
+      ov.fillStyle = '#ffffff';
+      ov.font = '700 84px "SpaceGrotesk", sans-serif';
+      ov.fillText('+6 YRS', cardBox.x + 28, cardBox.y + 132);
+      ov.fillStyle = ORANGE;
+      ov.font = '600 22px "Inter", sans-serif';
+      ov.fillText('1962 PATENT vs 1956 SIGNATURE', cardBox.x + 28, cardBox.y + 206);
+      ov.restore();
+      activeCard = cardBox;
+    } else if (t > 10.80) {
+      // Whole-table index linkage on final pull-back
+      const a = eo(seg(t, 10.80, 11.40));
+      ov.save();
+      ov.globalAlpha = a;
+      const pts = [
+        w2s(toW(IT.tg, [880, 140]), st.cam),
+        w2s(toW(IT.neg, [830, 140]), st.cam),
+        w2s(toW(IT.chrono, [880, 140]), st.cam),
+      ];
+      ov.strokeStyle = ORANGE; ov.lineWidth = 3;
+      ov.beginPath();
+      ov.moveTo(pts[0][0], pts[0][1] - 42);
+      ov.lineTo(pts[1][0], pts[1][1] - 42);
+      ov.lineTo(pts[2][0], pts[2][1] - 42);
+      ov.stroke();
+      const labels = ['01 // QUEENS ($80M)', '02 // TITANIUM WHITE', '03 // +6 YR ANACHRONISM'];
+      pts.forEach((p, idx) => {
+        ov.fillStyle = ORANGE;
+        ov.beginPath(); ov.arc(p[0], p[1] - 42, 7, 0, Math.PI * 2); ov.fill();
+        ov.fillStyle = PLATE;
+        ov.fillRect(p[0] - 140, p[1] - 102, 280, 44);
+        ov.fillStyle = '#fff';
+        ov.font = '600 17px "Inter", sans-serif';
+        ov.textAlign = 'center';
+        ov.fillText(labels[idx], p[0], p[1] - 79);
+      });
+      ov.textAlign = 'left';
+
+      // Compact verdict plate docked symmetrically in dark desk top-right
+      const idxCard = { x: 1380, y: 40, w: 465, h: 126 };
+      ov.fillStyle = PLATE;
+      ov.fillRect(idxCard.x, idxCard.y, idxCard.w, idxCard.h);
+      ov.fillStyle = ORANGE;
+      ov.fillRect(idxCard.x, idxCard.y, 4, idxCard.h);
+      ov.fillStyle = '#aeb6c2';
+      ov.font = '600 17px "Inter", sans-serif';
+      ov.fillText('TABLE INDEX // CASE CLOSED', idxCard.x + 26, idxCard.y + 34);
+      ov.fillStyle = '#ffffff';
+      ov.font = '700 40px "SpaceGrotesk", sans-serif';
+      ov.fillText('FORGERY CONFIRMED', idxCard.x + 26, idxCard.y + 88);
+      ov.restore();
+      activeCard = idxCard;
+    }
+    setProxy(qaCard, activeCard);
+
+    // Bottom-center documentary caption strip synced to exact narrator beats
+    let subText = '';
+    if (t < 5.40) subText = '“IN A DIMLY LIT QUEENS GARAGE... FAKE MARK ROTHKO CANVASES WORTH $80,000,000.”';
+    else if (t < 8.95) subText = '“HIS SINGLE MISTAKE: A MICROSCOPIC PINCH OF TITANIUM WHITE PIGMENT.”';
+    else subText = '“INVENTED SIX YEARS AFTER THE ARTIST SUPPOSEDLY TOUCHED THE CANVAS.”';
+
+    ov.fillStyle = PLATE;
+    ov.fillRect(subBox.x, subBox.y, subBox.w, subBox.h);
+    ov.fillStyle = ORANGE;
+    ov.fillRect(subBox.x, subBox.y, 5, subBox.h);
+    ov.fillStyle = '#f5f6f8';
+    ov.font = '600 22px "Inter", sans-serif';
+    ov.textAlign = 'center';
+    ov.textBaseline = 'middle';
+    ov.fillText(subText, subBox.x + subBox.w / 2, subBox.y + subBox.h / 2 + 1);
+    ov.textAlign = 'left';
+    setProxy(qaSub, subBox);
+  }
+
+  function renderAtTime(t) {
+    const ct = clamp(t, 0, DUR);
+    const st = shot(ct);
+
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(prog);
+    gl.uniform2fv(U.uCam, st.cam.c);
+    gl.uniform1f(U.uZ, st.cam.z);
+    gl.uniform1f(U.uRot, st.cam.th);
+    gl.uniform1f(U.uT, ct);
+    gl.uniform1f(U.uLight, st.light);
+    gl.uniform2fv(U.uLensC, st.ls);
+    gl.uniform1f(U.uLensR, st.R);
+    gl.uniform1f(U.uLensOn, st.on);
+    gl.uniform1f(U.uLensA, st.A);
+    gl.uniform1f(U.uLift, st.lift);
+    gl.uniform2fv(U.uIntC, st.ic);
+    gl.uniform1f(U.uS, st.S);
+    gl.uniform1f(U.uK, st.k);
+    gl.uniform1f(U.uDev, st.dev);
+    gl.uniform1f(U.uMode, st.mode);
+    gl.uniform3fv(U.uTgLit, st.tgLit);
+    gl.uniform1f(U.uTgDim, st.tgDim);
+    gl.uniform1f(U.uChronoLit, st.chronoLit);
+    gl.uniform1f(U.uChronoDim, st.chronoDim);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    drawOverlay(st, ct);
+    return ct;
+  }
+
+  window.__renderAtTime = renderAtTime;
+  window.__READY = false;
+
+  document.fonts.ready.then(() => {
+    initWebGL();
+    renderAtTime(0);
+    window.__READY = true;
+    if (location.search.includes('autoplay=1')) {
+      const start = performance.now();
+      const tick = (now) => {
+        const el = ((now - start) / 1000) % DUR;
+        renderAtTime(el);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  });
+})();
+</script>
+</body>
+</html>

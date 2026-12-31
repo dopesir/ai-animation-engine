@@ -1,0 +1,110 @@
+{
+ "voices": {
+  "clara": {
+   "bf_lily": 0.6,
+   "af_heart": 0.4
+  },
+  "owen": {
+   "bm_daniel": 0.7,
+   "am_puck": 0.3
+  }
+ },
+ "pans": {
+  "clara": 0.2,
+  "owen": -0.2
+ },
+ "rain": 0.05,
+ "clock": 0.04,
+ "tail": 0.7,
+ "phrases": [
+  {
+   "who": "clara",
+   "text": "Did you open my letter?",
+   "captions": [
+    "Did you open",
+    "my letter?"
+   ],
+   "hot": "letter?",
+   "gap": 0.3
+  },
+  {
+   "who": "owen",
+   "text": "What letter?",
+   "captions": [
+    "What letter?"
+   ],
+   "gap": 0.45,
+   "speed": 0.95
+  },
+  {
+   "who": "clara",
+   "text": "Your shadow is reading it.",
+   "captions": [
+    "Your shadow",
+    "is reading it."
+   ],
+   "hot": "shadow",
+   "gap": 1.0,
+   "speed": 0.93
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.letter",
+   "plus": -0.05,
+   "sfx": "swish",
+   "gain": 0.12,
+   "pan": 0.2,
+   "name": "her hand"
+  },
+  {
+   "on": "1.end",
+   "plus": 0.08,
+   "sfx": "swish",
+   "gain": 0.22,
+   "pan": -0.4,
+   "name": "the shadow lifts the letter"
+  },
+  {
+   "on": "2.start",
+   "plus": 0.1,
+   "sfx": "tap",
+   "gain": 0.2,
+   "pan": 0.2,
+   "name": "she points"
+  },
+  {
+   "on": "2.reading",
+   "plus": 0.05,
+   "sfx": "tick",
+   "gain": 0.3,
+   "pan": -0.2,
+   "name": "he is caught"
+  }
+ ],
+ "music": [
+  {
+   "on": "2.end",
+   "plus": 0.08,
+   "beat": 0.18,
+   "gain": 0.1,
+   "notes": [
+    [
+     0,
+     "A3",
+     1
+    ],
+    [
+     1,
+     "E3",
+     0.9
+    ],
+    [
+     2,
+     "A2",
+     1
+    ]
+   ]
+  }
+ ]
+}

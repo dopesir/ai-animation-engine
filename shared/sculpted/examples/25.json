@@ -1,0 +1,142 @@
+{
+ "language": "hi",
+ "voices": {
+  "teller": {
+   "hm_omega": 0.45,
+   "hm_psi": 0.55
+  }
+ },
+ "pans": {
+  "teller": 0
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "teller",
+   "text": "यह चेरी पाँच रुपये की है।",
+   "meaning": "This cherry costs five rupees.",
+   "captions": [
+    "यह चेरी पाँच",
+    "रुपये की है।"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.45,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "teller",
+   "text": "इसका बीज बोरी में बंद होता है,",
+   "meaning": "Its bean goes into a sack,",
+   "captions": [
+    "इसका बीज बोरी में",
+    "बंद होता है,"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.45,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "teller",
+   "text": "समुद्र पार करके दुकान पहुँचता है,",
+   "meaning": "crosses the sea to a shop,",
+   "captions": [
+    "समुद्र पार करके",
+    "दुकान पहुँचता है,"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.45,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "teller",
+   "text": "और कप में चार सौ का हो जाता है!",
+   "meaning": "and in the cup it costs four hundred!",
+   "captions": [
+    "और कप में चार सौ",
+    "का हो जाता है!"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.7,
+    "pace": 0.4,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "1.start",
+   "plus": -0.1,
+   "sfx": "cloth",
+   "gain": 0.4,
+   "pan": 0.2,
+   "name": "sack"
+  },
+  {
+   "on": "2.start",
+   "plus": -0.1,
+   "sfx": "splash",
+   "gain": 0.12,
+   "pan": -0.1,
+   "name": "ship"
+  },
+  {
+   "on": "2.end",
+   "plus": -0.4,
+   "sfx": "clink",
+   "gain": 0.1,
+   "pan": 0.2,
+   "name": "shop"
+  },
+  {
+   "on": "3.start",
+   "plus": -0.1,
+   "sfx": "tap",
+   "gain": 0.4,
+   "pan": 0,
+   "name": "cup"
+  },
+  {
+   "on": "3.end",
+   "plus": -0.6,
+   "sfx": "clink",
+   "gain": 0.2,
+   "pan": 0.2,
+   "name": "price"
+  }
+ ],
+ "music": [
+  {
+   "on": "0.start",
+   "plus": -0.3,
+   "beat": 0.2,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "C4",
+     0.7
+    ],
+    [
+     1,
+     "E4",
+     0.7
+    ],
+    [
+     2,
+     "G4",
+     0.7
+    ]
+   ]
+  }
+ ]
+}

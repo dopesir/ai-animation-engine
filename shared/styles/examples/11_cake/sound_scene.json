@@ -1,0 +1,16 @@
+{
+ "voices": {"mum": {"bf_lily": 0.6, "af_heart": 0.4}, "tom": {"am_puck": 0.7, "bm_daniel": 0.3}},
+ "pans": {"mum": 0.2, "tom": -0.2},
+ "tail": 0.9,
+ "phrases": [
+  {"who": "mum", "text": "Tom, did you eat the cake?", "captions": ["Tom, did you eat", "the cake?"], "hot": "cake?", "gap": 0.2, "speed": 1.0},
+  {"who": "tom", "text": "What cake?", "captions": ["What cake?"], "gap": 0.35, "speed": 0.95},
+  {"who": "mum", "text": "The one on your nose.", "captions": ["The one", "on your nose."], "hot": "nose.", "gap": 0.6, "speed": 0.9}
+ ],
+ "cues": [
+  {"on": "0.start", "plus": -0.1, "sfx": "swish", "gain": 0.2, "pan": 0.2, "name": "mum comes in"},
+  {"on": "1.end", "plus": 0.15, "sfx": "tick", "gain": 0.3, "pan": 0, "name": "silence"},
+  {"on": "2.nose", "plus": -0.02, "sfx": "tap", "gain": 0.35, "pan": -0.2, "name": "finger on the nose"}
+ ],
+ "music": [{"on": "2.end", "plus": 0.05, "beat": 0.16, "gain": 0.12, "notes": [[0, "C4", 1], [1, "G3", 0.9], [2, "C3", 1]]}]
+}

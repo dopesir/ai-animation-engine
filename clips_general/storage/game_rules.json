@@ -1,0 +1,98 @@
+{
+  "_readme": "Game maker rules for player videos & monetization (clips_general runbook). Status: yes (allows monetized YouTube/ad revenue), non-commercial (only non-commercial or unclear), none (no official video policy page found).",
+  "games": {
+    "Baldur's Gate 3": {
+      "maker": "Larian Studios / Wizards of the Coast",
+      "link": "https://baldursgate3.game/bg3-fan-content-terms/",
+      "secondary_link": "https://company.wizards.com/en/legal/fancontentpolicy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "BG3 Fan Content Terms incorporate Wizards of the Coast's Fan Content Policy, which explicitly permits free fan videos/streams and allows ad revenue, sponsorships, and donations with the unofficial Fan Content disclaimer."
+    },
+    "Cyberpunk 2077": {
+      "maker": "CD Projekt Red",
+      "link": "https://www.cdprojektred.com/en/videopolicy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "CD Projekt Red explicitly encourages creating and livestreaming game videos on YouTube/Twitch and expressly permits monetizing via YouTube and Twitch partnership programs (toggle Disable Copyrighted Music ON in Cyberpunk 2077)."
+    },
+    "Sea of Thieves": {
+      "maker": "Microsoft / Xbox Game Studios (Rare)",
+      "link": "https://www.xbox.com/en-US/developers/rules",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Microsoft Game Content Usage Rules explicitly permit making videos available on YouTube or Twitch and earning ad revenue through their partner programs, with Microsoft's attribution notice in the description."
+    },
+    "Valve games (CS2, Deadlock, Dota 2, TF2, Portal 2)": {
+      "maker": "Valve Corporation",
+      "link": "https://store.steampowered.com/video_policy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Valve Video Policy encourages playthrough and instruction videos on YouTube and explicitly allows monetizing via the YouTube Partner Program."
+    },
+    "Riot Games (Valorant, League of Legends)": {
+      "maker": "Riot Games",
+      "link": "https://www.riotgames.com/en/legal",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Legal Jibber Jabber Exception 1 explicitly permits players to passively generate ad revenue on streams and videos."
+    },
+    "Blizzard games (Overwatch 2, World of Warcraft, Diablo)": {
+      "maker": "Blizzard Entertainment",
+      "link": "https://www.blizzard.com/en-us/legal/dd76b654-f2c4-4aaa-ba49-ca3122de2376/blizzard-video-policy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "yes",
+      "summary": "Blizzard Video Policy explicitly permits monetizing community productions through the YouTube Partner Program."
+    },
+    "God of War": {
+      "maker": "Sony Interactive Entertainment / Santa Monica Studio",
+      "link": "https://www.playstation.com/en-us/legal/software-eula/",
+      "date_checked": "2026-12-24",
+      "monetization_status": "non-commercial",
+      "summary": "Software EULA (Sections 1.4 & 3.4) speaks of sharing gameplay videos/clips via built-in UGC features, but the licence is for private, non-commercial use and forbids broadcasting without SIE consent — NOT a clear yes for monetized videos."
+    },
+    "ULTRAKILL": {
+      "maker": "New Blood Interactive",
+      "link": "https://newblood.games/legal",
+      "date_checked": "2026-12-24",
+      "monetization_status": "none",
+      "summary": "No official New Blood / ULTRAKILL page speaks about players' videos; legal page states all copyrighted material is NBI property and reproduction without consent is prohibited."
+    },
+    "Moon Sweepers": {
+      "maker": "DragDrop Games",
+      "link": "https://www.dragdrop.games/terms",
+      "secondary_link": "https://contest.dragdrop.games/",
+      "date_checked": "2026-12-24",
+      "monetization_status": "non-commercial",
+      "summary": "Terms prohibit commercial copying/redistribution without permission; contest page only covers entries to the Dec 17-31 clip contest with the required 3s end card."
+    },
+    "PEAK": {
+      "maker": "Landfall Publishing / Aggro Crab",
+      "link": "https://landfall.se/peak-fan-policy",
+      "date_checked": "2026-12-24",
+      "monetization_status": "unclear",
+      "summary": "PEAK Fan Creation Policy covers non-commercial fan art, educational use, and small-batch physical crafts, without an explicit YouTube ad-revenue monetization clause."
+    },
+    "ELDEN RING": {
+      "maker": "FromSoftware / Bandai Namco Entertainment",
+      "link": "https://www.bandainamcoent.co.jp/english/videopolicy/",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Bandai Namco Entertainment Video Policy permits sharing gameplay videos with voice/facecam on YouTube/Twitch and explicitly allows monetization via platform-provided revenue functions including the YouTube Partner Program."
+    },
+    "ELDEN RING NIGHTREIGN": {
+      "maker": "FromSoftware / Bandai Namco Entertainment",
+      "link": "https://www.bandainamcoent.co.jp/english/videopolicy/",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "Bandai Namco Entertainment Video Policy (read 2026-12-25) covers all Bandai Namco gameplay videos with voice/facecam on YouTube and explicitly allows monetization via YouTube Partner Program."
+    },
+    "It Takes Two": {
+      "maker": "Hazelight Studios / Electronic Arts",
+      "link": "https://help.ea.com/en/articles/security-and-rules/ea-content-policy/",
+      "date_checked": "2026-12-25",
+      "monetization_status": "yes",
+      "summary": "EA Content Policy permits gameplay videos on YouTube/Twitch and explicitly allows monetization of videos via YouTube and Twitch partner programs (no paywalls or standalone commercial sale)."
+    }
+  }
+}

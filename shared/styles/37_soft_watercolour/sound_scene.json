@@ -1,0 +1,158 @@
+{
+ "voices": {
+  "n": {
+   "bf_emma": 0.6,
+   "af_heart": 0.4
+  }
+ },
+ "pans": {},
+ "tail": 1.6,
+ "phrases": [
+  {
+   "who": "n",
+   "text": "She wrote him one last letter.",
+   "captions": [
+    "She wrote him",
+    "one last letter."
+   ],
+   "gap": 0.7,
+   "speed": 0.88
+  },
+  {
+   "who": "n",
+   "text": "She folded it into a boat,",
+   "captions": [
+    "She folded it",
+    "into a boat,"
+   ],
+   "gap": 0.7,
+   "speed": 0.88
+  },
+  {
+   "who": "n",
+   "text": "and let the river read it.",
+   "captions": [
+    "and let the river",
+    "read it."
+   ],
+   "gap": 0.7,
+   "speed": 0.88
+  }
+ ],
+ "cues": [],
+ "music": [
+  {
+   "on": "0.start",
+   "plus": 0,
+   "beat": 0.34,
+   "gain": 0.1,
+   "notes": [
+    [
+     0,
+     "D4",
+     0.8
+    ],
+    [
+     1,
+     "A4",
+     0.8
+    ],
+    [
+     2,
+     "D5",
+     0.8
+    ],
+    [
+     3,
+     "F4",
+     0.8
+    ],
+    [
+     4,
+     "A4",
+     0.8
+    ],
+    [
+     5,
+     "D5",
+     0.8
+    ],
+    [
+     6,
+     "C4",
+     0.8
+    ],
+    [
+     7,
+     "G4",
+     0.8
+    ],
+    [
+     8,
+     "E5",
+     0.8
+    ],
+    [
+     9,
+     "C4",
+     0.8
+    ],
+    [
+     10,
+     "G4",
+     0.8
+    ],
+    [
+     11,
+     "C5",
+     0.8
+    ],
+    [
+     12,
+     "D4",
+     0.8
+    ],
+    [
+     13,
+     "A4",
+     0.8
+    ],
+    [
+     14,
+     "F5",
+     0.8
+    ],
+    [
+     15,
+     "E4",
+     0.8
+    ],
+    [
+     16,
+     "A4",
+     0.8
+    ],
+    [
+     17,
+     "D5",
+     0.8
+    ],
+    [
+     18,
+     "D4",
+     0.8
+    ],
+    [
+     19,
+     "A4",
+     0.8
+    ],
+    [
+     20,
+     "D5",
+     0.8
+    ]
+   ]
+  }
+ ]
+}

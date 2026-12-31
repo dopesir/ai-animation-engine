@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}</style><div id="stage"></div>
+<script id="kit-js"></script><script id="stage-js"></script><script id="ours-js"></script><script id="scene_tools-js"></script>
+<script>
+// The smallest whole scene: two people, three sentences, and a shadow that tells the truth. Copy the folder and put your own story in.
+let T = {};
+function initTimeline(tl) {
+  TL = tl; const w = (line, word) => tl.words.find(q => q.line === 'p' + line && q.t.toLowerCase().replace(/[^a-z]/g, '') === word), L = tl.lines;
+  T = { letter: w(0, 'letter').s, what: L[1].start, lie: L[1].end, your: L[2].start, reading: w(2, 'reading').s, shadow: w(2, 'shadow').s, cut1: L[1].start - .12, cut2: L[2].start - .12, end: tl.duration_s };      // every moment hangs on a word
+}
+const OX = 245, CX = 850;                                                                                  // where the two people stand
+const REST_O = { lean: 0, armL: { el: [-186, 250], wr: [-120, 380], hand: 'fist' }, armR: { el: [178, 250], wr: [120, 384], hand: 'fist', flip: -1 }, face: { turn: .4, tilt: 0, look: .6, browL: -4, browR: 4 } };
+const REST_C = { lean: 0, armL: { el: [-190, 236], wr: [-104, 350], hand: 'open' }, armR: { el: [190, 240], wr: [104, 352], hand: 'open', flip: -1 }, face: { turn: -.4, tilt: 0, look: -.7, browL: 0, browR: 0 } };
+function renderFrame(f) {
+  const t = f / TL.fps, tp = Math.floor(t * 12) / 12;                                                      // people move 12 times a second, light and camera 30 times
+  const ask = keys(tp, [[0, 0], [T.letter - .12, 0], [T.letter + .16, 1, easeOutBack], [T.cut1 + .9, .55]]), shrug = keys(tp, [[T.what - .1, 0], [T.what + .2, 1, easeOutBack], [T.lie + .3, 1], [T.lie + .7, .35]]);
+  const truthUp = keys(t, [[T.lie + .05, 0], [T.lie + .5, 1, easeOutBack]]), point = keys(tp, [[T.your - .05, 0], [T.your + .22, 1, easeOutBack]]), caught = keys(tp, [[T.reading, 0], [T.reading + .2, 1, easeOutBack]]);
+  // three words, three movements: she points, she leans in, she throws the hand up. A mouth alone is not acting
+  const jab = keys(tp, [[T.shadow - .05, 0], [T.shadow + .18, 1, easeOutBack], [T.reading - .05, .6], [T.reading + .2, -1, easeOutBack], [T.reading + .55, -.5], [T.end, -.7]]);
+  const o = makePose('owen', REST_O, tp, f, { lean: -3 * ask - 2 * shrug + 5 * caught, armL: { el: lerpArr([-186, 250], [-210, 214], shrug), wr: lerpArr([-120, 380], [-236, 96], shrug * (1 - caught)), hand: shrug > .3 && caught < .5 ? 'open' : 'fist' },
+    armR: { el: lerpArr([178, 250], [206, 214], shrug), wr: lerpArr([120, 384], [226, 100], Math.max(shrug * (1 - caught), 0)), hand: shrug > .3 && caught < .5 ? 'open' : 'fist', flip: -1 },
+    face: faceLife('owen', f, { turn: .4 - .95 * caught, tilt: 5 * shrug - 4 * caught, look: .6 - 1.3 * caught, browL: -14 * shrug, browR: 14 * shrug, browY: -8 * shrug - 6 * caught }) });
+  const c = makePose('clara', REST_C, tp, f, { lean: 4 * ask + 3 * point - 6 * jab, armL: { el: lerpArr([-190, 236], [-206, 170], Math.max(ask * .6, point)), wr: lerpArr([-104, 350], point > .02 ? [-262 - 16 * jab, 60 - 34 * jab] : [-196, 232], point > .02 ? point : ask), hand: point > .3 ? 'point' : 'open' },
+    face: faceLife('clara', f, { turn: -.4, tilt: -4 * ask + 4 * point, look: -.7, browL: 10 * ask - 16 * point, browR: -10 * ask + 16 * point, browY: 5 * ask - 6 * point }) });
+  const shadowPose = { ...REST_O, lean: -3 + 6 * caught, armL: { el: [-170, 230], wr: lerpArr([-120, 380], [-30, 200], truthUp), hand: 'fist' }, armR: { el: [212, 120], wr: lerpArr([150, 330], [206, -96], truthUp), hand: 'fist', flip: -1 }, face: { turn: .7, tilt: 6 } };
+  const shot = t < T.cut1 ? 0 : t < T.cut2 ? 1 : 2;                                                        // the camera changes with the action and stands still while somebody speaks
+  const cam = [[0, 130, 1080, 1920], [0, 330, 700, 1244], [30, 90, 1020, 1813]][shot], cap = capArr(t, 1640), lit = 1.05 + .05 * Math.sin(t * 14);
+  const pool = `<defs><radialGradient id="pool"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".95"/><stop offset="1" stop-color="#E8A860" stop-opacity="0"/></radialGradient></defs><ellipse cx="575" cy="560" rx="420" ry="560" fill="url(#pool)"/>`;       // a bright place, otherwise nobody can read a shadow
+  const reader = OURS_DEFS + pool + (truthUp > .01 ? `<g opacity="${Math.min(1, truthUp * 1.4)}">${truth(owen, 560, 610, .98, shadowPose, `<g transform="translate(222 -176) rotate(9)"><path d="M-62 -84H62V84H-62Z" fill="#160F14"/></g>`, .9)}</g>` : '');
+  const people = `<g filter="url(#deep)">${owen(OX, 900, .8, o)}</g><g filter="url(#deep)">${clara(CX, 912, .79, c)}</g>`;
+  stage.innerHTML = svg(wall() + windowPiece(-60, 300, t * .3) + clock(955, 262) + floor() + reader + people + desk() + lamp(530, 1250) + light(545, 1070, lit) + (shot ? '' : frame()), cap ? caption(...cap) : '', cam);
+  const out = { shot, cam };
+  for (const who of Object.keys(CHAR_SPEC)) out[who] = who === 'owen' ? metricsFor(who, true, false, OX, 900, .8, o, cam) : who === 'clara' && shot !== 1 ? metricsFor(who, true, false, CX, 912, .79, c, cam) : metricsFor(who, false);
+  return out;
+}
+</script>

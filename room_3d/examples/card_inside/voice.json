@@ -1,0 +1,10 @@
+{"voices": {"walter": {"am_michael": 0.5, "am_onyx": 0.3, "am_fenrir": 0.2}, "chip": {"af_bella": 0.6, "af_nicole": 0.4}},
+ "phrases": [
+  {"who": "walter", "text": "What's really inside your bank card?", "act": {"feeling": 0.75, "pace": 0.4, "takes": 3}},
+  {"who": "walter", "text": "No battery!", "act": {"feeling": 0.8, "pace": 0.4, "takes": 3}},
+  {"who": "walter", "text": "Just one long wire, and a tiny chip. Fast asleep.", "act": {"feeling": 0.6, "pace": 0.4, "takes": 3}},
+  {"who": "walter", "text": "The shop's machine sends out power. The wire catches it!", "act": {"feeling": 0.75, "pace": 0.4, "takes": 3}},
+  {"who": "walter", "text": "And the chip wakes up. It's a whole computer!", "act": {"feeling": 0.9, "pace": 0.4, "takes": 3}},
+  {"who": "walter", "text": "And you sit on it. All day.", "act": {"feeling": 0.55, "pace": 0.35, "takes": 3}},
+  {"who": "chip", "text": "Ow!", "act": {"feeling": 0.9, "pace": 0.4, "takes": 3}}
+ ]}

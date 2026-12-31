@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 2 — Hand-Crafted 2D Kits (drawn-by-code)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #261f1a; }
+  canvas { width: 100vw; height: 100vh; display: block; }
+</style>
+<script src="/vendor/drawn_by_code/core.js"></script>
+<script src="/vendor/drawn_by_code/paper.js"></script>
+<script src="/vendor/drawn_by_code/clay.js"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const env = { W, H, px: [W, H], k: 1 };
+
+window.__READY = false;
+let timeline = null;
+let grainCanvas = null;
+let baked = {};
+
+function makeCapsulePoly(x0, y0, x1, y1, r = 18) {
+  return Clay.capsule([[x0, y0], [(x0 + x1) * 0.5, (y0 + y1) * 0.5], [x1, y1]], r);
+}
+
+function solve2BoneIK(sx, sy, tx, ty, l1, l2, bendDir = 1) {
+  const dx = tx - sx, dy = ty - sy;
+  const dist = Math.max(4, Math.min(l1 + l2 - 2, Math.hypot(dx, dy)));
+  const a = Math.atan2(dy, dx);
+  const cosA = Math.max(-1, Math.min(1, (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)));
+  const elbowA = a + bendDir * Math.acos(cosA);
+  return [sx + Math.cos(elbowA) * l1, sy + Math.sin(elbowA) * l1];
+}
+
+function bakeAssets() {
+  // Paper cutouts with fixed seeds (zero boil) rendered once into offscreen high-res sprites
+  const wallBox = { x: 0, y: 0, w: W, h: H };
+  baked.wall = Motion.sprite('wall_paper', wallBox, 1, (g) => {
+    g.fillStyle = '#2d2520';
+    g.fillRect(0, 0, W, H);
+    // Warm overhead light wash
+    const rg = g.createRadialGradient(560, 260, 40, 620, 440, 1080);
+    rg.addColorStop(0, 'rgba(245, 198, 120, 0.34)');
+    rg.addColorStop(0.55, 'rgba(180, 110, 62, 0.14)');
+    rg.addColorStop(1, 'rgba(28, 22, 18, 0.4)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, W, H);
+    // Studio drafting table floor cutout
+    Paper.cutout(g, Paper.roundRect(40, 820, 1840, 240, 16), '#5c3f2e', {
+      seed: 'desk_surface', edge: '#8b6852', shadow: 0.45,
+      tex: { angle: 0.01, density: 0.9, lVar: 5 }
+    });
+  });
+
+  // Torn-edge Rothko Forged Canvas
+  baked.easel = Motion.sprite('easel_canvas', { x: -320, y: -420, w: 640, h: 900 }, 1, (g) => {
+    // Tripod timber cutouts behind frame (top block behind -280 so leg vertices never poke awkwardly)
+    Paper.cutout(g, Paper.noodle([[-6, -270], [-210, 430]], 26, 20), '#69442c', { seed: 'leg_l', shadow: 0.4 });
+    Paper.cutout(g, Paper.noodle([[6, -270], [210, 430]], 26, 20), '#69442c', { seed: 'leg_r', shadow: 0.4 });
+    Paper.cutout(g, Paper.roundRect(-32, -338, 64, 34, 6), '#85583a', { seed: 'mast_cap', shadow: 0.35 });
+    Paper.cutout(g, Paper.roundRect(-270, 215, 540, 28, 6), '#85583a', { seed: 'tray', shadow: 0.4 });
+    // Raw linen frame
+    Paper.cutout(g, Paper.roundRect(-235, -315, 470, 545, 8), '#efe6d2', {
+      seed: 'canvas_linen', jag: 1.5, shadow: 0.45,
+      tex: { angle: 1.57, density: 0.85, lVar: 3 }
+    });
+    // Torn paper Rothko color fields
+    Paper.cutout(g, Paper.roundRect(-195, -275, 390, 145, 14), '#c2410c', {
+      seed: 'rothko_ochre', offset: 3, jag: 2.2, edge: false, shadow: 0.12,
+      tex: { density: 1.4, lVar: 7 }
+    });
+    Paper.cutout(g, Paper.roundRect(-200, -108, 400, 182, 16), '#9f1239', {
+      seed: 'rothko_crimson', offset: 3.5, jag: 2.6, edge: false, shadow: 0.14,
+      tex: { density: 1.5, lVar: 8 }
+    });
+    Paper.cutout(g, Paper.roundRect(-195, 92, 390, 108, 12), '#1e1b4b', {
+      seed: 'rothko_indigo', offset: 3, jag: 2.2, edge: false, shadow: 0.12,
+      tex: { density: 1.4, lVar: 6 }
+    });
+  });
+
+  // Torn archival note slips
+  baked.claimSlip = Motion.sprite('claim_slip', { x: -340, y: -120, w: 680, h: 240 }, 1, (g) => {
+    Paper.cutout(g, Paper.roundRect(-320, -100, 640, 200, 8), '#f5eedc', {
+      seed: 'claim_paper', offset: 2.5, jag: 1.8, shadow: 0.45
+    });
+    Paper.scribble(g, -275, -45, 510, 4, 24, '#3f3831', 'doc_sc1', { alpha: 0.38 });
+  });
+
+  grainCanvas = Paper.grainTile(192, 'studio_paper_grain', 18);
+}
+
+function drawDynamicClayLimb(g, x0, y0, x1, y1, r, col) {
+  // Stateless matte clay limb capsule (never uses cached sprite keys on animated bends!)
+  const dx = x1 - x0, dy = y1 - y0;
+  const len = Math.max(1, Math.hypot(dx, dy));
+  const ang = Math.atan2(dy, dx);
+  g.save();
+  g.translate(x0, y0);
+  g.rotate(ang);
+  // Subtle cast drop shadow
+  g.fillStyle = 'rgba(38, 18, 10, 0.28)';
+  g.beginPath(); g.roundRect(-r + 3, -r + 5, len + r * 2, r * 2, r); g.fill();
+  // Tactile bevel body gradient
+  const grad = g.createLinearGradient(0, -r, 0, r);
+  grad.addColorStop(0, Clay.shade(col, 16));
+  grad.addColorStop(0.5, col);
+  grad.addColorStop(1, Clay.shade(col, -26));
+  g.fillStyle = grad;
+  g.beginPath(); g.roundRect(-r, -r, len + r * 2, r * 2, r); g.fill();
+  g.restore();
+}
+
+function drawDynamicClayHand(g, x, y, r, col) {
+  g.save();
+  g.fillStyle = 'rgba(38, 18, 10, 0.28)';
+  g.beginPath(); g.ellipse(x + 3, y + 4, r, r * 0.9, 0, 0, Math.PI * 2); g.fill();
+  const rg = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  rg.addColorStop(0, Clay.shade(col, 18));
+  rg.addColorStop(0.65, col);
+  rg.addColorStop(1, Clay.shade(col, -22));
+  g.fillStyle = rg;
+  g.beginPath(); g.ellipse(x, y, r, r * 0.9, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawPuppet(g, opts) {
+  const { x, y, lookX = 1, lookY = 0, blink = false, viseme = { open: 0, viseme: 'rest' }, armTarget = [95, -90], role = 'forger', boilV = 0 } = opts;
+  const bodyCol = role === 'forger' ? '#334155' : '#e2e8f0';
+  const apronCol = role === 'forger' ? '#991b1b' : '#1e3a8a';
+  const skinCol = '#e6b89c';
+
+  g.save();
+  g.translate(x, y); // Anchor strictly between feet!
+
+  // Soft contact shadow on workbench/floor
+  Clay.shadow(g, 0, 6, 86, 18, 0.42);
+
+  // Two-bone legs & Clay boots (above foot origin y=0)
+  Clay.draw(g, `${role}_legs`, makeCapsulePoly(-24, -10, -20, -110, 17), '#1e293b', { bevel: 5, shadow: 0.25, prints: 0 });
+  Clay.draw(g, `${role}_legs_r`, makeCapsulePoly(24, -10, 20, -110, 17), '#1e293b', { bevel: 5, shadow: 0.25, prints: 0 });
+  Clay.draw(g, `${role}_boot_l`, Clay.bean(-24, -8, 46, 24, 'bl', 1.2), '#0f172a', { bevel: 4, prints: 0 });
+  Clay.draw(g, `${role}_boot_r`, Clay.bean(28, -8, 46, 24, 'br', 1.2), '#0f172a', { bevel: 4, prints: 0 });
+
+  // Torso Clay Coat + Smock
+  Clay.draw(g, `${role}_torso`, Clay.lumpy([[-54, -275], [54, -275], [64, -105], [-64, -105]], role + 't', 2.4), bodyCol, {
+    bevel: 10, shine: 0.35, prints: 2, shadow: 0.4
+  });
+  Paper.cutout(g, Paper.roundRect(-40, -245, 80, 128, 10), apronCol, {
+    seed: role + '_apron', offset: 1.5, jag: 1.4, edge: false, shadow: 0.15
+  });
+
+  // Back arm
+  const backElbow = solve2BoneIK(-48, -248, -96, -152, 62, 58, -1);
+  Clay.draw(g, `${role}_arm_b_u`, makeCapsulePoly(-48, -248, backElbow[0], backElbow[1], 14), bodyCol, { bevel: 5, prints: 0 });
+  Clay.draw(g, `${role}_arm_b_l`, makeCapsulePoly(backElbow[0], backElbow[1], -96, -152, 12), skinCol, { bevel: 4, prints: 0 });
+
+  // Sculpted Clay Head
+  Clay.draw(g, `${role}_head`, Clay.bean(0, -346, 118, 130, role + 'hd', 1.8), skinCol, {
+    bevel: 11, shine: 0.45, prints: 1, shadow: 0.35
+  });
+
+  // Heavy-lidded focused eyes & spectacles
+  for (const ex of [-22, 22]) {
+    g.save();
+    g.beginPath(); g.arc(ex, -352, 14, 0, Math.PI * 2);
+    g.fillStyle = '#faf8f2'; g.fill();
+    g.clip();
+    if (blink) {
+      g.fillStyle = '#cfa084'; g.fillRect(ex - 16, -368, 32, 32);
+      g.strokeStyle = '#1e293b'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(ex - 10, -352); g.lineTo(ex + 10, -352); g.stroke();
+    } else {
+      g.fillStyle = '#0f172a';
+      g.beginPath(); g.arc(ex + lookX * 5.2, -351 + lookY * 4, 6.2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(ex + lookX * 5.2 - 2, -353.5 + lookY * 4, 2.1, 0, Math.PI * 2); g.fill();
+      // Heavy upper eyelid cutout (non-blank emotional weight!)
+      g.fillStyle = '#d3a286';
+      g.fillRect(ex - 16, -370, 32, 12);
+    }
+    g.restore();
+    // Wire glasses for conservator
+    if (role === 'conservator') {
+      g.strokeStyle = '#f59e0b'; g.lineWidth = 2.8;
+      g.beginPath(); g.arc(ex, -352, 15.5, 0, Math.PI * 2); g.stroke();
+    }
+  }
+
+  // Hair beret / studio cap
+  Clay.draw(g, `${role}_hair`, Clay.lumpy([[-58, -382], [0, -424], [60, -380], [28, -365], [-34, -368]], role + 'hr', 2),
+    role === 'forger' ? '#1e293b' : '#64748b', { bevel: 7, prints: 1 });
+
+  // Deterministic WAV-driven Viseme Mouth
+  const mOpen = viseme.open || 0;
+  g.save();
+  if (viseme.viseme === 'rest' || mOpen < 0.08) {
+    g.strokeStyle = '#6b2d22'; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-10, -314); g.quadraticCurveTo(0, -310, 11, -315); g.stroke();
+  } else {
+    const rw = viseme.viseme === 'small_o' ? 7 : 12;
+    const rh = 3.5 + mOpen * 10;
+    g.fillStyle = '#68181f';
+    g.beginPath(); g.ellipse(0, -312, rw, rh, 0, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+
+  // Articulated 2-bone front IK arm rendered statelessly so reverse-order SHA1 checks are 100% deterministic
+  const shoulder = [46, -246];
+  const elbow = solve2BoneIK(shoulder[0], shoulder[1], armTarget[0], armTarget[1], 76, 74, 1);
+  drawDynamicClayLimb(g, shoulder[0], shoulder[1], elbow[0], elbow[1], 14, bodyCol);
+  drawDynamicClayLimb(g, elbow[0], elbow[1], armTarget[0], armTarget[1], 11, skinCol);
+  drawDynamicClayHand(g, armTarget[0], armTarget[1], 12, skinCol);
+
+  g.restore();
+}
+
+function drawAtTime(t) {
+  if (!timeline) return;
+  const fIdx = Math.min(timeline.total_frames - 1, Math.max(0, Math.floor(t * 30 + 1e-6)));
+  const vis = timeline.visemes[fIdx] || { open: 0, viseme: 'rest' };
+  const boilV = Clay.boil(t, 3);
+  const pulse = Motion.pulse(t, 120, 0.22, 10);
+
+  // Continuous organic documentary camera movement (zero dead stillness -> crisp visual life across every second)
+  const camX = Motion.keys([[0, 955], [5.1, 972], [6.1, 855], [8.7, 875], [9.3, 955], [12.0, 970]], t, Ease.inOut);
+  const camY = Motion.keys([[0, 540], [5.1, 534], [6.1, 504], [8.7, 512], [9.3, 540], [12.0, 535]], t, Ease.inOut);
+  const camZ = Motion.keys([[0, 1.0], [5.1, 1.055], [6.1, 1.24], [8.7, 1.29], [9.3, 1.04], [12.0, 1.095]], t, Ease.inOut);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  Motion.cam(ctx, env, camX, camY, camZ, 0);
+
+  // Stamp micro-shake timed purely to impact beat!
+  if (t >= 9.10 && t <= 9.48) {
+    const decay = 1 - Ease.clamp((t - 9.10) / 0.38);
+    Motion.shake(ctx, 11 * decay, t);
+  }
+
+  // 1. Cut-Paper Wall & Desk Stage
+  baked.wall.draw(ctx);
+
+  // 2. Hero Forged Rothko Canvas on Easel (right-of-center)
+  ctx.save();
+  ctx.translate(650, 560);
+  baked.easel.draw(ctx);
+  // Kinetic painted crimson brush strokes sweeping across canvas during Beat 1 (0.4s..3.2s)
+  const strokeP = Ease.out(Ease.seg(t, 0.4, 3.6));
+  if (strokeP > 0) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-192, -102, 384 * strokeP, 174); ctx.clip();
+    Paper.markerStroke(ctx, [[-175, -52], [168, -44]], '#fbbf24', 10, 'live_brush_1', 0.42);
+    Paper.markerStroke(ctx, [[-160, 12], [170, 22]], '#f43f5e', 12, 'live_brush_2', 0.55);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 3. Articulated Puppet Casting (Cut between Forger in Beat 1 -> Conservator in Beat 2/3)
+  const isBeat1 = t < 5.45;
+  const blinkNow = (Math.floor(t * 10) % 29 === 0);
+  if (isBeat1) {
+    const sweep = Math.sin(t * 4.2) * 38;
+    const brushHand = [235 + sweep, -238 + Math.cos(t * 3.1) * 18];
+    drawPuppet(ctx, {
+      x: 345, y: 848, lookX: 1, lookY: -0.2, blink: blinkNow,
+      viseme: vis, armTarget: brushHand, role: 'forger', boilV
+    });
+    // Tapered paintbrush in hand
+    ctx.save();
+    ctx.translate(345 + brushHand[0], 848 + brushHand[1]);
+    ctx.rotate(-0.45 + Math.sin(t * 4.2) * 0.14);
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-14, 18); ctx.lineTo(68, -28); ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.ellipse(74, -32, 14, 7, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else {
+    const scanT = Ease.inOut(Ease.seg(t, 5.5, 8.2));
+    const loupeWorldX = Ease.lerp(1160, 720, Ease.out(Ease.seg(t, 5.5, 6.7))) + Math.sin(t * 2.5) * 12 * (1 - scanT * 0.6);
+    const loupeWorldY = Ease.lerp(420, 500, Ease.out(Ease.seg(t, 5.5, 6.7)));
+    const pBase = [340, 848];
+    const gripWorldX = loupeWorldX - 135;
+    const gripWorldY = loupeWorldY + 135;
+    drawPuppet(ctx, {
+      x: pBase[0], y: pBase[1], lookX: 1, lookY: -0.1, blink: blinkNow,
+      viseme: vis, armTarget: [gripWorldX - pBase[0], gripWorldY - pBase[1]], role: 'conservator', boilV
+    });
+
+    // Sculpted 2D Clay & Brass Conservator Loupe over Crimson Canvas Band!
+    ctx.save();
+    ctx.translate(loupeWorldX, loupeWorldY);
+    Clay.shadow(ctx, 8, 18, 128, 128, 0.35);
+    // Brass handle extending down-left directly into conservator's gripped hand!
+    Clay.draw(ctx, 'loupe_handle', makeCapsulePoly(-84, 84, -172, 172, 13), '#92400e', { bevel: 4, prints: 0 });
+    // Dark cobalt optical zoom window
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, 114, 0, Math.PI * 2);
+    ctx.fillStyle = '#111827'; ctx.fill(); ctx.clip();
+    // Zoomed crimson pigment flake + Clay Titanium White crystal blobs (boil subtly on twos!)
+    Clay.draw(ctx, 'flake_crimson', Clay.lumpy([[-75, -22], [-15, -62], [65, -35], [70, 42], [-18, 60], [-80, 20]], 'fk', 3), '#be123c', { bevel: 5, prints: 1 });
+    const crystalScale = Ease.back(Ease.seg(t, 6.4, 7.2));
+    if (crystalScale > 0.02) {
+      ctx.save();
+      ctx.scale(crystalScale, crystalScale);
+      Clay.draw(ctx, 'tio2_c1', Clay.bean(-16, -6, 36, 32, 'ti1', 1.4), '#f8fafc', { bevel: 6, shine: 0.9, prints: 0, variant: boilV });
+      Clay.draw(ctx, 'tio2_c2', Clay.bean(28, 18, 24, 22, 'ti2', 1.2), '#bae6fd', { bevel: 4, shine: 0.9, prints: 0, variant: boilV });
+      Clay.draw(ctx, 'tio2_c3', Clay.bean(10, -32, 18, 18, 'ti3', 1.0), '#ffffff', { bevel: 3, shine: 0.9, prints: 0, variant: boilV });
+      ctx.restore();
+    }
+    ctx.restore();
+    // Sculpted brass ring rim
+    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 108, -Math.PI * 0.78, -Math.PI * 0.22); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Right Editorial Torn-Paper Claim / Verdict Notes (Clean negative space on warm right stage)
+  ctx.save();
+  const noteY = Motion.keys([[0, 340], [5.4, 340], [6.2, 310]], t, Ease.inOut);
+  ctx.translate(1410, noteY);
+  baked.claimSlip.draw(ctx);
+
+  ctx.textBaseline = 'middle';
+  if (t < 5.5) {
+    const enter1 = Ease.out(Ease.seg(t, 0.25, 0.95));
+    ctx.globalAlpha = enter1;
+    ctx.fillStyle = '#991b1b'; ctx.font = '700 66px "SpaceGrotesk", sans-serif';
+    ctx.fillText('$80,000,000', -276, -32);
+    ctx.fillStyle = '#334155'; ctx.font = '600 22px "Inter", sans-serif';
+    ctx.fillText('60 "LOST" ROTHKO WORKS · CLAIM: 1957', -274, 34);
+  } else {
+    const enter2 = Ease.out(Ease.seg(t, 5.7, 6.4));
+    ctx.globalAlpha = enter2;
+    ctx.fillStyle = '#0f172a'; ctx.font = '700 42px "SpaceGrotesk", sans-serif';
+    ctx.fillText('TITANIUM WHITE TiO2', -276, -32);
+    ctx.fillStyle = '#0369a1'; ctx.font = '600 21px "Inter", sans-serif';
+    ctx.fillText('1957 CANVAS  ->  1962 COMMERCIAL PIGMENT', -274, 32);
+  }
+  ctx.restore();
+
+  // 5. Beat 3 Heavy Clay + Ink FORGED Rubber Stamp
+  if (t >= 9.02) {
+    const sProg = Ease.seg(t, 9.02, 9.25);
+    const sScale = sProg < 1 ? Ease.lerp(2.2, 0.94, Ease.out(sProg)) : Ease.lerp(0.94, 1.0, Ease.out(Ease.seg(t, 9.25, 9.48)));
+    ctx.save();
+    ctx.translate(1355, 625);
+    ctx.rotate(-0.08 + pulse * 0.015);
+    ctx.scale(sScale, sScale);
+    ctx.fillStyle = 'rgba(153, 27, 27, 0.92)';
+    ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-245, -56, 490, 112, 10); ctx.fill(); ctx.stroke();
+    Clay.text(ctx, 'forged_clay_stamp', 'FORGED · CONFIRMED', 0, 14, 38, '#fef2f2', {
+      align: 'center', font: 'SpaceGrotesk', bevel: 2.5, soft: 2, shadow: 0.4
+    });
+    ctx.restore();
+  }
+
+  // Ambient drifting garage sunlight dust motes (deterministic seeded particles)
+  ctx.save();
+  for (let i = 0; i < 22; i++) {
+    const mx = ((i * 193 + t * (14 + (i % 5) * 6)) % 1840) + 40;
+    const my = 120 + ((i * 137 + Math.sin(t * 1.4 + i) * 32) % 660);
+    const ma = 0.16 + 0.14 * Math.sin(t * 2.2 + i * 1.7);
+    ctx.fillStyle = `rgba(254, 240, 199, ${ma.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(mx, my, 2.2 + (i % 3) * 1.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Tactile Paper Grain Film Texture across full studio composition
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = 0.09;
+  const pat = ctx.createPattern(grainCanvas, 'repeat');
+  ctx.fillStyle = pat;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  ctx.restore(); // camera
+}
+
+async function init() {
+  await document.fonts.ready;
+  const tlResp = await fetch('timeline.json?t=' + Date.now());
+  timeline = await tlResp.json();
+  bakeAssets();
+  drawAtTime(0);
+  window.__READY = true;
+
+  if (new URLSearchParams(location.search).get('autoplay') === '1') {
+    const start = performance.now();
+    const tick = (now) => {
+      const dt = ((now - start) / 1000) % timeline.total_duration;
+      drawAtTime(dt);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
+window.__renderAtTime = (t) => drawAtTime(t);
+init();
+</script>
+</body>
+</html>

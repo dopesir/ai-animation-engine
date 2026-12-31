@@ -1,0 +1,109 @@
+{
+ "language": "hi",
+ "voices": {
+  "captain": {
+   "hm_psi": 0.75,
+   "hm_omega": 0.25
+  },
+  "sailor": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  }
+ },
+ "pans": {
+  "captain": -0.2,
+  "sailor": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "captain",
+   "text": "तूफ़ान आ रहा है!",
+   "meaning": "A storm is coming!",
+   "captions": [
+    "तूफ़ान आ रहा है!"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.9,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "sailor",
+   "text": "कप्तान, यह कालीन है।",
+   "meaning": "Captain, this is a carpet.",
+   "captions": [
+    "कप्तान, यह कालीन है।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "captain",
+   "text": "चुप! पाल उठाओ!",
+   "meaning": "Quiet! Raise the sail!",
+   "captions": [
+    "चुप! पाल उठाओ!"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.9,
+    "pace": 0.4,
+    "takes": 3
+   }
+  },
+  {
+   "who": "sailor",
+   "text": "जी, कप्तान।",
+   "meaning": "Yes, captain.",
+   "captions": [
+    "जी, कप्तान।"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 3
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.start",
+   "plus": -0.4,
+   "sfx": "sea",
+   "gain": 0.12,
+   "pan": 0,
+   "name": "the sea he hears",
+   "args": [
+    3.0
+   ]
+  },
+  {
+   "on": "2.start",
+   "plus": -0.2,
+   "sfx": "sea",
+   "gain": 0.12,
+   "pan": 0,
+   "name": "the sea he hears",
+   "args": [
+    2.6
+   ]
+  },
+  {
+   "on": "3.start",
+   "plus": 0.6,
+   "sfx": "bell",
+   "gain": 0.1,
+   "pan": 0,
+   "name": "the ship's bell"
+  }
+ ],
+ "music": []
+}

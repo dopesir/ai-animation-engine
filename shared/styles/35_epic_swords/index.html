@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Poppins';font-weight:700;src:url(fonts/Poppins-Bold.ttf)}
+*{margin:0;padding:0}html,body{width:100vw;height:100vh;overflow:hidden;background:#0b0b10}canvas{display:block;width:100vw;height:100vh}
+#cap{position:absolute;left:6%;width:88%;bottom:22%;text-align:center;font:700 84px/1.08 'Poppins';color:#fff;-webkit-text-stroke:18px #0b0b14;paint-order:stroke fill}
+</style><link rel="icon" href="data:,"></head><body>
+<div id="root" data-duration="6"><canvas id="film"></canvas><div id="cap"></div></div>
+<script type="module">
+// EPIC SWORDS. film/ = the engine: three swords that act, fire, lightning, sparks, rain, lake, moon, eclipse (film3/ = its three.js). It knows 29 seconds of fight; film time 0..29 is what the swords do.
+//   Your film = your own cut of it: MOMENTS says what is seen when, how fast and through which camera. New moves: film/acting.js. New light and shots: film/film.js.
+import { Film, DUR } from './film/film.js';
+const cv = document.getElementById('film'), W = cv.width = innerWidth, H = cv.height = innerHeight, film = new Film(cv, 1), EXPOSURES = 10;      // pictures added up per frame: more = softer motion blur, slower
+film.en.size(W, H);
+
+// ##################################################################################################
+// ---- SCENE: the challenge. A small example (nobody speaks). Replace it completely.
+// to: second of YOUR video when this moment ends . film: [from, to] what the swords do . camera (optional): (t, u) => ({ p: eye, l: target, f: lens angle, r: roll, z: what is sharp, a: 0.02 })
+const MOMENTS = [
+  { to: 1.4, film: [6.2, 8.6] },                                                                                             // the greatsword falls, the sun goes dark
+  { to: 2.6, film: [10.9, 12.1] },                                                                                           // it burns and charges anyway
+  { to: 5.0, film: [20.6, 23.0] },                                                                                           // clashes in front of the moon
+  { to: 99, film: [24.0, 25.4] },                                                                                            // the moon is cut
+];
+window.renderAt = (t) => {
+  const i = MOMENTS.findIndex((m) => t < m.to), m = MOMENTS[i], a = i ? MOMENTS[i - 1].to : 0, u = Math.min(1, (t - a) / (Math.min(m.to, VOICE.total) - a)), ft = m.film[0] + (m.film[1] - m.film[0]) * u;
+  window.MYSHOT = m.camera ? [ft - 1, ft + 1, () => m.camera(t, u)] : null;
+  film.frame(Math.min(ft, DUR - .05), { sub: EXPOSURES, live: true });
+  const c = VOICE.caption(t); document.getElementById('cap').textContent = c ? c.text : '';
+};
+for (const m of MOMENTS) film.frame(m.film[0], { sub: 1, live: true });
+window.__renderAtTime = window.renderAt;
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>zach-d-films</title>
+<style>
+  @font-face { font-family: 'Cap'; src: url('node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  #stage { position: relative; width: 720px; height: 1280px; transform: scale(1.5); transform-origin: 0 0; }
+  #hud { display: none; }
+  canvas { display: block; }
+  #cap {
+    position: absolute; left: 0; right: 0; top: 968px; text-align: center;
+    font: 700 46px/1.1 'Cap', sans-serif; color: #fff; letter-spacing: -0.3px;
+    text-shadow: 0 0 2px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.55), 0 0 22px rgba(0,0,0,.25);
+    -webkit-text-stroke: 0.6px rgba(0,0,0,.25);
+  }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  #hud { position: fixed; left: 730px; top: 10px; color: #aaa; font: 13px monospace; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="stage"><div id="fade"></div><div id="cap"></div></div>
+<div id="hud"></div>
+<script type="module" src="./src/main.js"></script>
+
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  async function boot() {
+    await new Promise(res => {
+      const check = () => (window.renderAt && window.ready && window.DURATION) ? res() : setTimeout(check, 20);
+      check();
+    });
+    await window.ready;
+    const dur = Number(window.DURATION) || 29.49;
+    window.__renderAtTime = (t) => {
+      const ct = Math.max(0, Math.min(dur, t));
+      window.renderAt(ct);
+      return ct;
+    };
+    window.__renderAtTime(0);
+    window.__READY = true;
+    if (qs.get('autoplay') === '1') {
+      const t0 = performance.now();
+      const step = (now) => { window.__renderAtTime(((now - t0) / 1000) % dur); requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+  }
+  boot();
+})();
+</script>
+
+</body></html>

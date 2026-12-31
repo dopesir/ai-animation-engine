@@ -1,0 +1,193 @@
+{
+ "format": "short",
+ "_note": "TEST of the ability 'see inside a thing'. Never uploaded. Facts: SOURCES in card_script.txt",
+ "story": {
+  "want": "find out what is hidden inside his bank card",
+  "obstacle": "there is no battery and the chip is asleep",
+  "turn": "the shop's machine sends power, the wire catches it and the chip opens its eyes",
+  "feeling": "amazed, then caught",
+  "end": "the little computer crawls out from under him, flat, and waves a white flag",
+  "question": "what is inside, and how does it work without a battery?",
+  "expects": "a battery or some magic"
+ },
+ "first_picture": "Walter's face close behind the big teal card, he already shakes it against his ear",
+ "lines": [
+  {
+   "who": "walter",
+   "start": 0.12,
+   "end": 2.12,
+   "text": "What's really inside your bank card?"
+  },
+  {
+   "who": "walter",
+   "start": 2.22,
+   "end": 2.9,
+   "text": "No battery!"
+  },
+  {
+   "who": "walter",
+   "start": 3.0,
+   "end": 6.79,
+   "text": "Just one long wire, and a tiny chip. Fast asleep."
+  },
+  {
+   "who": "walter",
+   "start": 6.95,
+   "end": 10.2,
+   "text": "The shop's machine sends out power. The wire catches it!"
+  },
+  {
+   "who": "walter",
+   "start": 10.3,
+   "end": 12.94,
+   "text": "And the chip wakes up. It's a whole computer!"
+  },
+  {
+   "who": "walter",
+   "start": 13.12,
+   "end": 14.78,
+   "text": "And you sit on it. All day."
+  }
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 2.15,
+   "place": "room",
+   "size": "close",
+   "people": [
+    "walter"
+   ],
+   "does": "Walter shakes the card at his ear, then swings it into the lens and a line of light strips its skin off",
+   "touches": "hand and card",
+   "beats": [
+    1.1
+   ],
+   "sound": "rattle, whoosh, scan hum"
+  },
+  {
+   "from": 2.15,
+   "to": 3.0,
+   "place": "room",
+   "size": "detail",
+   "people": [
+    "walter"
+   ],
+   "does": "a battery inside the card gets a red cross and is flung out",
+   "shows": "NO BATTERY",
+   "touches": "cross on the battery",
+   "beats": [
+    2.34
+   ],
+   "sound": "wrong buzzer, whoosh"
+  },
+  {
+   "from": 3.0,
+   "to": 4.63,
+   "place": "room",
+   "size": "close",
+   "people": [
+    "walter"
+   ],
+   "does": "from the side, a bright light races all the way round the copper wire while he tilts the card",
+   "touches": "spark on the wire",
+   "beats": [
+    3.9
+   ],
+   "sound": "pop, wire ringing"
+  },
+  {
+   "from": 4.63,
+   "to": 6.86,
+   "place": "room",
+   "size": "detail",
+   "people": [
+    "chip"
+   ],
+   "does": "the camera dives to the small golden chip, which snores",
+   "touches": "chip lies on the wire's ends",
+   "beats": [
+    5.9
+   ],
+   "sound": "tiny snore"
+  },
+  {
+   "from": 6.86,
+   "to": 8.95,
+   "place": "counter",
+   "size": "medium",
+   "people": [
+    "walter",
+    "machine"
+   ],
+   "does": "Walter pushes the card towards the shop's machine, which spits out a glowing red thread",
+   "touches": "thread and card",
+   "beats": [
+    7.9
+   ],
+   "sound": "beep, hum growing",
+   "reacts": "Walter jerks back with wide eyes, the scarf jumps"
+  },
+  {
+   "from": 8.95,
+   "to": 10.25,
+   "place": "counter",
+   "size": "detail",
+   "people": [
+    "chip"
+   ],
+   "does": "the red thread hits the wire, it flares up and light races round into the chip",
+   "touches": "thread and wire",
+   "sound": "zap, rising tone",
+   "reacts": "the sleeping chip twitches"
+  },
+  {
+   "from": 10.25,
+   "to": 13.05,
+   "place": "counter",
+   "size": "detail",
+   "people": [
+    "chip"
+   ],
+   "does": "the chip's eyes snap open, arms and legs pop out and it hammers on a tiny keyboard",
+   "touches": "fingers on keys",
+   "beats": [
+    11.6
+   ],
+   "sound": "ding, fast typing"
+  },
+  {
+   "from": 13.05,
+   "to": 14.02,
+   "place": "room",
+   "size": "medium",
+   "people": [
+    "walter"
+   ],
+   "does": "Walter shoves the card into his back pocket and drops onto the stool",
+   "reacts": "the chip shakes its head in panic",
+   "touches": "card in the pocket",
+   "beats": [
+    13.8
+   ],
+   "sound": "cloth, creak"
+  },
+  {
+   "from": 14.02,
+   "to": 15.2,
+   "place": "stool",
+   "size": "detail",
+   "people": [
+    "chip",
+    "walter"
+   ],
+   "does": "the chip crawls out from under his trousers, squashed flat, and waves a white flag",
+   "reacts": "Walter wriggles and squashes it again",
+   "touches": "seat and chip",
+   "beats": [
+    14.8
+   ],
+   "sound": "crunch, squeak, silence"
+  }
+ ]
+}

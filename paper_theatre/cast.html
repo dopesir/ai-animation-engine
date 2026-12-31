@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#E9D9BC}</style><div id="a"></div><script src="kit.js"></script><script>
+const T=(x,y,t,s=24)=>`<text x="${x}" y="${y}" font-family="Arial" font-weight="700" font-size="${s}" fill="#5b4632" text-anchor="middle">${t}</text>`;let h='';
+const ang=[[0,'front'],[.55,'three-quarter'],[1,'far turn']];
+ang.forEach(([t,n],i)=>{h+=headOwen(170+i*300,270,.78,{turn:t,look:t})+T(170+i*300,440,'Owen, '+n);h+=headClara(1070+i*300,280,.78,{turn:-t,look:-t})+T(1070+i*300,440,'Clara, '+n)});
+const feel=[['calm',{}],['nervous',{browL:-20,browR:20,browY:-8,mouth:'tight',lid:.02,look:.5}],['angry',{browL:20,browR:-20,browY:12,mouth:'teeth',lid:.2}],['shocked',{browL:-6,browR:6,browY:-22,mouth:'round',lid:-.1}],['sly',{browL:4,browR:12,browY:0,mouth:'smile',lid:.45,look:-.6}]];
+feel.forEach(([n,f],i)=>{h+=headOwen(130+i*178,650,.52,f)+T(130+i*178,765,n,20);h+=headClara(1040+i*178,655,.52,f)+T(1040+i*178,765,n,20)});
+MOUTHS.forEach((m,i)=>{h+=mouth(m,130+i*225,870,1.25,'#B2574A')+T(130+i*225,960,m,20)});
+Object.keys(HANDS).forEach((k,i)=>{h+=hand(k,180+i*300,1130,0,'#EDB38A','#CF8660',1.05)+T(180+i*300,1170,k,20)});
+a.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1200" viewBox="0 0 1900 1200">${DEFS}<g filter="url(#paper)"><rect width="1900" height="1200" fill="#E9D9BC"/>${h}</g></svg>`;
+</script>

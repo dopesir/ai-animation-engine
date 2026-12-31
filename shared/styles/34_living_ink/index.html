@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Poppins';font-weight:700;src:url(fonts/Poppins-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#efe6d3}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#film{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:60px;width:960px;top:300px;text-align:center;font:700 84px/1.08 'Poppins';color:#1c1822;-webkit-text-stroke:18px #fff8e8;paint-order:stroke fill}
+</style><link rel="icon" href="data:,">
+</head><body>
+<div id="root" data-duration="6"><canvas id="film" width="1080" height="1920"></canvas><div id="cap"></div></div>
+<script src="ink.js"></script>
+<script src="people.js"></script>
+<script src="worlds.js"></script>
+<script>
+'use strict';
+// ##################################################################################################
+// #  LIVING INK BOOK. ink.js = pen, paper, watercolour, light. people.js = people. worlds.js = 5 worlds #
+// #  Page units = pixels at zoom 1. Every shot starts with cam({ x, y, z }): what is in the middle. #
+// #  L.P ink lines on the paper . L.A watercolour under them . L.C people and things on top         #
+// ##################################################################################################
+const splash=(g,x,y,r,seed,fn)=>{if(r<4)return;clipq(g,splatShape(x,y,r,seed,17,.22),fn)};                                      // everything painted in fn appears only inside a growing blot
+const sheet=()=>{U.uR1=[-1400,-1400,4200,4200]};                                                                             // the paper is bigger than the picture: no desk to see
+const capEl=document.getElementById('cap');function captions(t){const c=VOICE.caption(t);capEl.textContent=c?c.text:'';capEl.style.transform=c?`scale(${.86+.14*back(clamp((t-c.start)/.16))}) rotate(${(hash(c.start*100|0)-.5)*3}deg)`:''}
+
+// ##################################################################################################
+// ---- SCENE: the colours. A small example (three lines, two people). Replace it completely.
+const GY=1500,hill=x=>1130-120*sin((x+260)/420)-60*sin(x/190+1);
+const lines=cache(-500,200,2100,1700,1.3,g=>{const o={still:1},top=[],r=rng(6);for(let x=-460;x<=1560;x+=70)top.push([x,hill(x)]);pen(g,top,7,{...o,ta:.01,tb:.01,min:.6});
+  pen(g,[[-460,GY-54],[60,GY-70],[520,GY-50],[1000,GY-68],[1560,GY-52]],6,{...o,ta:.01,tb:.01,min:.5});houseInk(g,500,hill(500)+30,1.5,3);treeInk(g,840,hill(840)+40,1.55,9);treeInk(g,-60,hill(-60)+40,1.2,4);treeInk(g,1130,hill(1130)+40,1.1,7);cloudLine(g,790,600,120,3);cloudLine(g,190,700,84,8);
+  for(let i=0;i<46;i++){const x=-420+r()*1900,y=hill(x)+40+r()*(GY-120-hill(x));line(g,[x,y],[x+30+r()*60,y-6+r()*8],1.6+r()*1.8,{...o,seed:i})}for(const[x,s]of[[70,1.6],[170,1.2],[560,1.5],[930,1.8],[1010,1.2],[-40,1.5]])tuft(g,x,GY-56,s,x+60);hatch(g,[[-460,GY-20],[1560,GY-20],[1560,GY+330],[-460,GY+330]],.06,24,2.2,{seed:5,len:90,skip:.25})});
+const paint=g=>{const f=(c,p)=>fillq(g,p,c),top=[];for(let x=-460;x<=1560;x+=50)top.push([x,hill(x)]);f('#8fd0ea',[[-700,-300],[1800,-300],[1800,1300],[-700,1300]]);g.fillStyle='#ffd35a';g.beginPath();trace(g,circ(880,470,120));g.fill();rays(g,880,470,900,13,'rgba(255,214,110,.35)',.1,.42);
+  f('#fbf7ee',spl(circ(800,560,150,58),true));f('#fbf7ee',spl(circ(200,668,104,42),true));f('#9ed36a',[...top,[1560,GY],[-460,GY]]);f('#e9c98a',[[-460,GY-54],[60,GY-70],[520,GY-50],[1000,GY-68],[1560,GY-52],[1560,2300],[-460,2300]]);houseWash(g,500,hill(500)+30,1.5,'#e2553f');treeWash(g,840,hill(840)+40,1.55,'#5cae5a');treeWash(g,-60,hill(-60)+40,1.2,'#f0a63c');treeWash(g,1130,hill(1130)+40,1.1,'#5cae5a')};
+const L0=VOICE.line(0),L1=VOICE.line(1),L2=VOICE.line(2),Q=VOICE.silent,GO=Q?2:VOICE.at('me'),A1=Q?1:L1.start-.14,A2=Q?1.6:L2.start-.16;
+const GIRL={x:300,y:GY+20,s:1.42,face:1,skin:'#f3c29b',hair:['bob','#7a2f1c'],coat:'#e2453a',skirt:'#2b5f9e',scarf:'#f6bf26'},BOY={x:800,y:GY+40,s:1.46,face:-1,skin:'#a8683e',hair:['curly','#231a1c'],coat:'#2f8f6b',trousers:'#33415f',glasses:true};
+const pencil=(g,p,a)=>{const T=(x,y)=>add(p,rot([x,y],a));mass(g,[{q:[T(-70,-9),T(52,-9),T(52,9),T(-70,9)],c:'#f6bf26'},{q:[T(52,-9),T(80,0),T(52,9)],c:'#f3dcb0'},{q:[T(-88,-9),T(-70,-9),T(-70,9),T(-88,9)],c:'#f29bb0'}],4);fillq(g,[T(70,-3.4),T(81,0),T(70,3.4)],INK)};
+function stageFor(T){const r=T>GO?2300*Math.pow(clamp((T-GO)/1.0),1.5):0;U.uGo=[320+T*16,300];sheet();U.uDof=.35;U.uFocus=1150;
+  lines(L.P);gull(L.P,560+T*36,430+8*sin(T*2),1.1,T*9);gull(L.P,470+T*36,480+8*sin(T*2+1),.85,T*9+1);if(r)splash(L.A,540,900,r,4,()=>paint(L.A));return r}
+shot(0,A1,(t,T)=>{cam({x:545-14*ss(0,1.6,t),y:1010,z:1.0});stageFor(T);const u=back(clamp((T-.1)/.3));
+  person(L.C,'boy',T,{...BOY,ink:.0,mood:'calm',look:[.7,-.05],handF:[70,-250],poseF:'fist',handN:[30,-206]});
+  person(L.C,'girl',T,{...GIRL,ink:.0,mood:'cross',look:[.75,0],lean:.05,handN:[lerp(-40,120,u),lerp(-190,-330,u)],poseN:'point',bendN:1,handF:[76,-210],poseF:'open'})});
+shot(A1,A2,(t,T)=>{cam({x:740,y:1030,z:1.5});stageFor(T);const u=back(clamp(t/.3));
+  const h=person(L.C,'boy',T,{...BOY,ink:0,mood:'sad',look:[.7,.25],tilt:-.05,handN:[lerp(20,96,u),lerp(-206,-356,u)+5*sin(T*6)],poseN:'fist',bendN:1,handF:[60,-196]});pencil(L.C,add(h.near,[4,-10]),-1.9)});
+shot(A2,99,(t,T)=>{cam({x:545,y:1010,z:1.0});const r=stageFor(T),k=ss(GO,GO+.5,T),g=back(clamp((T-GO+.3)/.32)),j=T>GO+.35?abs(sin((T-GO-.35)*8))*46*Math.exp(-(T-GO-.35)*1.1):0;
+  person(L.C,'boy',T,{...BOY,ink:ss(GO+.18,GO+.6,T),mood:k>.3?'surprised':'sad',look:[.6,-.3*k],lean:-.05*k,handN:[lerp(80,58,k),lerp(-300,-350,k)],poseN:'open',handF:[lerp(60,84,k),lerp(-196,-330,k)],poseF:'open'});
+  const h=person(L.C,'girl',T,{...GIRL,ink:k,mood:k>.3?'happy':'sly',look:[.7,-.35*k],lean:.04,hop:T>L2.end+.05?j:0,handF:[lerp(96,150,g),lerp(-290,-440,g)],poseF:'fist',handN:[lerp(60,-86,k),lerp(-230,-300,k)],poseN:'open'});pencil(L.C,add(h.far,[6,-26]),-1.2);
+  if(r)burst(L.C,...add(h.far,[34,-100]),T-GO,18,260,{dot:1,w:15,T:.7,c:i=>['#e2453a','#f6bf26','#2b5f9e','#5cae5a','#e0409a'][i%5]})});
+initGL(document.getElementById('film'));
+window.renderAt=t=>{frame(t);captions(t)};
+window.__renderAtTime=window.renderAt;
+</script></body></html>

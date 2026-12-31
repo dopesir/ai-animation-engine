@@ -1,0 +1,191 @@
+{
+ "_readme": "Worked example: the last seconds of a boss fight, no face, no voice. Seconds belong to youtu.be/sOA7HyK7Qcg. For a real clip add work and candidate_id from find.py and moment_check.py. Not for upload.",
+ "id": "one_more_hit",
+ "source": "https://www.youtube.com/watch?v=sOA7HyK7Qcg",
+ "voice": "none",
+ "story": {
+  "want": "Finish the giant with one last hit",
+  "obstacle": "One healing drink is left, and the hit that should end it does not",
+  "turn": "The second last hit lands and the giant bursts into light",
+  "feeling": "Holding the breath, then relief",
+  "promise": "A small man under a giant hammer: this can end at any second"
+ },
+ "payoff": 179.6,
+ "look": {
+  "accent": "#ffcf5a",
+  "text": "outline",
+  "size": 88
+ },
+ "shots": [
+  {
+   "from": 146.0,
+   "to": 147.7,
+   "why": "The danger first: the golden hammer comes down on him",
+   "frame": {
+    "show": "follow",
+    "above": 0.765
+   },
+   "punch": [
+    0.62
+   ],
+   "sound": [
+    {
+     "kind": "hit",
+     "at": 0.62
+    }
+   ]
+  },
+  {
+   "from": 155.0,
+   "to": 157.2,
+   "why": "What he has left: he drinks, and only one drink remains",
+   "frame": {
+    "show": "follow",
+    "above": 0.765
+   },
+   "text": "One healing drink left",
+   "text_at": "top"
+  },
+  {
+   "from": 172.3,
+   "to": 174.6,
+   "why": "The bar shows how close he is: we now want that one hit",
+   "frame": [
+    {
+     "show": "follow",
+     "h": 0.72,
+     "above": 0.765
+    },
+    {
+     "show": "close",
+     "at": [
+      0.37,
+      0.8
+     ],
+     "zoom": 2.9,
+     "h": 0.28
+    }
+   ],
+   "text": "One good hit ends this",
+   "text_at": "top",
+   "text_from": 0.15,
+   "sound_lead": 0.3
+  },
+  {
+   "from": 175.3,
+   "to": 176.95,
+   "why": "He gets under the arm and the hit lands: it must be over now",
+   "frame": {
+    "show": "follow",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "above": 0.765
+   },
+   "punch": [
+    1.45
+   ],
+   "sound": [
+    {
+     "kind": "hit",
+     "at": 1.45
+    }
+   ]
+  },
+  {
+   "from": 176.95,
+   "to": 178.3,
+   "why": "It is not: a hair of health is left, the ring shows it",
+   "frame": [
+    {
+     "show": "follow",
+     "h": 0.72,
+     "above": 0.765
+    },
+    {
+     "show": "close",
+     "at": [
+      0.32,
+      0.8
+     ],
+     "zoom": 4.2,
+     "h": 0.28
+    }
+   ],
+   "mark": {
+    "kind": "ring",
+    "at": [
+     0.2445,
+     0.795
+    ],
+    "size": 0.022,
+    "panel": 1,
+    "from": 0.1
+   },
+   "text": "It is still alive",
+   "text_at": "top",
+   "text_from": 0.1,
+   "game_sound": 0.4,
+   "freeze": 0.45
+  },
+  {
+   "from": 178.4,
+   "to": 179.5,
+   "why": "The one second that deserves slow motion: his blade goes in again",
+   "frame": {
+    "show": "follow",
+    "zoom": [
+     1.12,
+     1.28
+    ],
+    "above": 0.765
+   },
+   "speed": [
+    0.9,
+    0.42
+   ],
+   "game_sound": 0.35,
+   "sound": [
+    {
+     "kind": "rise",
+     "at": 1.6,
+     "loud": 0.8
+    }
+   ]
+  },
+  {
+   "from": 179.5,
+   "to": 183.9,
+   "why": "The giant dissolves into light and he stands alone: time to breathe out",
+   "frame": {
+    "show": "follow",
+    "above": 0.765,
+    "zoom": [
+     1.12,
+     1.0
+    ],
+    "at": [
+     [
+      0.5,
+      0.4
+     ],
+     [
+      0.46,
+      0.4
+     ]
+    ]
+   },
+   "punch": [
+    0.0
+   ],
+   "sound": [
+    {
+     "kind": "drop",
+     "at": 0.0
+    }
+   ],
+   "hold": "The fight is over, the light falls slowly, nothing needs to be added"
+  }
+ ]
+}

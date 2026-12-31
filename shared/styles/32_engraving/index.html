@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 8 — Copperplate Engraving + Art Deco (lemo-opuscar + animation-styles)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0d12; font-family: 'Inter', sans-serif; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0a0d12; }
+  #plate { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  #qaLayer { position: absolute; inset: 0; pointer-events: none; }
+  .qa-proxy { position: absolute; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="plate" width="1920" height="1080"></canvas>
+  <div id="qaLayer">
+    <div id="qaVal" class="qa-proxy" data-qa-box="valuation-cartouche"></div>
+    <div id="qaRoundel" class="qa-proxy" data-qa-box="roundel-callout"></div>
+    <div id="qaStamp" class="qa-proxy" data-qa-box="verdict-stamp"></div>
+    <div id="qaSub" class="qa-proxy" data-qa-box="subtitle-slip"></div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  Ink, shape, ellipse, ellipsePts, ring, outline, stroke, engraveTone, contourHatch,
+  stipple, formTone, xf, RNG, clamp, mix, sstep
+} from '/vendor/burin/burin.js';
+
+const W = 1920, H = 1080, DUR = 11.977;
+const PAL = {
+  ink: '#1c1510',
+  paper: '#efe8d2',
+  paperWarm: '#e6dcc0',
+  obsidian: '#0a0d12',
+  emerald: '#0d3a3a',
+  goldDark: '#876321',
+  goldMid: '#cfa34e',
+  goldBright: '#f6e4a2',
+  crimson: '#a61c24',
+  plum: '#291a2a',
+  rutile: '#32788a',
+  amber: '#c45a28',
+};
+
+const seg = (t, a, b) => clamp((t - a) / Math.max(1e-6, b - a), 0, 1);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+// Monotone cubic spline for smooth non-overshooting camera motion
+function track(keys) {
+  const n = keys.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][1] - keys[i][1]) / (keys[i + 1][0] - keys[i][0]));
+  for (let i = 0; i < n; i++) m.push(i === 0 || i === n - 1 ? 0 : (d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+  }
+  return t => {
+    if (t <= keys[0][0]) return keys[0][1];
+    if (t >= keys[n - 1][0]) return keys[n - 1][1];
+    let i = 0; while (t > keys[i + 1][0]) i++;
+    const h = keys[i + 1][0] - keys[i][0], u = (t - keys[i][0]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * keys[i][1] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * keys[i + 1][1] + (u3 - u2) * h * m[i + 1];
+  };
+}
+
+// Camera tracks gently across the engraved copperplate sheet without clipping border diamonds
+const camX = track([[0.0, 42], [2.4, 34], [5.1, 20], [6.4, -36], [8.8, -42], [10.4, 0], [DUR, 0]]);
+const camY = track([[0.0, 22], [3.5, 16], [5.8, 12], [8.8, -8], [10.4, 0], [DUR, 0]]);
+const camZ = track([[0.0, 1.07], [4.5, 1.04], [6.8, 1.06], [9.2, 1.03], [DUR, 1.005]]);
+
+// Pre-bake seamless laid parchment + subtle foxing texture once (zero per-frame generation)
+const paperTex = (() => {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = PAL.paper;
+  ctx.fillRect(0, 0, W, H);
+  const rnd = RNG(1956);
+  // Subtle laid horizontal paper mould lines
+  ctx.strokeStyle = 'rgba(130, 112, 78, 0.055)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < H; y += 6) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let x = 0; x < W; x += 64) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  // Fine cotton rag fibers & rare subtle foxing
+  for (let i = 0; i < 4200; i++) {
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(105,86,58,0.045)' : 'rgba(255,252,240,0.06)';
+    ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 5, 1.2);
+  }
+  for (let i = 0; i < 42; i++) {
+    ctx.fillStyle = `rgba(165, 128, 76, ${0.03 + rnd() * 0.04})`;
+    ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 2 + rnd() * 8, 0, Math.PI * 2); ctx.fill();
+  }
+  return c;
+})();
+
+// Pre-bake Art Deco stepped archival mat + champagne gold guilloché corner ornaments
+function makeGoldGradient(ctx, x0, y0, x1, y1, shimmer) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  const s = shimmer * 0.09;
+  g.addColorStop(0.0, PAL.goldDark);
+  g.addColorStop(0.22 + s, PAL.goldBright);
+  g.addColorStop(0.48, '#b98934');
+  g.addColorStop(0.72 + s, '#fbeeb9');
+  g.addColorStop(1.0, '#6a4a16');
+  return g;
+}
+
+// Procedural Copperplate Engravings via vendored burin.js
+const inkCanvas = new Ink({ color: PAL.ink, minW: 0.14 });
+const inkRoundel = new Ink({ color: PAL.ink, minW: 0.14 });
+const inkVernier = new Ink({ color: PAL.ink, minW: 0.12 });
+
+// Subject 1 geometry: Forged Rothko Framed Canvas neatly flanked right of Plate I card
+const CANVAS_X = 576, CANVAS_Y = 200, CANVAS_W = 360, CANVAS_H = 460;
+function buildCopperplateSubjects() {
+  // 1) Framed Forged Rothko Canvas + Stepped Deco Pedestal Plinth
+  const outerFrame = ring([
+    [CANVAS_X - 24, CANVAS_Y - 24],
+    [CANVAS_X + CANVAS_W + 24, CANVAS_Y - 24],
+    [CANVAS_X + CANVAS_W + 24, CANVAS_Y + CANVAS_H + 24],
+    [CANVAS_X - 24, CANVAS_Y + CANVAS_H + 24]
+  ]);
+  const innerMat = ring([
+    [CANVAS_X, CANVAS_Y],
+    [CANVAS_X + CANVAS_W, CANVAS_Y],
+    [CANVAS_X + CANVAS_W, CANVAS_Y + CANVAS_H],
+    [CANVAS_X, CANVAS_Y + CANVAS_H]
+  ]);
+  const topField = ring([
+    [CANVAS_X + 26, CANVAS_Y + 26],
+    [CANVAS_X + CANVAS_W - 26, CANVAS_Y + 26],
+    [CANVAS_X + CANVAS_W - 26, CANVAS_Y + 258],
+    [CANVAS_X + 26, CANVAS_Y + 258]
+  ]);
+  const lowField = ring([
+    [CANVAS_X + 26, CANVAS_Y + 286],
+    [CANVAS_X + CANVAS_W - 26, CANVAS_Y + 286],
+    [CANVAS_X + CANVAS_W - 26, CANVAS_Y + CANVAS_H - 26],
+    [CANVAS_X + 26, CANVAS_Y + CANVAS_H - 26]
+  ]);
+  const easelBase = ring([
+    [CANVAS_X + 55, CANVAS_Y + CANVAS_H + 24],
+    [CANVAS_X + CANVAS_W - 55, CANVAS_Y + CANVAS_H + 24],
+    [CANVAS_X + CANVAS_W - 20, CANVAS_Y + CANVAS_H + 66],
+    [CANVAS_X + 20, CANVAS_Y + CANVAS_H + 66]
+  ]);
+
+  inkCanvas.group('frame_out');
+  outline(inkCanvas, outerFrame.polys[0], { w: 2.8, vary: 0.75, run: 95 });
+  outline(inkCanvas, innerMat.polys[0], { w: 2.1, vary: 0.55, run: 85 });
+  outline(inkCanvas, topField.polys[0], { w: 1.5, vary: 0.5, run: 70 });
+  outline(inkCanvas, lowField.polys[0], { w: 1.6, vary: 0.5, run: 70 });
+  outline(inkCanvas, easelBase.polys[0], { w: 2.4, vary: 0.65 });
+
+  inkCanvas.group('frame_hatch');
+  engraveTone(inkCanvas, outerFrame.polys, {
+    excl: innerMat.polys,
+    tone: formTone(outerFrame.polys, { res: 140, base: 0.14, k: 0.85, light: [-0.65, -0.75] }),
+    angle: -0.72, spacing: 4.8, t2: 0.44, t3: 0.74, wMax: 1.65, g: 'frame_hatch'
+  });
+  engraveTone(inkCanvas, easelBase.polys, {
+    tone: formTone(easelBase.polys, { res: 120, base: 0.20, k: 0.82 }),
+    angle: 0.35, spacing: 5.0, t2: 0.50, t3: null, wMax: 1.5, g: 'plinth_hatch'
+  });
+
+  // Sculpted painterly hatching across the two Rothko impasto blocks (light upper-left)
+  contourHatch(inkCanvas, topField.polys, {
+    spacing: 6.2,
+    tone: formTone(topField.polys, { res: 140, base: 0.18, k: 0.72, light: [-0.55, -0.75] }),
+    thr: 0.12, wMin: 0.24, wMax: 1.45, seed: 44
+  });
+  engraveTone(inkCanvas, lowField.polys, {
+    tone: formTone(lowField.polys, { res: 140, base: 0.32, k: 0.78, light: [-0.5, -0.75] }),
+    angle: 0.25, cross: 1.12, spacing: 5.5, t2: 0.48, t3: 0.78, wMax: 1.6, g: 'low_hatch'
+  });
+  inkCanvas.group('pigment_speck');
+  stipple(inkCanvas, topField.polys, { density: 0.012, r: 0.72, thr: 0.2, seed: 88 });
+
+  inkCanvas.schedule('frame_out', 0.15, 1.35, { conc: 4 });
+  inkCanvas.schedule(['frame_hatch', 'frame_hatch2', 'frame_hatch3'], 0.85, 2.35, { conc: 8 });
+  inkCanvas.schedule(['plinth_hatch', 'plinth_hatch2'], 1.25, 2.45, { conc: 6 });
+  inkCanvas.schedule(['low_hatch', 'low_hatch2', 'low_hatch3'], 1.55, 3.15, { conc: 9 });
+  inkCanvas.schedule('pigment_speck', 2.40, 3.45, { conc: 10 });
+  inkCanvas.build();
+
+  // 2) Subject 2: Magnified Titanium White Rutile Crystal Cluster inside Roundel (authored around [0, 0] radius ~215)
+  const specs = [
+    { cx: -28, cy: -18, rx: 64, ry: 44, rot: 0.28 },
+    { cx: 58,  cy: -48, rx: 46, ry: 34, rot: -0.45 },
+    { cx: 42,  cy: 56,  rx: 56, ry: 38, rot: 0.65 },
+    { cx: -86, cy: 48,  rx: 38, ry: 28, rot: -0.25 },
+    { cx: -4,  cy: 96,  rx: 32, ry: 24, rot: 0.15 },
+    { cx: -88, cy: -66, rx: 32, ry: 22, rot: -0.70 },
+  ];
+  // Micro-ruled background striations across the circular crystal chamber (natural-history roundel ground)
+  inkRoundel.group('roundel_bg');
+  const chamber = ellipse(0, 0, 212, 212, 0, 72);
+  engraveTone(inkRoundel, chamber.polys, {
+    tone: () => 0.34,
+    angle: 0.0, spacing: 6.5, thr: 0.1, t2: null, t3: null, wMax: 0.65, wMin: 0.45, wobble: 0.1
+  });
+
+  inkRoundel.group('crystals');
+  const crystalPolys = [];
+  specs.forEach((sp, idx) => {
+    // Hexagonal rutile mineral prism vertices
+    const pts = [];
+    for (let k = 0; k < 6; k++) {
+      const a = sp.rot + (k / 6) * Math.PI * 2;
+      const radMod = k % 2 === 0 ? 1.0 : 0.78;
+      pts.push([sp.cx + Math.cos(a) * sp.rx * radMod, sp.cy + Math.sin(a) * sp.ry * radMod]);
+    }
+    const cShape = ring(pts);
+    crystalPolys.push(cShape.polys[0]);
+    inkRoundel.group('crystals_edge');
+    outline(inkRoundel, cShape.polys[0], { w: 2.6, vary: 0.85, seed: 20 + idx });
+    // Central crystal facet ridge line
+    stroke(inkRoundel, [pts[0], [sp.cx - 4, sp.cy - 2], pts[3]], 1.4, { seed: 40 + idx });
+    stroke(inkRoundel, [pts[1], [sp.cx - 4, sp.cy - 2], pts[5]], 1.1, { seed: 60 + idx });
+    inkRoundel.group('crystals_hatch');
+    engraveTone(inkRoundel, cShape.polys, {
+      tone: formTone(cShape.polys, { res: 110, base: 0.10, k: 0.92, light: [-0.65, -0.72] }),
+      angle: sp.rot + 0.75, cross: 1.05, spacing: 4.2, t2: 0.45, t3: 0.72, wMax: 1.55, g: 'crystals_hatch', seed: 100 + idx
+    });
+  });
+  inkRoundel.group('roundel_stipple');
+  stipple(inkRoundel, chamber.polys, { density: 0.015, r: 0.85, thr: 0.18, seed: 1962 });
+
+  inkRoundel.schedule('roundel_bg', 5.55, 6.45, { conc: 10 });
+  inkRoundel.schedule('crystals_edge', 5.65, 6.65, { conc: 5 });
+  inkRoundel.schedule(['crystals_hatch', 'crystals_hatch2', 'crystals_hatch3'], 6.20, 7.65, { conc: 8 });
+  inkRoundel.schedule('roundel_stipple', 6.80, 7.85, { conc: 12 });
+  inkRoundel.build();
+
+  // 3) Subject 3: Calibrated Patent Chronology Plinths & Guilloché Vernier Bar [y = 820]
+  const pLeft = ring([[260, 775], [520, 775], [520, 868], [260, 868]]);
+  const pRight = ring([[1400, 775], [1660, 775], [1660, 868], [1400, 868]]);
+  inkVernier.group('vernier_edge');
+  outline(inkVernier, pLeft.polys[0], { w: 2.3, vary: 0.65 });
+  outline(inkVernier, pRight.polys[0], { w: 2.3, vary: 0.65 });
+  stroke(inkVernier, [[520, 822], [1400, 822]], 2.6);
+  for (let i = 0; i <= 24; i++) {
+    const tx = 540 + i * 35;
+    const h = i % 4 === 0 ? 18 : 9;
+    stroke(inkVernier, [[tx, 822 - h], [tx, 822 + h]], i % 4 === 0 ? 1.8 : 1.0);
+  }
+  inkVernier.group('vernier_hatch');
+  engraveTone(inkVernier, pLeft.polys, {
+    tone: formTone(pLeft.polys, { res: 90, base: 0.08, k: 0.6 }),
+    angle: -0.6, spacing: 5.5, t2: null, t3: null, wMax: 1.15
+  });
+  engraveTone(inkVernier, pRight.polys, {
+    tone: formTone(pRight.polys, { res: 90, base: 0.16, k: 0.7 }),
+    angle: 0.6, spacing: 5.0, t2: 0.55, t3: null, wMax: 1.35
+  });
+  inkVernier.schedule('vernier_edge', 8.95, 9.75, { conc: 6 });
+  inkVernier.schedule(['vernier_hatch', 'vernier_hatch2'], 9.45, 10.45, { conc: 8 });
+  inkVernier.build();
+
+  return { specs };
+}
+const { specs: crystalSpecs } = buildCopperplateSubjects();
+
+// Generate guilloché rosette path string for corner ornaments
+function rosettePath(cx, cy, r0, amp, petals, strands) {
+  const p = new Path2D();
+  for (let s = 0; s < strands; s++) {
+    const ph = (s / strands) * Math.PI * 2;
+    for (let k = 0; k <= 180; k++) {
+      const th = (k / 180) * Math.PI * 2;
+      const r = r0 + amp * Math.sin(th * petals + ph);
+      const px = cx + Math.cos(th) * r, py = cy + Math.sin(th) * r;
+      if (k === 0) p.moveTo(px, py); else p.lineTo(px, py);
+    }
+  }
+  return p;
+}
+const cornerRosettes = [[78, 78], [W - 78, 78], [78, H - 78], [W - 78, H - 78]].map(([x, y]) => ({
+  x, y, path: rosettePath(x, y, 22, 10, 8, 5)
+}));
+
+// DOM QA proxies so dom_overlaps verifies real visual spacing
+const qaVal = document.getElementById('qaVal');
+const qaRoundel = document.getElementById('qaRoundel');
+const qaStamp = document.getElementById('qaStamp');
+const qaSub = document.getElementById('qaSub');
+
+function setProxy(el, box) {
+  if (!box) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.style.left = box.x + 'px';
+  el.style.top = box.y + 'px';
+  el.style.width = box.w + 'px';
+  el.style.height = box.h + 'px';
+}
+
+const canvas = document.getElementById('plate');
+const ctx = canvas.getContext('2d');
+
+function drawSteppedBorderAndFan(t, shimmer) {
+  // Obsidian + Forest Emerald Art-Deco outer mat bordering the central copperplate proof sheet
+  ctx.fillStyle = PAL.obsidian;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle metallic bevel glow frame behind laid paper
+  const gold = makeGoldGradient(ctx, 0, 0, W, H, shimmer);
+  const goldH = makeGoldGradient(ctx, 180, 0, W - 180, 0, shimmer);
+
+  // Laid cotton proof sheet inside plate mark [126, 72 .. W-126, H-128]
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(112, 62, W - 224, H - 150);
+  ctx.clip();
+  ctx.drawImage(paperTex, 0, 0);
+
+  // Pressed Bevelled Intaglio Plate Mark shadow & highlight
+  ctx.strokeStyle = 'rgba(130, 105, 68, 0.25)';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(136, 84, W - 272, H - 194);
+  ctx.strokeStyle = 'rgba(255, 252, 244, 0.72)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(134, 82, W - 268, H - 190);
+
+  // Art-Deco Champagne Sunburst Fan erupting softly behind the Rothko canvas!
+  const fanCx = CANVAS_X + CANVAS_W / 2, fanCy = CANVAS_Y + CANVAS_H + 10;
+  const fanProgress = eo(seg(t, 0.25, 3.60));
+  const rays = 25;
+  ctx.save();
+  for (let i = 0; i < rays; i++) {
+    const u = i / (rays - 1);
+    const open = clamp((fanProgress - Math.abs(u - 0.5) * 0.6) / 0.55, 0.25, 1.0);
+    const aCenter = -Math.PI + u * Math.PI;
+    const halfW = (Math.PI / rays) * 0.24;
+    const rOuter = (470 - Math.abs(u - 0.5) * 145 + (i % 2 ? -35 : 0)) * open;
+    ctx.fillStyle = i % 2 ? goldH : 'rgba(13, 58, 58, 0.14)';
+    ctx.globalAlpha = i % 2 ? (0.38 + 0.12 * shimmer) : 0.65;
+    ctx.beginPath();
+    ctx.moveTo(fanCx + Math.cos(aCenter - halfW) * 85, fanCy + Math.sin(aCenter - halfW) * 85);
+    ctx.lineTo(fanCx + Math.cos(aCenter - halfW) * rOuter, fanCy + Math.sin(aCenter - halfW) * rOuter);
+    ctx.lineTo(fanCx + Math.cos(aCenter + halfW) * rOuter, fanCy + Math.sin(aCenter + halfW) * rOuter);
+    ctx.lineTo(fanCx + Math.cos(aCenter + halfW) * 85, fanCy + Math.sin(aCenter + halfW) * 85);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+
+  // Stepped Architectural Art-Deco Outer Gold Rules & Emerald Corner Cartouches
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(42, 34, W - 84, H - 88);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 48, W - 112, H - 116);
+  ctx.strokeStyle = PAL.ink;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(112, 62, W - 224, H - 150);
+
+  // Corner guilloché banknote seals
+  for (const r of cornerRosettes) {
+    ctx.fillStyle = PAL.paperWarm;
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(r.x, r.y, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 1.25;
+    ctx.stroke(r.path);
+  }
+}
+
+function renderAtTime(t) {
+  const ct = clamp(t, 0, DUR);
+  const shimmer = (Math.sin(ct * 1.95) + 1) * 0.5;
+  const z = camZ(ct), cx = camX(ct), cy = camY(ct);
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  // Apply smooth sculptural sheet camera (centered safely so gold outer border remains visible)
+  ctx.translate(W / 2 + cx, H / 2 + cy);
+  ctx.scale(z, z);
+  ctx.translate(-W / 2, -H / 2);
+
+  drawSteppedBorderAndFan(ct, shimmer);
+
+  // --- Act 1: Watercolour Wash Bloom UNDER Copperplate Hatching ---
+  const wash1 = eio(seg(ct, 1.85, 3.35));
+  if (wash1 > 0.005) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.88 * wash1;
+    // Upper Crimson Rothko Wash blooming organically outward from left center
+    const rTop = 360 * wash1;
+    ctx.beginPath();
+    ctx.rect(CANVAS_X + 24, CANVAS_Y + 24, (CANVAS_W - 48) * clamp(wash1 * 1.15, 0, 1), 234);
+    ctx.clip();
+    const gCrim = ctx.createRadialGradient(CANVAS_X + 180, CANVAS_Y + 140, 15, CANVAS_X + 195, CANVAS_Y + 140, Math.max(20, rTop));
+    gCrim.addColorStop(0.0, '#c62834');
+    gCrim.addColorStop(0.78, PAL.crimson);
+    gCrim.addColorStop(1.0, '#78141c');
+    ctx.fillStyle = gCrim;
+    ctx.fillRect(CANVAS_X + 22, CANVAS_Y + 22, CANVAS_W - 44, 240);
+    ctx.restore();
+
+    const washLow = eio(seg(ct, 2.25, 3.65));
+    if (washLow > 0.005) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.86 * washLow;
+      ctx.fillStyle = PAL.plum;
+      ctx.fillRect(CANVAS_X + 26, CANVAS_Y + 286, (CANVAS_W - 52) * clamp(washLow * 1.1, 0, 1), CANVAS_H - 312);
+      ctx.restore();
+    }
+  }
+
+  // --- Draw Burin Copperplate Ink Pass 1 (Rothko Frame & Plinth) ---
+  inkCanvas.draw(ctx, ct, { view: [0, 0, W, H] });
+
+  // Editorial Valuation Cartouche Top-Left cleanly separated from Canvas Frame [152..512]
+  const cardAlpha = eo(seg(ct, 0.35, 0.95));
+  const valBox = { x: 152, y: 112, w: 360, h: 192 };
+  if (cardAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = cardAlpha;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PAL.obsidian;
+    ctx.fillRect(valBox.x, valBox.y, valBox.w, valBox.h);
+    ctx.strokeStyle = makeGoldGradient(ctx, valBox.x, valBox.y, valBox.x + valBox.w, valBox.y + valBox.h, shimmer);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(valBox.x, valBox.y, valBox.w, valBox.h);
+    ctx.fillStyle = PAL.goldBright;
+    ctx.font = '600 15px "Inter", sans-serif';
+    ctx.fillText('PLATE I // QUEENS GARAGE FAKE', valBox.x + 22, valBox.y + 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 84px "SpaceGrotesk", sans-serif';
+    ctx.fillText('$80M', valBox.x + 22, valBox.y + 124);
+    ctx.fillStyle = '#f2c572';
+    ctx.font = '600 17px "Inter", sans-serif';
+    ctx.fillText('PEI-SHEN QIAN  (EST. VALUE)', valBox.x + 22, valBox.y + 166);
+    ctx.restore();
+    setProxy(qaVal, valBox);
+  } else {
+    setProxy(qaVal, null);
+  }
+
+  // --- Act 2: Magnification Roundel Flying Along Leader from Crimson Micro-Sample ---
+  const roundelFly = eio(seg(ct, 5.15, 6.05));
+  const pinPt = [CANVAS_X + CANVAS_W - 72, CANVAS_Y + 185];
+  const rDst = [1255, 445];
+  const rScale = mix(0.24, 1.0, roundelFly);
+  const rCur = [mix(pinPt[0], rDst[0], roundelFly), mix(pinPt[1], rDst[1], roundelFly)];
+  const R_RAD = 196;
+
+  if (ct >= 4.95) {
+    // Leader hairline & dot rooted in painted field
+    const ldrP = eo(seg(ct, 4.95, 5.65));
+    ctx.save();
+    ctx.strokeStyle = PAL.crimson; ctx.lineWidth = 2.8;
+    ctx.fillStyle = PAL.crimson;
+    ctx.beginPath(); ctx.arc(pinPt[0], pinPt[1], 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(pinPt[0], pinPt[1]);
+    ctx.lineTo(mix(pinPt[0], rCur[0] - R_RAD * rScale, ldrP), mix(pinPt[1], rCur[1], ldrP));
+    ctx.stroke();
+
+    // Roundel Double-Ruled Emerald & Champagne Frame
+    ctx.save();
+    ctx.translate(rCur[0], rCur[1]);
+    ctx.scale(rScale, rScale);
+
+    // Subtle drop shadow + ivory ground
+    ctx.fillStyle = 'rgba(28, 21, 16, 0.14)';
+    ctx.beginPath(); ctx.arc(10, 12, R_RAD + 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAL.paper;
+    ctx.beginPath(); ctx.arc(0, 0, R_RAD + 10, 0, Math.PI * 2); ctx.fill();
+
+    // Clip to crystal chamber
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, R_RAD - 4, 0, Math.PI * 2); ctx.clip();
+    // Subtle dark crimson undertone + hand-laid turquoise/amber crystal wash blooming in Act 2
+    ctx.fillStyle = 'rgba(166, 28, 36, 0.12)';
+    ctx.fillRect(-R_RAD, -R_RAD, R_RAD * 2, R_RAD * 2);
+    const wash2 = eio(seg(ct, 6.45, 8.05));
+    if (wash2 > 0.005) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.78 * wash2;
+      crystalSpecs.forEach((sp, idx) => {
+        ctx.save();
+        ctx.translate(sp.cx, sp.cy); ctx.rotate(sp.rot);
+        ctx.fillStyle = idx % 2 === 0 ? '#8ac6d1' : '#e6a868';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sp.rx * wash2, sp.ry * wash2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+    inkRoundel.draw(ctx, ct, { view: [-300, -300, 300, 300] });
+    ctx.restore();
+
+    // Outer double-ruled brass & obsidian bezel
+    const goldR = makeGoldGradient(ctx, -R_RAD, -R_RAD, R_RAD, R_RAD, shimmer);
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, R_RAD + 10, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = goldR; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(0, 0, R_RAD, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, R_RAD - 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // Act 2 Callout Plate cleanly docked top-right without colliding with roundel
+  const rndBox = { x: 1396, y: 112, w: 372, h: 174 };
+  if (ct >= 5.75) {
+    const a2 = eo(seg(ct, 5.75, 6.25));
+    ctx.save();
+    ctx.globalAlpha = a2;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PAL.obsidian;
+    ctx.fillRect(rndBox.x, rndBox.y, rndBox.w, rndBox.h);
+    ctx.strokeStyle = makeGoldGradient(ctx, rndBox.x, rndBox.y, rndBox.x + rndBox.w, rndBox.y + rndBox.h, shimmer);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(rndBox.x, rndBox.y, rndBox.w, rndBox.h);
+    ctx.fillStyle = '#8ac6d1';
+    ctx.font = '600 15px "Inter", sans-serif';
+    ctx.fillText('PLATE II // 400X PIGMENT ASSAY', rndBox.x + 22, rndBox.y + 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 60px "SpaceGrotesk", sans-serif';
+    ctx.fillText('TiO₂ RUTILE', rndBox.x + 22, rndBox.y + 108);
+    ctx.fillStyle = PAL.goldBright;
+    ctx.font = '600 17px "Inter", sans-serif';
+    ctx.fillText('MICROSCOPIC SYNTHETIC PINCH', rndBox.x + 22, rndBox.y + 148);
+    ctx.restore();
+    setProxy(qaRoundel, rndBox);
+  } else {
+    setProxy(qaRoundel, null);
+  }
+
+  // --- Act 3: Chronology Plinths + Caliper + Verdict Stamp [y = 775..895] ---
+  if (ct >= 8.85) {
+    inkVernier.draw(ctx, ct, { view: [0, 0, W, H] });
+    const a3 = eo(seg(ct, 8.95, 9.55));
+    const spanP = eo(seg(ct, 9.15, 10.15));
+    ctx.save();
+    ctx.globalAlpha = a3;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'center';
+
+    // Ivory paper knockouts behind numerals so digits stay razor-crisp over burin hatching
+    ctx.fillStyle = 'rgba(239, 232, 210, 0.90)';
+    ctx.fillRect(305, 782, 170, 78);
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '700 44px "SpaceGrotesk", sans-serif';
+    ctx.fillText('1956', 390, 825);
+    ctx.font = '600 16px "Inter", sans-serif';
+    ctx.fillText('CANVAS DATED', 390, 850);
+
+    if (spanP > 0.1) {
+      // Sweeping crimson caliper line from 1956 to 1962
+      ctx.strokeStyle = PAL.crimson;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(520, 775);
+      ctx.lineTo(mix(520, 1400, spanP), 775);
+      ctx.stroke();
+
+      ctx.fillStyle = PAL.crimson;
+      ctx.font = '700 42px "SpaceGrotesk", sans-serif';
+      ctx.fillText('+6 YEARS IMPOSSIBLE GAP', 960, 756);
+    }
+
+    if (ct >= 9.45) {
+      ctx.fillStyle = 'rgba(239, 232, 210, 0.90)';
+      ctx.fillRect(1445, 782, 170, 78);
+      ctx.fillStyle = PAL.crimson;
+      ctx.font = '700 44px "SpaceGrotesk", sans-serif';
+      ctx.fillText('1962', 1530, 825);
+      ctx.fillStyle = PAL.ink;
+      ctx.font = '600 16px "Inter", sans-serif';
+      ctx.fillText('TiO2 PATENTED', 1530, 850);
+    }
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  // Verdict Stamp landing cleanly with generous interior padding
+  const stampBox = { x: 1356, y: 656, w: 408, h: 74 };
+  if (ct >= 10.35) {
+    const stP = eo(seg(ct, 10.35, 10.75));
+    const dropScale = mix(1.38, 1.0, stP);
+    ctx.save();
+    ctx.globalAlpha = clamp(stP * 1.4, 0, 1);
+    ctx.translate(stampBox.x + stampBox.w / 2, stampBox.y + stampBox.h / 2);
+    ctx.rotate(-0.04);
+    ctx.scale(dropScale, dropScale);
+    ctx.fillStyle = PAL.crimson;
+    ctx.fillRect(-stampBox.w / 2, -stampBox.h / 2, stampBox.w, stampBox.h);
+    ctx.strokeStyle = PAL.goldBright;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-stampBox.w / 2 + 5, -stampBox.h / 2 + 5, stampBox.w - 10, stampBox.h - 10);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 28px "SpaceGrotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FORGERY CONFIRMED', 0, 2);
+    ctx.restore();
+    setProxy(qaStamp, stampBox);
+  } else {
+    setProxy(qaStamp, null);
+  }
+
+  ctx.restore(); // End world camera transform
+
+  // --- Screen-space Archival Paper Subtitle Slip (Bottom Obsidian Margin, never occludes proof) ---
+  const subBox = { x: 220, y: 970, w: 1480, h: 66 };
+  let line = '';
+  if (ct < 5.40) line = 'IN A QUEENS GARAGE, A 70-YEAR-OLD MATHEMATICIAN FORGED $80M OF ROTHKO CANVASES.';
+  else if (ct < 8.95) line = 'HIS MISTAKE WAS MICROSCOPIC: A PINCH OF RUTILE TITANIUM WHITE PIGMENT.';
+  else line = 'INVENTED IN 1962 — SIX YEARS AFTER THE ARTIST SUPPOSEDLY TOUCHED THE CANVAS.';
+
+  ctx.fillStyle = PAL.paper;
+  ctx.fillRect(subBox.x, subBox.y, subBox.w, subBox.h);
+  ctx.strokeStyle = makeGoldGradient(ctx, subBox.x, subBox.y, subBox.x + subBox.w, subBox.y, shimmer);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(subBox.x, subBox.y, subBox.w, subBox.h);
+  ctx.fillStyle = PAL.ink;
+  ctx.font = '600 20px "Inter", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(line, subBox.x + subBox.w / 2, subBox.y + subBox.h / 2 + 1);
+  ctx.textAlign = 'left';
+  setProxy(qaSub, subBox);
+
+  return ct;
+}
+
+window.__renderAtTime = renderAtTime;
+window.__READY = false;
+
+Promise.all([
+  document.fonts.load('700 60px "SpaceGrotesk"'),
+  document.fonts.load('600 20px "Inter"'),
+  document.fonts.load('400 20px "Inter"'),
+  document.fonts.ready,
+]).then(() => {
+  renderAtTime(0);
+  window.__READY = true;
+  if (location.search.includes('autoplay=1')) {
+    const start = performance.now();
+    const tick = (now) => {
+      const el = ((now - start) / 1000) % DUR;
+      renderAtTime(el);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+{
+ "source": "https://www.youtube.com/watch?v=Dr0LEs81CBU",
+ "work": "C:/engine_work/clips_games/clip_engine/Dr0LEs81CBU",
+ "picks": [
+  {
+   "id": "c11_elden_ring_nohit_v3",
+   "candidate_id": "c11",
+   "style": "film",
+   "hook": "LAST BOSS. ONE HIT = RUN OVER",
+   "disallowed_hook_terms": [
+    "Elden Beast",
+    "Radagon",
+    "Porge"
+   ],
+   "stranger_reason": "A stranger immediately sees the player dodging lethal golden explosions on the final boss where a single hit deletes the entire run, then exploding with joy at the winning blow.",
+   "seg": [
+    [
+     965.0,
+     966.5
+    ],
+    [
+     973.0,
+     974.5
+    ],
+    [
+     976.2,
+     982.0
+    ],
+    [
+     984.1,
+     985.2
+    ],
+    [
+     986.7,
+     988.56
+    ],
+    [
+     993.1,
+     996.5
+    ]
+   ],
+   "action_t": 973.5,
+   "payoff_t": 980.0,
+   "thump": [
+    973.5,
+    979.0
+   ],
+   "shots": [
+    [
+     965.0,
+     "g"
+    ],
+    [
+     973.0,
+     "g"
+    ],
+    [
+     976.2,
+     "F"
+    ],
+    [
+     977.2,
+     "g"
+    ],
+    [
+     980.0,
+     "f"
+    ],
+    [
+     981.3,
+     "g"
+    ],
+    [
+     984.1,
+     "f"
+    ],
+    [
+     986.7,
+     "F"
+    ],
+    [
+     993.1,
+     "g"
+    ],
+    [
+     993.75,
+     "f"
+    ]
+   ],
+   "reconciled_words": [
+    "we"
+   ],
+   "words": [
+    {
+     "s": 986.78,
+     "e": 987.32,
+     "w": "We"
+    },
+    {
+     "s": 987.32,
+     "e": 987.88,
+     "w": "fucking"
+    },
+    {
+     "s": 987.88,
+     "e": 988.24,
+     "w": "did"
+    },
+    {
+     "s": 988.24,
+     "e": 988.52,
+     "w": "it!"
+    },
+    {
+     "s": 993.1,
+     "e": 993.76,
+     "w": "Oh"
+    },
+    {
+     "s": 993.76,
+     "e": 994.24,
+     "w": "my"
+    },
+    {
+     "s": 994.24,
+     "e": 995.1,
+     "w": "fucking"
+    },
+    {
+     "s": 995.1,
+     "e": 995.48,
+     "w": "god,"
+    },
+    {
+     "s": 995.54,
+     "e": 996.0,
+     "w": "bro!"
+    }
+   ],
+   "min_dur": 10,
+   "max_dur": 60,
+   "panel_y": [
+    0.135,
+    0.775
+   ]
+  }
+ ]
+}

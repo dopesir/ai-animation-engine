@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Poppins';font-weight:700;src:url(fonts/Poppins-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#ded4be}
+#root,canvas{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}#cap{position:absolute;left:60px;width:960px;top:1380px;text-align:center;font:700 84px/1.08 'Poppins';color:#fff;-webkit-text-stroke:18px #2a1c12;paint-order:stroke fill}
+</style><link rel="icon" href="data:,"></head><body>
+<div id="root" data-duration="8"><canvas id="c" width="1080" height="1920"></canvas><canvas id="tool" width="1080" height="1920"></canvas><div id="cap"></div></div>
+<script src="brush.js"></script><script src="tool.js"></script><script src="strokes.js"></script>
+<script>
+'use strict';
+// THE PICTURE THAT PAINTS ITSELF. strokes.js is the painting: python shared/any_style.py paint PICTURE FOLDER makes it from any picture we own (a still of another style, our own drawing).
+const W=540,H=960,raw=Uint8Array.from(atob(STROKES),c=>c.charCodeAt(0)),N=raw.length/12,dv=new DataView(raw.buffer),B=Brush(W,H,2),C=new Float32Array(1080*1920*3),HB=new Float32Array(1080*1920),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+const cv=document.getElementById('c'),g=cv.getContext('2d'),tg=document.getElementById('tool').getContext('2d'),im=g.createImageData(1080,1920),capEl=document.getElementById('cap');
+const S=i=>{const o=i*12;return{x:Codec.xd(dv.getUint16(o,true)),y:Codec.xd(dv.getUint16(o+2,true)),a:Codec.ad(raw[o+4]),L:Codec.ld(raw[o+5]),w:Codec.wd(raw[o+6]),b:Codec.bd(dv.getInt8(o+7)),c:[raw[o+8],raw[o+9],raw[o+10]],op:Codec.OPS[raw[o+11]&3]}};
+let done=-1;function upTo(n){if(n<done||done<0){for(let i=0;i<C.length;i+=3){C[i]=222;C[i+1]=212;C[i+2]=190}HB.fill(0);done=0}for(;done<n;done++){const s=S(done);B.paint(C,s.x,s.y,s.a,s.L,s.w,s.b,s.op,done,...s.c,0,1,HB)}}
+// light from the upper left over the thick paint: k 0..1
+function show(k){const d=im.data;for(let y=0,i=0;y<1920;y++)for(let x=0;x<1080;x++,i++){const l=1+k*clamp((HB[i]-HB[i-1081<0?0:i-1081])*.9,-.35,.45);d[i*4]=C[i*3]*l;d[i*4+1]=C[i*3+1]*l;d[i*4+2]=C[i*3+2]*l;d[i*4+3]=255}g.putImageData(im,0,0)}
+function brush(i,f){tg.clearRect(0,0,1080,1920);if(i<0||i>=N)return;const s=S(i),u=lerp(-.5,.5,f)*s.L,x=(s.x+Math.cos(s.a)*u)*2,y=(s.y+Math.sin(s.a)*u)*2,w=clamp(s.w*2,14,190);drawBrushTool(tg,{x,y,ang:.95,w,u:1.7,dpr:1,col:s.c,load:.8,kind:s.w>20?'flat':s.w>6?'filbert':'round',press:.6,bend:.3,lift:.1,no:'',len:620,alpha:1,shadow:true})}
+
+// ##################################################################################################
+// ---- SCENE: the painting. PACE = how many strokes lie on the canvas at second t; the first big ones one by one, then faster and faster.
+const T=VOICE.total,END=T*.72,PACE=t=>N*Math.pow(clamp(t/END),3.4);
+window.renderAt=t=>{const n=PACE(t),i=Math.floor(n);upTo(Math.min(N,i));show(.55+.45*ss(END,END+.8,t));brush(t<END?i:-1,n-i);
+  const z=1+.05*ss(END,T,t);document.getElementById('c').style.transform=`scale(${z})`;const c=VOICE.caption(t);capEl.textContent=c?c.text:''};
+window.__renderAtTime=window.renderAt;
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Lora';font-weight:400 700;src:url(fonts/Lora-Variable.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#e9decb}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#film{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+</style><link rel="icon" href="data:,">
+</head><body>
+<div id="root" data-duration="8"><canvas id="film" width="1080" height="1920"></canvas></div>
+<script src="paint.js"></script>
+<script src="things.js"></script>
+<script>
+// ##################################################################################################
+// #  SOFT WATERCOLOUR. paint.js = paper, pencil, washes. things.js = hands, plants, letter, boat.   #
+// #  A shot is a function of (t since its start, T of the film). Shots flow into each other:        #
+// #  shot(from, to, fn) fades the next wash in over the old one, about half a second.               #
+// ##################################################################################################
+const film=document.getElementById('film').getContext('2d'),SHOTS=[],FLOW=.5;
+const shot=(a,b,fn)=>SHOTS.push({a,b,fn});
+const mkc=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c.getContext('2d')},over=mkc();
+const draw=(g,s,T)=>{page(g,T);s.fn(T-s.a,T);finishPage()};
+function frame(T){const i=Math.max(0,SHOTS.findIndex(s=>T<s.b)),s=SHOTS[T<SHOTS[SHOTS.length-1].b?i:SHOTS.length-1],k=clamp((T-s.a)/FLOW,0,1),old=SHOTS[SHOTS.indexOf(s)-1];
+  if(old&&k<1){draw(film,old,T);draw(over,s,T);film.setTransform(1,0,0,1,0,0);film.globalAlpha=k*k*(3-2*k);film.drawImage(over.canvas,0,0);film.globalAlpha=1}else draw(film,s,T);
+  G=film;film.setTransform(1.5,0,0,1.5,0,0);captions(T)}
+const big=(x,y,s,fn)=>{G.save();G.translate(x,y);G.scale(s,s);G.translate(-x,-y);const r=fn();G.restore();return r&&{x:x+(r.x-x)*s,y:y+(r.y-y)*s}};        // draws a thing s times as big around x, y
+const corners=(t,T,a=.85)=>{const u=k=>clamp(t/2.4-k*.1,0,1);parsley(G,110,330,1.15,.5,u(0),a,T,BO,96);sage(G,640,330,1.1,-.7,u(1),a,T,BO,97)};
+
+// ##################################################################################################
+// ---- SCENE: a small example (one narrator, three washes). Replace it completely.
+const L=i=>VOICE.line(i),A1=L(1).start-.35,A2=L(2).start-.35,END=VOICE.total+1;
+// 1 the letter is written
+shot(0,A1,(t,T)=>{sky('dusk',1,1);corners(t+.9,T);const u=.10+.62*clamp(T/Math.max(1,A1),0,1),tip=letterSheet(350,640,400,-.06,u,1)(1);
+  const w=2*Math.sin(T*9);pencil([[tip[0],tip[1]],[tip[0]+50,tip[1]-66],[tip[0]+112,tip[1]-150]],{medium:'charcoal',color:P.indigoDeep,width:7,alpha:.95,seed:3,taperStart:.12,taperEnd:.05});big(tip[0]+196,tip[1]-10+w,1.5,()=>handRight(G,tip[0]+196,tip[1]-10+w,0,1,BO));driftingLeaves(G,T,.5,.7,7,5)});
+// 2 it becomes a boat between two hands
+shot(A1,A2,(t,T)=>{sky('rose',1,2);corners(t+2,T,.7);const y=600+7*Math.sin(T*1.5);E.mistVeil(G,360,y,290,250,.5,9,P.candleCore);big(170,y+120,1.75,()=>handLeft(G,120,y+112,3*Math.sin(T*1.5),1,BO));big(560,y+110,1.75,()=>handRight(G,602,y+84,.2+.1*Math.sin(T),1,BO));
+  paperBoat(360,y+40,1.55*(.7+.3*ss(0,.7,t)),.03*Math.sin(T*1.3),ss(0,.4,t));drawingLine([[90,430],[200,380],[320,430],[430,360],[560,410],[650,350]],ss(.4,1.8,t),.8)});
+// 3 the river reads it
+shot(A2,END,(t,T)=>{sky('sea',1,3);moon(530,300,58);birds(150,330,T,5,ss(.2,1,t));hills(560,P.lavenderMist,.8,4);hills(640,P.indigoMid,1,8);river(700,T);const x=250+t*36,y=860+9*Math.sin(T*1.7);paperBoat(x,y,1.35,.07*Math.sin(T*1.7+1),1,{wet:true});driftingLeaves(G,T,.6,1,9,6)});
+window.renderAt=t=>frame(t);
+window.__renderAtTime=window.renderAt;
+</script></body></html>

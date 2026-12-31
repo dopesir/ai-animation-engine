@@ -1,0 +1,38 @@
+[
+ {
+  "who": "walter",
+  "start": 0.12,
+  "end": 2.119,
+  "text": "What's really inside your bank card?"
+ },
+ {
+  "who": "walter",
+  "start": 2.219,
+  "end": 2.903,
+  "text": "No battery!"
+ },
+ {
+  "who": "walter",
+  "start": 3.003,
+  "end": 6.785,
+  "text": "Just one long wire, and a tiny chip. Fast asleep."
+ },
+ {
+  "who": "walter",
+  "start": 6.945,
+  "end": 10.196,
+  "text": "The shop's machine sends out power. The wire catches it!"
+ },
+ {
+  "who": "walter",
+  "start": 10.296,
+  "end": 12.941,
+  "text": "And the chip wakes up. It's a whole computer!"
+ },
+ {
+  "who": "walter",
+  "start": 13.121,
+  "end": 14.78,
+  "text": "And you sit on it. All day."
+ }
+]

@@ -1,0 +1,34 @@
+{
+  "slots": [
+    {
+      "id": "bg_surface",
+      "label": "Garage Backdrop",
+      "type": "color",
+      "value": "#26211c"
+    },
+    {
+      "id": "accent_amber",
+      "label": "Spotlight / Brass",
+      "type": "color",
+      "value": "#fbbf24"
+    },
+    {
+      "id": "crimson_pigment",
+      "label": "Canvas Crimson",
+      "type": "color",
+      "value": "#be123c"
+    },
+    {
+      "id": "verdict_red",
+      "label": "Verdict Stamp",
+      "type": "color",
+      "value": "#ef4444"
+    },
+    {
+      "id": "titanium_cyan",
+      "label": "XRF Titanium Highlight",
+      "type": "color",
+      "value": "#22d3ee"
+    }
+  ]
+}

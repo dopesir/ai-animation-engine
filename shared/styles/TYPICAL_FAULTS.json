@@ -1,0 +1,16 @@
+[
+ {"id": "T1", "kinds": ["2D", "3D"], "fault": "a thing floats beside, in front of or on top of a hand or sleeve and nobody holds it (glass, lantern, handkerchief, sign, card, note)", "look": "every thing in every hand, big: fingers in front, thumb on the other side", "from": "2D and 3D films"},
+ {"id": "T2", "kinds": ["2D", "3D"], "fault": "fingers melt together, one is missing, or there is no thumb", "look": "count the fingers of every hand that is seen near", "from": "2D films"},
+ {"id": "T3", "kinds": ["2D", "3D"], "fault": "ears, eyes, glasses or brows sit in the wrong place when the head turns (in the cheek, before the face, off the head)", "look": "every head at front, three-quarter and side view", "from": "2D ears, 3D heads"},
+ {"id": "T4", "kinds": ["2D", "3D"], "fault": "arm or sleeve bends like rubber, is too short for what it reaches, or ends in the air", "look": "shoulder, elbow, wrist in every reach", "from": "2D and 3D films"},
+ {"id": "T5", "kinds": ["2D", "3D"], "fault": "people stand still like cutouts: only mouth and blinking move", "look": "eight pictures out of one second of somebody who only listens", "from": "all animation"},
+ {"id": "T6", "kinds": ["2D", "3D", "clip"], "fault": "the same place at the same distance for two sentences or more than 3 seconds", "look": "the contact sheet: two neighbours that look alike", "from": "2D, 3D and clips"},
+ {"id": "T7", "kinds": ["2D", "3D", "clip"], "fault": "the first picture is calm, dark or says nothing without sound", "look": "second 0.0 small, as on a phone", "from": "2D and clips"},
+ {"id": "T8", "kinds": ["2D", "3D", "clip"], "fault": "words cover what matters: a face, a hand, the title on a paper, the game's own text or health bar", "look": "every caption against what lies behind it", "from": "almost every clip"},
+ {"id": "T9", "kinds": ["clip", "2D", "3D"], "fault": "the crop cuts off a head, a face or a word at the edge", "look": "all four edges of every shot", "from": "clips and one 3D scene"},
+ {"id": "T10", "kinds": ["clip", "2D", "3D"], "fault": "dead seconds: silence or nothing happens, mostly after the climax", "look": "the last 3 seconds and every gap in the voice", "from": "clips"},
+ {"id": "T11", "kinds": ["clip"], "fault": "the face or the game is hidden just when it matters (split screen at the wrong moment, one-second flashes)", "look": "the turn of the story: is both seen, cause and reaction?", "from": "clips"},
+ {"id": "T12", "kinds": ["2D", "3D"], "fault": "the picture shows something else than the voice says, or a wrong number", "look": "one sentence, one picture: cover the words, is it still told?", "from": "a 3D film ($500 for billions)"},
+ {"id": "T13", "kinds": ["2D", "3D"], "fault": "the same thing is there twice (a glass in the hand and still on the table) or jumps between two shots", "look": "every thing somebody picks up: is its old place empty?", "from": "a 2D film"},
+ {"id": "T14", "kinds": ["2D", "3D"], "fault": "somebody floats above the floor, sinks into it, or stands behind something that should be behind him", "look": "feet and shadows; tablecloth, flowers and curtains in front of people", "from": "2D and 3D films"}
+]

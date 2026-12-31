@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}</style><div id="stage"></div>
+<script id="kit-js"></script><script id="flat-js"></script>
+<script>
+// How a scene with flat.js is written: poses on the times of the words, one setup per sentence, the wait, the hit. Copy and put your own story in.
+// Any voice works: the pictures change with the sentences of sound_scene.json.
+const F = Flat; let TL, B = {};
+let CUTS = [0], WHO = [];                                                             // one new picture per sentence, taken from the voice
+const LOOK = { boss: 'boss', clerk: 'boxman' };                                      // who of sound_scene.json looks like whom of CAST
+function initTimeline(t) { TL = t; CUTS = t.lines.map((l, i) => i ? l.start - .1 : 0); WHO = t.lines.map(l => l.speaker); for (const w in LOOK) B[w] = F.blinks(w, TL.duration_s); }
+const blinkTimes = w => B[w] || [];
+function renderFrame(f) {
+  const t = f / TL.fps, i = CUTS.filter(c => t >= c).length - 1, c = CUTS[i], who = WHO[i], u = t - c, q = F.squash(t, c, .1);
+  const L = [-46, 232, 'open', 180], P = [46, 232, 'open', 180];
+  const p = F.go(u, [[0, { mood: 'calm', lean: 0, tilt: 0, armL: L, armR: P, look: [0, 0] }],
+    [.35, { mood: i % 2 ? 'sly' : 'happy', lean: 5, tilt: -4, armL: L, armR: [130, 40, 'palm', 20], look: [.5, 0] }],
+    [1.25, { mood: 'doubt', lean: -4, tilt: 5, armL: [-120, 60, 'open', -30], armR: P, look: [-.5, .1] }],
+    [2.1, { mood: 'deadpan', lean: 0, tilt: 0, armL: L, armR: P, look: [0, 0] }],                                    // the wait: nothing moves but the mouth
+    [2.75, { mood: 'shock', lean: -6, tilt: 3, armL: [-60, -60, 'palm'], armR: [60, -60, 'palm'], look: [0, -.2] }, .14],
+    [3.5, { mood: 'angry', lean: 6, tilt: -4, armL: L, armR: [120, -20, 'point', 60], look: [.5, 0] }],
+    [4.1, { mood: 'sad', lean: -5, tilt: 5, armL: [-110, 40, 'palm', -20], armR: P, look: [-.4, .2] }]]);
+  Object.assign(p, { open: F.talk(TL, who, f), blink: F.blink(B[who], t), sx: 1 + q, sy: 1 - q });
+  p.lean += 1.3 * Math.sin(t * 2.6); p.tilt += 1.6 * Math.sin(t * 3.3 + 1);                       // he breathes: between two poses nobody is a photo
+  const x = 540, y = 1560, s = 1.25, view = { x: 540, y: 960, s: 1, dx: 0 };
+  const bg = [F.burst('#1F7A8C', '#2A93A6', t), F.street(), F.room('#3A4C8C', '#263365'), F.stage(t)][i % 4], cap = TL.captions && TL.captions.find(k => t >= (k.start ?? k.s) && t < (k.end ?? k.e));
+  document.getElementById('stage').innerHTML = F.svg(F.cam(bg + F.man(x, y, s, LOOK[who], p), view.x, view.y, view.s, view.dx) + F.vignette(.3) + (cap ? F.strip((cap.text ?? cap.t ?? '').toUpperCase(), 1720, 1, i, 70) : ''));
+  const m = { shot: i, cam: [view.x, view.y, view.s] };
+  for (const w in LOOK) m[w] = w === who ? F.data(x, y, s, p, view) : F.NOBODY;
+  return m;
+}
+</script>

@@ -1,0 +1,111 @@
+{
+ "language": "hi",
+ "voices": {
+  "captain": {
+   "hm_psi": 0.75,
+   "hm_omega": 0.25
+  },
+  "thief": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  }
+ },
+ "pans": {
+  "captain": -0.2,
+  "thief": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "captain",
+   "text": "एक तुम्हारा।",
+   "meaning": "One for you.",
+   "captions": [
+    "एक तुम्हारा।"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "captain",
+   "text": "एक मेरा।",
+   "meaning": "One for me.",
+   "captions": [
+    "एक मेरा।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "captain",
+   "text": "दो मेरे...",
+   "meaning": "Two for me ...",
+   "captions": [
+    "दो मेरे..."
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "thief",
+   "text": "रुको!",
+   "meaning": "Stop!",
+   "captions": [
+    "रुको!"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.95,
+    "pace": 0.4,
+    "takes": 3
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.start",
+   "plus": 0.1,
+   "sfx": "clink",
+   "gain": 0.13,
+   "pan": 0,
+   "name": "coin"
+  },
+  {
+   "on": "1.start",
+   "plus": 0.1,
+   "sfx": "clink",
+   "gain": 0.13,
+   "pan": 0,
+   "name": "coin"
+  },
+  {
+   "on": "2.start",
+   "plus": 0.1,
+   "sfx": "clink",
+   "gain": 0.13,
+   "pan": 0,
+   "name": "coin"
+  },
+  {
+   "on": "3.start",
+   "plus": -0.04,
+   "sfx": "tap",
+   "gain": 0.9,
+   "pan": 0,
+   "name": "his hand falls on the gold"
+  }
+ ],
+ "music": []
+}

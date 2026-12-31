@@ -1,0 +1,86 @@
+{
+ "voices": {
+  "boss": {
+   "bm_george": 0.7,
+   "bm_daniel": 0.3
+  },
+  "clerk": {
+   "am_puck": 0.8,
+   "bm_daniel": 0.2
+  }
+ },
+ "pans": {
+  "boss": 0.1,
+  "clerk": -0.1
+ },
+ "tail": 0.8,
+ "phrases": [
+  {
+   "who": "boss",
+   "text": "Why are you two hours late?",
+   "captions": [
+    "Why are you",
+    "two hours late?"
+   ],
+   "hot": "two",
+   "gap": 0.2
+  },
+  {
+   "who": "clerk",
+   "text": "I dreamed about work, so I wrote down the hours.",
+   "captions": [
+    "I dreamed about work,",
+    "so I wrote down",
+    "the hours."
+   ],
+   "hot": "hours.",
+   "gap": 0.3
+  },
+  {
+   "who": "boss",
+   "text": "And what about it?",
+   "captions": [
+    "And what about it?"
+   ],
+   "gap": 0.5
+  },
+  {
+   "who": "clerk",
+   "text": "You owe me overtime.",
+   "captions": [
+    "You owe me",
+    "overtime."
+   ],
+   "hot": "overtime.",
+   "gap": 0.6,
+   "speed": 0.92
+  }
+ ],
+ "cues": [
+  {
+   "on": "1.start",
+   "plus": -0.1,
+   "sfx": "swish",
+   "gain": 0.18,
+   "pan": 0,
+   "name": "cut"
+  },
+  {
+   "on": "2.start",
+   "plus": -0.1,
+   "sfx": "tap",
+   "gain": 0.2,
+   "pan": 0,
+   "name": "cut"
+  },
+  {
+   "on": "3.overtime",
+   "plus": 0,
+   "sfx": "tap",
+   "gain": 0.35,
+   "pan": 0,
+   "name": "the hit"
+  }
+ ],
+ "music": []
+}

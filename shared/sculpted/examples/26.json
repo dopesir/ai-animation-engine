@@ -1,0 +1,124 @@
+{
+ "language": "hi",
+ "voices": {
+  "cityman": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  },
+  "farmer": {
+   "hm_omega": 0.45,
+   "hm_psi": 0.55
+  }
+ },
+ "pans": {
+  "cityman": -0.2,
+  "farmer": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "cityman",
+   "text": "यह सड़क शहर जाती है?",
+   "meaning": "Does this road go to the city?",
+   "captions": [
+    "यह सड़क शहर",
+    "जाती है?"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.6,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "farmer",
+   "text": "नहीं।",
+   "meaning": "No.",
+   "captions": [
+    "नहीं।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.3,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "cityman",
+   "text": "तो कहाँ जाती है?",
+   "meaning": "Then where does it go?",
+   "captions": [
+    "तो कहाँ जाती है?"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.7,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "farmer",
+   "text": "कहीं नहीं। यहीं पड़ी रहती है।",
+   "meaning": "Nowhere. It just lies here.",
+   "captions": [
+    "कहीं नहीं। यहीं",
+    "पड़ी रहती है।"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.start",
+   "plus": -0.4,
+   "sfx": "wind",
+   "gain": 0.05,
+   "pan": 0,
+   "name": "wind over the fields",
+   "args": [
+    8.0
+   ]
+  },
+  {
+   "on": "3.end",
+   "plus": 0.1,
+   "sfx": "flutter",
+   "gain": 0.1,
+   "pan": 0.4,
+   "name": "a bird"
+  }
+ ],
+ "music": [
+  {
+   "on": "3.end",
+   "plus": 0.1,
+   "beat": 0.18,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "G4",
+     0.8
+    ],
+    [
+     1,
+     "E4",
+     0.8
+    ],
+    [
+     3,
+     "C4",
+     1
+    ]
+   ]
+  }
+ ]
+}

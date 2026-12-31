@@ -1,0 +1,159 @@
+{
+ "language": "hi",
+ "voices": {
+  "tenant": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  },
+  "landlord": {
+   "hm_psi": 0.75,
+   "hm_omega": 0.25
+  }
+ },
+ "pans": {
+  "tenant": -0.2,
+  "landlord": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "tenant",
+   "text": "तनख़्वाह आ गई!",
+   "meaning": "The salary is here!",
+   "captions": [
+    "तनख़्वाह आ गई!"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.9,
+    "pace": 0.4,
+    "takes": 3
+   }
+  },
+  {
+   "who": "landlord",
+   "text": "किराया?",
+   "meaning": "The rent?",
+   "captions": [
+    "किराया?"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "tenant",
+   "text": "आज ही तो आई है!",
+   "meaning": "It only came today!",
+   "captions": [
+    "आज ही तो",
+    "आई है!"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.8,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "landlord",
+   "text": "और आज ही गई।",
+   "meaning": "And it left today.",
+   "captions": [
+    "और आज ही गई।"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.45,
+    "pace": 0.35,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.start",
+   "plus": 0.1,
+   "sfx": "clink",
+   "gain": 0.16,
+   "pan": 0,
+   "name": "money comes"
+  },
+  {
+   "on": "1.start",
+   "plus": -0.45,
+   "sfx": "tap",
+   "gain": 0.5,
+   "pan": 0.3,
+   "name": "he knocks"
+  },
+  {
+   "on": "1.start",
+   "plus": -0.28,
+   "sfx": "tap",
+   "gain": 0.5,
+   "pan": 0.3,
+   "name": "he knocks"
+  },
+  {
+   "on": "3.start",
+   "plus": 0.0,
+   "sfx": "swish",
+   "gain": 0.3,
+   "pan": 0,
+   "name": "money goes"
+  }
+ ],
+ "music": [
+  {
+   "on": "0.start",
+   "plus": 0,
+   "beat": 0.12,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "C5",
+     0.8
+    ],
+    [
+     1,
+     "E5",
+     0.8
+    ],
+    [
+     2,
+     "G5",
+     0.9
+    ]
+   ]
+  },
+  {
+   "on": "3.start",
+   "plus": 0.1,
+   "beat": 0.2,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "G4",
+     0.9
+    ],
+    [
+     1,
+     "E4",
+     0.9
+    ],
+    [
+     2,
+     "C4",
+     1
+    ]
+   ]
+  }
+ ]
+}

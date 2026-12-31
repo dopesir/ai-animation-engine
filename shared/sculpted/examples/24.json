@@ -1,0 +1,125 @@
+{
+ "language": "hi",
+ "voices": {
+  "scientist": {
+   "hf_alpha": 0.7,
+   "hf_beta": 0.3
+  }
+ },
+ "pans": {
+  "scientist": 0
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "scientist",
+   "text": "मक्के के दाने में पानी बंद है।",
+   "meaning": "Water is locked inside the corn.",
+   "captions": [
+    "मक्के के दाने में",
+    "पानी बंद है।"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "scientist",
+   "text": "आँच पर वह भाप बनता है।",
+   "meaning": "On the flame it turns to steam.",
+   "captions": [
+    "आँच पर वह",
+    "भाप बनता है।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "scientist",
+   "text": "एक सौ अस्सी डिग्री पर...",
+   "meaning": "At one hundred and eighty degrees ...",
+   "captions": [
+    "एक सौ अस्सी",
+    "डिग्री पर..."
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.55,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "scientist",
+   "text": "छिलका हार जाता है!",
+   "meaning": "... the shell gives up!",
+   "captions": [
+    "छिलका हार जाता है!"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.9,
+    "pace": 0.4,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "1.start",
+   "plus": 0,
+   "sfx": "noise",
+   "gain": 0.06,
+   "pan": 0,
+   "name": "steam",
+   "args": [
+    2.0,
+    900,
+    6000
+   ]
+  },
+  {
+   "on": "3.start",
+   "plus": 0.1,
+   "sfx": "tap",
+   "gain": 1.0,
+   "pan": 0,
+   "name": "pop"
+  },
+  {
+   "on": "3.start",
+   "plus": 0.14,
+   "sfx": "flutter",
+   "gain": 0.2,
+   "pan": 0,
+   "name": "the pieces fly"
+  }
+ ],
+ "music": [
+  {
+   "on": "3.start",
+   "plus": 0.15,
+   "beat": 0.12,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "C5",
+     1
+    ],
+    [
+     1,
+     "G5",
+     1
+    ]
+   ]
+  }
+ ]
+}

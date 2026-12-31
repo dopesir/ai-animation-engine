@@ -1,0 +1,128 @@
+{
+ "language": "hi",
+ "voices": {
+  "lady": {
+   "hf_alpha": 0.7,
+   "hf_beta": 0.3
+  },
+  "watchmaker": {
+   "hm_omega": 0.45,
+   "hm_psi": 0.55
+  }
+ },
+ "pans": {
+  "lady": -0.2,
+  "watchmaker": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "lady",
+   "text": "पिताजी की घड़ी चलती क्यों नहीं?",
+   "meaning": "Why does my father's watch not run?",
+   "captions": [
+    "पिताजी की घड़ी",
+    "चलती क्यों नहीं?"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.7,
+    "pace": 0.4,
+    "takes": 2
+   }
+  },
+  {
+   "who": "watchmaker",
+   "text": "अंदर कुछ अटका है।",
+   "meaning": "Something is stuck inside.",
+   "captions": [
+    "अंदर कुछ अटका है।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.45,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "lady",
+   "text": "क्या?",
+   "meaning": "What?",
+   "captions": [
+    "क्या?"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.6,
+    "pace": 0.4,
+    "takes": 3
+   }
+  },
+  {
+   "who": "watchmaker",
+   "text": "आपके नाम एक चिट्ठी।",
+   "meaning": "A letter for you.",
+   "captions": [
+    "आपके नाम एक चिट्ठी।"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.6,
+    "pace": 0.4,
+    "takes": 2
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "0.end",
+   "plus": 0.0,
+   "sfx": "chain",
+   "gain": 0.3,
+   "pan": 0,
+   "name": "the watch is opened"
+  },
+  {
+   "on": "1.start",
+   "plus": -0.2,
+   "sfx": "clink",
+   "gain": 0.1,
+   "pan": 0,
+   "name": "the lid"
+  },
+  {
+   "on": "3.start",
+   "plus": -0.1,
+   "sfx": "paper",
+   "gain": 0.3,
+   "pan": 0,
+   "name": "the letter"
+  }
+ ],
+ "music": [
+  {
+   "on": "3.start",
+   "plus": 0.1,
+   "beat": 0.22,
+   "gain": 0.11,
+   "notes": [
+    [
+     0,
+     "E4",
+     0.8
+    ],
+    [
+     1.5,
+     "G4",
+     0.9
+    ],
+    [
+     3,
+     "B4",
+     1
+    ]
+   ]
+  }
+ ]
+}

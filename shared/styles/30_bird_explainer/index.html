@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 6 — Kurzgesagt Layered Vector + GSAP (animated-explainer-skills)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+
+  :root {
+    --ink: #0f172a;
+    --bg-deep: #18233c;
+    --bg-mid: #24355a;
+    --honey: #f5b95f;
+    --cream: #fdf8ee;
+    --crimson: #e11d48;
+    --cyan: #38bdf8;
+    --emer: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-deep); font-family: 'Inter', sans-serif; }
+
+  #xplStage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: linear-gradient(170deg, #1b2845 0%, #273961 52%, #19243d 100%);
+  }
+  #xplCam {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 40% 48%;
+  }
+  svg#worldSvg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+
+  /* One-recipe sticker system from explainer-assets/SKILL.md:
+     hard down-right ink shadow + top highlight + bottom shade + die-cut inner rim */
+  .sticker {
+    position: absolute;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow:
+      6px 6px 0 0 rgba(9, 13, 24, 0.92),
+      inset 0 3px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -5px 0 rgba(0, 0, 0, 0.16),
+      inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+    font-family: 'SpaceGrotesk', sans-serif;
+    will-change: transform, opacity;
+  }
+  .card-paper {
+    background: linear-gradient(180deg, #fffdf8 0%, #f5ebd9 100%);
+    color: #0f172a;
+  }
+  .chip-amber {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    color: #1c1917;
+  }
+  .chip-cyan {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff;
+  }
+  .chip-forged {
+    background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+    color: #fff1f2;
+    letter-spacing: 0.05em;
+  }
+  /* Drawn stroke drop-shadow recipe (independent of DrawSVG stroke-dashoffset) */
+  .drw { filter: drop-shadow(0 3px 1px rgba(9, 13, 24, 0.36)); }
+</style>
+<script src="/vendor/gsap/gsap.min.js"></script>
+<script src="/vendor/gsap/CustomEase.min.js"></script>
+<script src="/vendor/gsap/CustomBounce.min.js"></script>
+<script src="/vendor/gsap/CustomWiggle.min.js"></script>
+<script src="/vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="/vendor/gsap/MorphSVGPlugin.min.js"></script>
+<script src="/vendor/gsap/MotionPathPlugin.min.js"></script>
+</head>
+<body>
+<div id="xplStage">
+  <div id="xplCam">
+    <svg id="worldSvg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Top-left uniform light gradients per explainer-assets -->
+        <radialGradient id="studioCorona" cx="38%" cy="35%" r="52%">
+          <stop offset="0%" stop-color="#f5b95f" stop-opacity="0.34"/>
+          <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#18233c" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a16236"/>
+          <stop offset="100%" stop-color="#5c3419"/>
+        </linearGradient>
+        <linearGradient id="linenGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fffdf7"/>
+          <stop offset="100%" stop-color="#ede0c9"/>
+        </linearGradient>
+        <linearGradient id="ochreGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fb923c"/>
+          <stop offset="100%" stop-color="#c2410c"/>
+        </linearGradient>
+        <linearGradient id="crimsonGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fb7185"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </linearGradient>
+        <linearGradient id="indigoGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6366f1"/>
+          <stop offset="100%" stop-color="#1e1b4b"/>
+        </linearGradient>
+        <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="55%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#92400e"/>
+        </linearGradient>
+        <linearGradient id="owlBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+        <linearGradient id="owlBelly" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fef3c7"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+        <radialGradient id="lensGlass" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#1e3a5f"/>
+          <stop offset="100%" stop-color="#0b1326"/>
+        </radialGradient>
+        <filter id="inkDrop" x="-15%" y="-15%" width="140%" height="140%">
+          <feDropShadow dx="6" dy="8" stdDeviation="0" flood-color="#0b1120" flood-opacity="0.72"/>
+        </filter>
+      </defs>
+
+      <!-- LAYER 1 (FAR): Layered Kurzgesagt Horizon Hills, Volumetric Clouds & Ambient Spotlight -->
+      <g id="envFar">
+        <ellipse cx="700" cy="400" rx="880" ry="520" fill="url(#studioCorona)"/>
+        <!-- Curved layered city/garage silhouette hills (2-tone gradient feel) -->
+        <path d="M 0 830 Q 420 680 960 760 T 1920 710 L 1920 1080 L 0 1080 Z" fill="#203052"/>
+        <path d="M 0 865 Q 580 790 1220 840 T 1920 800 L 1920 1080 L 0 1080 Z" fill="#182542"/>
+        <!-- 2-tone volumetric stylized clouds per explainer-assets -->
+        <g id="clouds" opacity="0.22">
+          <g transform="translate(260, 185)">
+            <ellipse cx="90" cy="42" rx="95" ry="26" fill="#93c5fd"/>
+            <circle cx="48" cy="24" r="30" fill="#dbeafe"/>
+            <circle cx="94" cy="14" r="38" fill="#eff6ff"/>
+            <circle cx="140" cy="28" r="24" fill="#dbeafe"/>
+          </g>
+          <g transform="translate(1360, 145)">
+            <ellipse cx="110" cy="44" rx="115" ry="28" fill="#93c5fd"/>
+            <circle cx="62" cy="24" r="34" fill="#dbeafe"/>
+            <circle cx="116" cy="12" r="42" fill="#eff6ff"/>
+            <circle cx="164" cy="28" r="26" fill="#dbeafe"/>
+          </g>
+        </g>
+        <!-- Drafting studio workbench floor + top highlight rim -->
+        <rect x="0" y="852" width="1920" height="228" fill="#131c31"/>
+        <rect x="0" y="852" width="1920" height="6" fill="#38bdf8" opacity="0.28"/>
+      </g>
+
+      <!-- LAYER 2 (MID): Hero Crafted Easel, Layered Paper-Stack Forged Canvas, Magnifier & DrawSVG Diagrams -->
+      <g id="envMid">
+        <!-- Base contact shadow ellipse under easel -->
+        <ellipse cx="590" cy="918" rx="285" ry="26" fill="#070b14" opacity="0.72"/>
+
+        <!-- Crafted Easel Prop with Ink Outlines & Bevel Highlights -->
+        <g id="easelGroup" filter="url(#inkDrop)">
+          <line x1="590" y1="265" x2="380" y2="912" stroke="#0f172a" stroke-width="34" stroke-linecap="round"/>
+          <line x1="590" y1="265" x2="380" y2="912" stroke="url(#woodGrad)" stroke-width="24" stroke-linecap="round"/>
+          <line x1="590" y1="265" x2="800" y2="912" stroke="#0f172a" stroke-width="34" stroke-linecap="round"/>
+          <line x1="590" y1="265" x2="800" y2="912" stroke="url(#woodGrad)" stroke-width="24" stroke-linecap="round"/>
+          <!-- Peeking offset back-sheet per explainer-assets paper-stack recipe -->
+          <rect x="366" y="218" width="448" height="534" rx="14" transform="rotate(-1.8 590 485)" fill="#d6cab3" stroke="#0f172a" stroke-width="4"/>
+          <!-- Main linen canvas + rounded studio frame + dog-ear shadow corner -->
+          <rect x="368" y="214" width="444" height="534" rx="14" fill="url(#linenGrad)" stroke="#0f172a" stroke-width="5"/>
+          <rect x="376" y="220" width="428" height="6" rx="3" fill="#ffffff" opacity="0.75"/>
+          <!-- Hardwood ledge tray -->
+          <rect x="325" y="732" width="530" height="32" rx="10" fill="url(#woodGrad)" stroke="#0f172a" stroke-width="4"/>
+          <rect x="335" y="736" width="510" height="4" rx="2" fill="#fde68a" opacity="0.35"/>
+          <!-- Rothko Crafted Color Bands with 2-tone gradient + top highlight lip -->
+          <g id="bandTop" transform-origin="590 385">
+            <rect x="412" y="256" width="356" height="132" rx="16" fill="url(#ochreGrad)" stroke="#0f172a" stroke-width="4"/>
+            <rect x="424" y="264" width="332" height="5" rx="2" fill="#ffffff" opacity="0.35"/>
+          </g>
+          <g id="bandMid" transform-origin="590 500">
+            <rect x="412" y="406" width="356" height="176" rx="16" fill="url(#crimsonGrad)" stroke="#0f172a" stroke-width="4"/>
+            <rect x="424" y="414" width="332" height="5" rx="2" fill="#ffffff" opacity="0.30"/>
+          </g>
+          <g id="bandBot" transform-origin="590 660">
+            <rect x="412" y="600" width="356" height="110" rx="16" fill="url(#indigoGrad)" stroke="#0f172a" stroke-width="4"/>
+            <rect x="424" y="608" width="332" height="5" rx="2" fill="#ffffff" opacity="0.25"/>
+          </g>
+        </g>
+
+        <!-- DrawSVG Forensic Diagram Connectors (right visual proof track) -->
+        <path id="connectorArrow" class="drw" d="M 795 494 C 905 555, 925 365, 1020 365" fill="none" stroke="#f5b95f" stroke-width="7" stroke-linecap="round"/>
+        <path id="timelineRule" class="drw" d="M 1035 612 L 1660 612" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+        <circle id="node1957" cx="1080" cy="612" r="14" fill="#f5b95f" stroke="#0f172a" stroke-width="4" opacity="0"/>
+        <circle id="node1962" cx="1615" cy="612" r="16" fill="#38bdf8" stroke="#0f172a" stroke-width="4" opacity="0"/>
+
+        <!-- Brass Optical Conservator Loupe + Kurzgesagt MorphSVG Centerpiece (Crimson Flake -> TiO2 Hexagon Lattice!) -->
+        <g id="loupeUnit" filter="url(#inkDrop)" opacity="0">
+          <!-- Handle pointing down-left cleanly -->
+          <line x1="-102" y1="102" x2="-212" y2="212" stroke="#0f172a" stroke-width="34" stroke-linecap="round"/>
+          <line x1="-102" y1="102" x2="-212" y2="212" stroke="url(#woodGrad)" stroke-width="24" stroke-linecap="round"/>
+          <!-- Dark inner rim & cobalt glass cavity (3-cue depth) -->
+          <circle cx="0" cy="0" r="144" fill="url(#lensGlass)" stroke="url(#brassGrad)" stroke-width="18"/>
+          <circle cx="0" cy="0" r="134" fill="none" stroke="#0f172a" stroke-width="4"/>
+          <circle cx="0" cy="0" r="126" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.65"/>
+          <!-- Curving optical lens specular arc -->
+          <path d="M -86 -68 A 104 104 0 0 1 68 -86" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+
+          <!-- MorphSVG centerpiece anchored cleanly at (0,0) inside loupe!
+               Starts as organic crimson paint flake -> Morphs smoothly into geometric TiO2 hexagon crystal! -->
+          <path id="morphCore"
+                d="M -72 -18 C -72 -58, -16 -74, 34 -56 C 78 -40, 86 24, 52 58 C 16 88, -68 62, -72 -18 Z"
+                fill="#e11d48" stroke="#fda4af" stroke-width="4"/>
+          <!-- Secondary Titanium rutile glowing satellites that pop as morph locks -->
+          <g id="satCrystals" opacity="0">
+            <polygon points="-46,-36 -30,-46 -14,-36 -14,-18 -30,-8 -46,-18" fill="#ffffff" stroke="#38bdf8" stroke-width="3.5"/>
+            <polygon points="34,20 48,11 62,20 62,36 48,45 34,36" fill="#e0f2fe" stroke="#22d3ee" stroke-width="3.5"/>
+            <text x="0" y="6" text-anchor="middle" fill="#0f172a" font-family="SpaceGrotesk" font-weight="700" font-size="24">TiO2</text>
+          </g>
+        </g>
+
+        <!-- Deterministic Index-Seeded Radial Spark Particles (Physics2D feel without randomness!) -->
+        <g id="sparksLayer"></g>
+
+        <!-- Kurzgesagt Host Mascot Factory: Stylized Owl Detective "Quill" (Radial Wing Gradients + Blink Eyes + Loupe Pointer) -->
+        <g id="hostContainer" filter="url(#inkDrop)">
+          <g id="actorBody" transform-origin="0 0">
+            <!-- Ground contact shadow -->
+            <ellipse id="owlShadow" cx="0" cy="108" rx="56" ry="12" fill="#070b14" opacity="0.45"/>
+            <!-- Rounded left/right flapping feather wings -->
+            <path id="wingL" d="M -38 -18 C -86 -8, -94 42, -52 62 C -34 68, -28 38, -32 8 Z" fill="url(#owlBody)" stroke="#0f172a" stroke-width="4"/>
+            <path id="wingR" d="M 38 -18 C 86 -8, 94 42, 52 62 C 34 68, 28 38, 32 8 Z" fill="url(#owlBody)" stroke="#0f172a" stroke-width="4"/>
+            <!-- Plump rounded gradient bird torso -->
+            <ellipse cx="0" cy="8" rx="48" ry="58" fill="url(#owlBody)" stroke="#0f172a" stroke-width="4.5"/>
+            <ellipse cx="0" cy="24" rx="33" ry="38" fill="url(#owlBelly)"/>
+            <!-- Studio fedora/beret crown & feather tufts -->
+            <path d="M -36 -38 Q 0 -72 36 -38 Q 0 -30 -36 -38 Z" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+            <!-- Expressive giant circular Kurzgesagt optical glasses & specular eyes -->
+            <g id="owlEyes">
+              <circle cx="-18" cy="-14" r="17" fill="#ffffff" stroke="#f5b95f" stroke-width="4"/>
+              <circle cx="18" cy="-14" r="17" fill="#ffffff" stroke="#f5b95f" stroke-width="4"/>
+              <circle cx="-15" cy="-14" r="8.5" fill="#0f172a"/>
+              <circle cx="21" cy="-14" r="8.5" fill="#0f172a"/>
+              <circle cx="-12" cy="-17" r="3" fill="#ffffff"/>
+              <circle cx="24" cy="-17" r="3" fill="#ffffff"/>
+            </g>
+            <!-- Curved vector beak -->
+            <polygon points="-7,-2 7,-2 0,11" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+            <!-- Mini glowing pointer wand extending right toward inspected hero props -->
+            <line id="hostWand" x1="42" y1="16" x2="104" y2="-10" stroke="#f5b95f" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="106" cy="-11" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- LAYER 3 (NEAR): Corners-only Foreground Silhouette Leaves (Depth Frame, Zero Caption Block) -->
+      <g id="envNear" opacity="0.72">
+        <path d="M -20 1090 C 40 930, 150 960, 180 1090 Z" fill="#0e1628"/>
+        <path d="M 1940 1090 C 1860 910, 1740 950, 1710 1090 Z" fill="#0e1628"/>
+        <path d="M -20 160 C 90 120, 120 40, -20 -20 Z" fill="#0e1628" opacity="0.5"/>
+      </g>
+    </svg>
+
+    <!-- Sticker-Shaded Narrative Cards (Right Clear Negative Space Zone) -->
+    <div id="cardClaim" class="sticker card-paper" data-qa-box="claim" style="left:1025px;top:248px;width:690px;padding:34px 40px;opacity:0;">
+      <div style="font-size:20px;font-weight:700;color:#b45309;letter-spacing:0.12em;">QUEENS GARAGE ARCHIVE</div>
+      <div style="font-size:88px;line-height:0.96;letter-spacing:-0.03em;color:#0f172a;margin-top:8px;">$80,000,000</div>
+      <div style="font-family:Inter,sans-serif;font-weight:600;font-size:24px;color:#475569;margin-top:12px;">
+        60 "LOST" ROTHKO WORKS &middot; CLAIMED 1957
+      </div>
+    </div>
+
+    <div id="cardMicro" class="sticker chip-cyan" data-qa-box="micro" style="left:1025px;top:248px;width:690px;padding:32px 38px;opacity:0;">
+      <div style="font-size:19px;font-weight:700;letter-spacing:0.12em;color:#e0f2fe;">MOLECULAR PIGMENT TEST</div>
+      <div style="font-size:52px;line-height:1.06;margin-top:8px;">MODERN TITANIUM WHITE</div>
+      <div style="font-family:Inter,sans-serif;font-weight:600;font-size:23px;color:#f8fafc;margin-top:12px;">
+        PATENTED 1962 &mdash; DECADES AFTER 1957 CLAIM
+      </div>
+    </div>
+
+    <div id="pill1957" class="sticker chip-amber" data-qa-box="p57" style="left:995px;top:654px;padding:10px 22px;font-size:22px;opacity:0;">1957 CLAIM</div>
+    <div id="pill1962" class="sticker chip-cyan" data-qa-box="p62" style="left:1505px;top:654px;padding:10px 22px;font-size:22px;opacity:0;">1962 FORMULA</div>
+
+    <div id="stampVerdict" class="sticker chip-forged" data-qa-box="verdict" style="left:1095px;top:762px;padding:22px 46px;font-size:40px;opacity:0;transform-origin:center center;">
+      FORGED &middot; CONFIRMED
+    </div>
+  </div>
+</div>
+
+<script>
+gsap.registerPlugin(CustomEase, CustomBounce, CustomWiggle, DrawSVGPlugin, MorphSVGPlugin, MotionPathPlugin);
+
+CustomBounce.create('kurzThud', { strength: 0.45, squash: 2.2, squashID: 'kurzThud-squash' });
+CustomWiggle.create('owlWig', { wiggles: 4, type: 'easeOut' });
+
+const CRYSTAL_PATH = 'M 0 -76 L 66 -38 L 66 38 L 0 76 L -66 38 L -66 -38 Z';
+const FLAKE_PATH = 'M -72 -18 C -72 -58, -16 -74, 34 -56 C 78 -40, 86 24, 52 58 C 16 88, -68 62, -72 -18 Z';
+
+// Pre-build deterministic radial burst sparks around Verdict Stamp center (1330, 810)
+(function seedSparks() {
+  const g = document.getElementById('sparksLayer');
+  const cols = ['#f5b95f', '#38bdf8', '#f43f5e', '#10b981'];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const rad = i % 2 === 0 ? 11 : 7;
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    el.setAttribute('class', 'burst-spark');
+    el.setAttribute('cx', 1320 + Math.cos(a) * 60);
+    el.setAttribute('cy', 812 + Math.sin(a) * 28);
+    el.setAttribute('r', rad);
+    el.setAttribute('fill', cols[i % cols.length]);
+    el.setAttribute('stroke', '#0f172a');
+    el.setAttribute('stroke-width', '2.5');
+    el.setAttribute('opacity', '0');
+    el.dataset.dx = (Math.cos(a) * (210 + (i % 3) * 65)).toFixed(1);
+    el.dataset.dy = (Math.sin(a) * (105 + (i % 3) * 35)).toFixed(1);
+    g.appendChild(el);
+  }
+})();
+
+let masterTl = null;
+let timeline = null;
+let prevRenderT = -1;
+window.__READY = false;
+
+function buildMasterTimeline() {
+  masterTl = gsap.timeline({ paused: true });
+
+  // Clean deterministic initial resets at t = 0
+  masterTl.set('#xplCam', { scale: 1.0, x: 0, y: 0 });
+  masterTl.set(['#bandTop', '#bandMid', '#bandBot'], { scaleY: 0.72, y: -260, opacity: 0 });
+  masterTl.set('#cardClaim', { y: -220, scaleX: 1, scaleY: 1, opacity: 0, transformOrigin: '50% 100%' });
+  masterTl.set('#cardMicro', { x: 80, opacity: 0, scale: 0.9 });
+  masterTl.set(['#pill1957', '#pill1962'], { y: 30, opacity: 0, scale: 0.85 });
+  masterTl.set('#stampVerdict', { scale: 0.85, rotation: -8, opacity: 0 });
+  masterTl.set('#connectorArrow', { drawSVG: '0%' });
+  masterTl.set('#timelineRule', { drawSVG: '0%' });
+  masterTl.set('#morphCore', { morphSVG: FLAKE_PATH, fill: '#e11d48', stroke: '#fda4af' });
+  masterTl.set('#loupeUnit', { x: 1120, y: 310, scale: 0.76, opacity: 0 });
+  masterTl.set('#hostContainer', { x: 240, y: 740, scale: 1.05 });
+
+  // Continuous gentle camera push (guarantees natural life & static_frame_ratio < 0.25)
+  masterTl.to('#xplCam', { scale: 1.045, duration: 5.2, ease: 'sine.inOut' }, 0.0)
+          .to('#xplCam', { scale: 1.13, x: -75, y: 12, duration: 1.2, ease: 'power3.inOut' }, 5.2)
+          .to('#xplCam', { scale: 1.06, x: 0, y: 0, duration: 1.1, ease: 'power3.inOut' }, 8.9)
+          .to('#xplCam', { scale: 1.095, duration: 2.0, ease: 'sine.out' }, 10.0);
+
+  // Beat 1 (0.15s..5.3s): Layered Rothko bands drop with CustomBounce squash + Claim Sticker Drop
+  masterTl.to(['#bandTop', '#bandMid', '#bandBot'], {
+    y: 0, scaleY: 1, opacity: 1, duration: 0.85, stagger: 0.14, ease: 'kurzThud'
+  }, 0.20);
+  masterTl.to('#cardClaim', { y: 0, opacity: 1, duration: 0.92, ease: 'kurzThud' }, 0.35);
+  masterTl.to('#cardClaim', { scaleX: 1.08, scaleY: 0.90, duration: 0.92, ease: 'kurzThud-squash' }, 0.35);
+
+  // Owl detective swoops dynamically along Bezier arc over easel -> loupe -> stamp
+  masterTl.to('#hostContainer', {
+    motionPath: { path: [{ x: 240, y: 740 }, { x: 265, y: 515 }, { x: 325, y: 450 }], curviness: 1.4 },
+    duration: 2.2, ease: 'power2.inOut'
+  }, 0.2)
+  .to('#hostContainer', {
+    motionPath: { path: [{ x: 325, y: 450 }, { x: 460, y: 615 }, { x: 875, y: 505 }], curviness: 1.3 },
+    duration: 1.4, ease: 'power3.inOut'
+  }, 5.25);
+
+  // Beat 2 (5.3s..8.8s): Claim sticker swaps out smoothly; Brass Loupe lands on Crimson Chip & MorphSVG turns it to TiO2!
+  masterTl.to('#cardClaim', { opacity: 0, x: -60, duration: 0.35, ease: 'power2.in' }, 5.20);
+  masterTl.to('#loupeUnit', { x: 590, y: 494, scale: 1.0, opacity: 1, duration: 0.95, ease: 'back.out(1.6)' }, 5.35);
+  masterTl.to('#cardMicro', { x: 0, scale: 1.0, opacity: 1, duration: 0.65, ease: 'power3.out' }, 5.65);
+  masterTl.to('#connectorArrow', { drawSVG: '100%', duration: 0.85, ease: 'power2.out' }, 5.80);
+
+  // Signature Kurzgesagt MorphSVG transition: crimson chip morphs directly into radiant hexagonal TiO2 molecule!
+  masterTl.to('#morphCore', {
+    morphSVG: CRYSTAL_PATH, fill: '#f0f9ff', stroke: '#38bdf8', duration: 0.95, ease: 'power3.inOut'
+  }, 6.35);
+  masterTl.to('#satCrystals', { opacity: 1, duration: 0.45, ease: 'power2.out' }, 7.05);
+
+  // DrawSVG forensic date line + pill anchors
+  masterTl.to('#timelineRule', { drawSVG: '100%', duration: 0.78, ease: 'power2.inOut' }, 6.95);
+  masterTl.to(['#node1957', '#pill1957'], { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: 'back.out(1.8)' }, 7.15);
+  masterTl.to(['#node1962', '#pill1962'], { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: 'back.out(2.0)' }, 7.55);
+
+  // Beat 3 (8.95s..11.97s): Anticipation windup -> Crimson Verdict Stamp Slam + Physics Radial Spark Burst + Owl Wiggle!
+  masterTl.to('#stampVerdict', { opacity: 1, scale: 0.86, rotation: -7, duration: 0.14, ease: 'power2.in' }, 8.96)
+          .to('#stampVerdict', { scale: 1.0, rotation: -3, duration: 0.46, ease: 'back.out(2.2)' }, 9.10);
+  masterTl.to('#actorBody', { rotation: 8, duration: 0.55, ease: 'owlWig' }, 9.12);
+
+  // Radial spark eruption cleanly fading before frame end
+  document.querySelectorAll('.burst-spark').forEach((el, idx) => {
+    const dx = parseFloat(el.dataset.dx), dy = parseFloat(el.dataset.dy);
+    masterTl.to(el, { opacity: 1, duration: 0.08 }, 9.12)
+            .to(el, { x: dx, y: dy, duration: 0.72, ease: 'power3.out' }, 9.12)
+            .to(el, { opacity: 0, duration: 0.35 }, 9.65);
+  });
+}
+
+function renderAtTime(t) {
+  if (!masterTl) return;
+  const clampT = Math.max(0, Math.min(11.97, t));
+  // If seeking backward, reset GSAP timeline + MorphSVG/DrawSVG attributes deterministically to t=0 first!
+  if (clampT < prevRenderT) {
+    masterTl.progress(0).kill();
+    document.getElementById('morphCore').setAttribute('d', FLAKE_PATH);
+    buildMasterTimeline();
+  }
+  prevRenderT = clampT;
+  masterTl.seek(clampT, true);
+
+  // Pure stateless harmonic wing flap + blinking + cloud float driven deterministically by time t alone!
+  const flap = Math.sin(clampT * 11.5) * 9;
+  document.getElementById('wingL').setAttribute('transform', `rotate(${flap.toFixed(2)} -38 -18)`);
+  document.getElementById('wingR').setAttribute('transform', `rotate(${(-flap).toFixed(2)} 38 -18)`);
+  document.getElementById('actorBody').setAttribute('transform', `translate(0, ${(Math.sin(clampT * 3.8) * 6).toFixed(2)})`);
+  const blinkScale = (Math.floor(clampT * 10) % 29 === 0) ? 0.1 : 1.0;
+  document.getElementById('owlEyes').setAttribute('transform', `translate(0, -14) scale(1, ${blinkScale}) translate(0, 14)`);
+  document.getElementById('clouds').setAttribute('transform', `translate(${(clampT * 12).toFixed(1)}, 0)`);
+}
+
+async function init() {
+  await document.fonts.ready;
+  timeline = await (await fetch('timeline.json?t=' + Date.now())).json();
+  buildMasterTimeline();
+  renderAtTime(0);
+  window.__READY = true;
+
+  if (new URLSearchParams(location.search).get('autoplay') === '1') {
+    const start = performance.now();
+    const step = (now) => {
+      renderAtTime(((now - start) / 1000) % timeline.total_duration);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+window.__renderAtTime = (t) => renderAtTime(t);
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#000}</style><div id="a"></div><script src="kit.js"></script><script src="stage.js"></script><script>
+const q=location.hash.slice(1);
+const O={lean:2,armL:{el:[-190,210],wr:[-86,318],hand:'chest',rot:62},armR:{el:[210,190],wr:[196,70],hand:'open',rot:12,flip:-1},face:{turn:.35,tilt:-3,look:.7,browL:-20,browR:18,browY:-6,mouth:'wide',lid:.02}};
+const K={lean:-1,armL:{el:[-196,220],wr:[-70,330],hand:'fist',rot:70},armR:{el:[190,230],wr:[70,336],hand:'fist',rot:-70,flip:-1},face:{turn:-.45,tilt:3,look:-.8,lid:.34,browL:3,browR:13,browY:2,mouth:'tight'}};
+const F={
+ stage:()=>scene({o:O,c:K,people:false}),
+ wide:()=>scene({o:O,c:K,rain:.4,cap:[['I','barely','fix','clocks!'],'barely',1490]}),
+ single:()=>scene({o:{...O,lean:0,armL:{el:[-180,220],wr:[-60,330],hand:'fist',rot:70},face:{...O.face,look:-.2}},c:{...K,armL:{el:[-196,190],wr:[-96,210],hand:'chest',rot:70},face:{turn:-.4,look:-.8,lid:.06,browL:-19,browR:17,browY:-4,mouth:'tongue',tilt:-3}},rain:.9,cam:[470,378,560,996],cap:[['She','swore','she',"wouldn't"],'swore',1500]}),
+ close:()=>scene({o:{lean:4,armR:{el:[190,300],wr:[214,190],hand:'point',rot:20},armL:{el:[-160,240],wr:[-120,400],hand:'fist'},face:{turn:.5,tilt:3,look:.9,down:.1,browL:20,browR:-18,browY:14,lid:.14,mouth:'round'}},c:K,rain:1.2,cam:[112,478,390,693],cap:[['Then','who','forged','her','name'],'forged',1500]}),
+ insert:()=>insert([['after','midnight?'],'midnight?',1560])};
+a.innerHTML=(F[q]||F.wide)();
+</script>

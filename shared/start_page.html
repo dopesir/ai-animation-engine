@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation engine: choose a style</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(shared/styles/common/fonts/Poppins-Bold.ttf)}
+@font-face{font-family:Inter;font-weight:500;src:url(shared/styles/common/fonts/inter-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(shared/styles/common/fonts/inter-700-normal.woff2)}
+:root{--paper:#f5eedf;--card:#fffaf0;--ink:#1c1822;--soft:#6a6273;--line:#dfd3bd;--red:#d9362b;--sun:#ffd34e}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:500 15px/1.5 Inter,sans-serif}
+.all{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:100vh}
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:26px 24px;border-right:2px solid var(--line);background:var(--card)}
+h1{font:700 27px/1.15 Poppins,sans-serif;margin-bottom:8px;text-wrap:balance}h2{font:700 17px/1.2 Poppins,sans-serif;margin:20px 0 8px}
+aside>p{color:var(--soft)}ol{list-style:none;padding:0;counter-reset:n}li{counter-increment:n;padding:7px 0 7px 34px;font-size:14px;line-height:1.42;position:relative;border-top:1px solid var(--line)}
+li:before{content:counter(n);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 13px/24px Poppins,sans-serif;text-align:center}li b{display:block}
+.say,aside>p.say{background:var(--sun);color:var(--ink);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:10px}
+main{padding:24px clamp(16px,2.4vw,36px) 60px}.top{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:18px}.top h2{margin:0 auto 0 0;font-size:22px}
+button{font:700 14px/1 Inter,sans-serif;color:var(--ink);cursor:pointer;border:2px solid var(--ink);background:none;border-radius:99px;padding:9px 14px}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px 14px}
+.card{border:0;border-radius:14px;padding:0;text-align:left;background:var(--card);overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(60,40,10,.08);display:flex;flex-direction:column;font:inherit;line-height:1.35}
+.card:hover{transform:translateY(-3px)}.card img,.none{width:100%;aspect-ratio:9/14;object-fit:cover;display:block;background:#17151c}.card img.wide{object-fit:contain}.none{display:grid;place-items:center;color:var(--sun)}
+.card div{padding:10px 12px 13px}.card b{font:700 15px/1.2 Poppins,sans-serif;display:block;margin-bottom:4px}.card small{font-size:13px;color:var(--soft)}.no{color:var(--red);font:700 13px Poppins}
+dialog{margin:auto;border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(880px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(20,14,24,.72)}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:24px}.pics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-content:start}.pics img{width:100%;border-radius:12px;background:#17151c;grid-column:span 6}.pics.more img{grid-column:span 2}.pics.four img{grid-column:span 3}
+.big p{margin:8px 0}.big p b{display:block;font-size:13px;color:var(--soft)}
+@media(max-width:820px){.all{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:2px solid var(--line)}.big{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}}
+</style></head><body><div class="all">
+<aside>
+<h1>Hello. What shall we film?</h1>
+<p>You say it in your own words, your AI draws, speaks, films and checks it on this computer. Choose a look here, then open this folder in your AI app and write:</p>
+<p class="say">Read AGENTS.md and start.</p>
+<h2>First time here?</h2>
+<p>Double-click <b>1 Set up.bat</b>. It shows what is needed and how big it is, asks for one yes and installs all of it. Have your own pictures of a style? Say: <b>"Make a style like these pictures"</b> and give them.</p>
+<h2>You must know this first</h2>
+<ol>
+<li><b>It is as good as your AI.</b>Take the strongest model of your app, one that sees pictures, with long thinking on. A small one makes bad films here.</li>
+<li><b>Start small.</b>20 seconds, one style, two people at most. Bigger films come after good ones.</li>
+<li><b>It is made, not filmed.</b>No famous figures, voices or songs. Crowds and fights still look weak.</li>
+<li><b>Stills first, film last.</b>Say what is wrong on the pictures. Two or three repairs are normal. They use your AI plan's limit.</li>
+<li><b>You look last.</b>The checks find many faults, not all. Watch it to the end before others do.</li>
+<li><b>Room and quiet.</b>10 GB free, one film at a time, big programs and games closed.</li>
+</ol>
+</aside>
+<main><div class="top"><h2>{COUNT} styles</h2><button data-f="" aria-pressed="true">All</button><button data-f="sculpted" aria-pressed="false">Sculpted (newest, best)</button><button data-f="film" aria-pressed="false">Drawn, people who speak</button><button data-f="narrator" aria-pressed="false">With a narrator</button><button data-f="shot" aria-pressed="false">Short shots</button></div><div class="grid" id="grid"></div></main>
+</div><dialog id="d"></dialog>
+<script>
+const S=/*STYLES*/[],R={sculpted:'A small film with people of clay, real light and voices that act. The example is finished: change its story, people and place',film:'Carries a whole story with people who speak',narrator:'Carries a whole film with a narrator',shot:'For shots of 2 to 6 seconds inside another film, and titles'},$=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pic=(s,i=0)=>{if(!s.pics[i])return el('span','none','no picture yet');const m=el('img');m.src=s.pics[i];m.alt=s.name;m.onload=()=>m.naturalWidth>m.naturalHeight&&m.classList.add('wide');return m};
+function show(f){$('grid').replaceChildren(...S.filter(s=>!f||s.ready===f).map(s=>{const c=el('button','card'),t=el('div');t.append(el('span','no',s.n),el('b','',s.name),el('small','',s.when));c.append(pic(s),t);c.onclick=()=>open_(s);return c}))}
+function open_(s){const d=$('d'),b=el('div','big'),p=el('div','pics'),t=el('div');s.pics.forEach((_,i)=>p.append(pic(s,i)));if(s.pics.length>1)p.classList.add(s.pics.length===4?'four':'more');t.append(el('span','no',s.n+' · '+s.kind),el('h1','',s.name));for(const[k,v]of[['What it can carry',R[s.ready]],[s.say?'What you see':'Take it when',s.when],['Not for',s.not],['Good for',s.good],['For example',s.example],[s.say?'What makes it':'Take care',s.care]])if(v){const q=el('p');q.append(el('b','',k),v);t.append(q)}
+  const say='Make a film of 15 seconds in '+(s.say?'sculpted style '+s.say:'style '+s.n)+', '+s.name+'. The story: ...';t.append(el('p','say',say));const c=el('button','','Copy this sentence');c.onclick=()=>navigator.clipboard.writeText(say).then(()=>c.textContent='Copied',()=>c.textContent='Please mark and copy it by hand');const x=el('button','','Close');x.onclick=()=>d.close();x.style.marginLeft='8px';t.append(c,x);b.append(p,t);d.replaceChildren(b);d.onclick=e=>e.target===d&&d.close();d.showModal()}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(q=>q.setAttribute('aria-pressed',q===b));show(b.dataset.f)});show('');
+</script></body></html>

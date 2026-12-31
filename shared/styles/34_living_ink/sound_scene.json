@@ -1,0 +1,84 @@
+{
+ "voices": {
+  "girl": {
+   "af_bella": 0.6,
+   "bf_lily": 0.4
+  },
+  "boy": {
+   "am_puck": 0.6,
+   "bm_daniel": 0.4
+  }
+ },
+ "pans": {
+  "girl": -0.2,
+  "boy": 0.2
+ },
+ "tail": 1.3,
+ "phrases": [
+  {
+   "who": "girl",
+   "text": "You forgot the colours!",
+   "captions": [
+    "You forgot",
+    "the colours!"
+   ],
+   "gap": 0.25,
+   "speed": 1.05
+  },
+  {
+   "who": "boy",
+   "text": "I only have a pencil.",
+   "captions": [
+    "I only have",
+    "a pencil."
+   ],
+   "gap": 0.35,
+   "speed": 0.95
+  },
+  {
+   "who": "girl",
+   "text": "Give it to me.",
+   "captions": [
+    "Give it to me."
+   ],
+   "gap": 0.4,
+   "speed": 0.98
+  }
+ ],
+ "cues": [],
+ "music": [
+  {
+   "on": "2.end",
+   "plus": -0.25,
+   "beat": 0.12,
+   "gain": 0.13,
+   "notes": [
+    [
+     0,
+     "C4",
+     1
+    ],
+    [
+     1,
+     "E4",
+     0.9
+    ],
+    [
+     2,
+     "G4",
+     0.9
+    ],
+    [
+     3,
+     "C5",
+     1
+    ],
+    [
+     5,
+     "E5",
+     0.8
+    ]
+   ]
+  }
+ ]
+}

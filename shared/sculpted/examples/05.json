@@ -1,0 +1,123 @@
+{
+ "language": "hi",
+ "voices": {
+  "officer": {
+   "hm_psi": 0.75,
+   "hm_omega": 0.25
+  },
+  "you": {
+   "hm_omega": 0.8,
+   "hm_psi": 0.2
+  }
+ },
+ "pans": {
+  "officer": -0.2,
+  "you": 0.2
+ },
+ "tail": 1.0,
+ "phrases": [
+  {
+   "who": "officer",
+   "text": "नाम?",
+   "meaning": "Name?",
+   "captions": [
+    "नाम?"
+   ],
+   "gap": 0.5,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "you",
+   "text": "आरव मेहता।",
+   "meaning": "Aarav Mehta.",
+   "captions": [
+    "आरव मेहता।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.4,
+    "pace": 0.35,
+    "takes": 3
+   }
+  },
+  {
+   "who": "officer",
+   "text": "आप तो मर चुके हैं।",
+   "meaning": "You are already dead.",
+   "captions": [
+    "आप तो मर",
+    "चुके हैं।"
+   ],
+   "gap": 0.35,
+   "act": {
+    "feeling": 0.5,
+    "pace": 0.35,
+    "takes": 2
+   }
+  },
+  {
+   "who": "you",
+   "text": "क्या?!",
+   "meaning": "What?!",
+   "captions": [
+    "क्या?!"
+   ],
+   "gap": 0.9,
+   "act": {
+    "feeling": 0.95,
+    "pace": 0.4,
+    "takes": 3
+   }
+  }
+ ],
+ "cues": [
+  {
+   "on": "2.start",
+   "plus": -0.16,
+   "sfx": "tap",
+   "gain": 0.9,
+   "pan": 0.1,
+   "name": "the stamp"
+  },
+  {
+   "on": "1.end",
+   "plus": 0.05,
+   "sfx": "paper",
+   "gain": 0.25,
+   "pan": 0,
+   "name": "he turns the page"
+  },
+  {
+   "on": "3.start",
+   "plus": 0.09,
+   "sfx": "tap",
+   "gain": 0.6,
+   "pan": 0,
+   "name": "your hands on the desk"
+  }
+ ],
+ "music": [
+  {
+   "on": "2.start",
+   "plus": -0.05,
+   "beat": 0.3,
+   "gain": 0.16,
+   "notes": [
+    [
+     0,
+     "C3",
+     1
+    ],
+    [
+     1,
+     "C3",
+     0.7
+    ]
+   ]
+  }
+ ]
+}

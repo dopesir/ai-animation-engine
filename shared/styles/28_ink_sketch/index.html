@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contender 4 — Multi-Skin Code-Drawn 2D (animation-styles patterns)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/assets/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #ede3cf; }
+  canvas { width: 100vw; height: 100vh; display: block; }
+  .skin-pill {
+    position: fixed; top: 18px; right: 20px; z-index: 20;
+    font-family: Inter, sans-serif; font-size: 12px; font-weight: 600;
+    background: rgba(24, 24, 27, 0.86); color: #f5eedc;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+    padding: 6px 14px; cursor: pointer; display: none;
+  }
+  .skin-pill.interactive { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<button class="skin-pill" id="skinBtn">Skin: Woodblock Ink (Click to Cycle)</button>
+<script>
+const W = 1920, H = 1080;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+window.__READY = false;
+
+const SKINS = {
+  ink: {
+    name: 'Woodblock Ink & Crosshatch',
+    bg: '#f2e8d4', wallWash: '#e7dac0', floor: '#cbb997', ink: '#1e1b18',
+    ochre: '#c2410c', crimson: '#9f1239', indigo: '#1e293b', brass: '#b45309',
+    accent: '#0369a1', stamp: '#b91c1c', wobbleAmp: 3.1, hatchGap: 9
+  },
+  riso: {
+    name: 'Risograph Print Plate',
+    bg: '#fbf5ec', wallWash: '#f2eadc', floor: '#ddd2bf', ink: '#172554',
+    ochre: '#ea580c', crimson: '#e11d48', indigo: '#312e81', brass: '#ca8a04',
+    accent: '#0284c7', stamp: '#dc2626', wobbleAmp: 1.4, hatchGap: 13
+  },
+  cel: {
+    name: 'Split-Tone Clean Cel',
+    bg: '#2b2623', wallWash: '#37302c', floor: '#1d1917', ink: '#09090b',
+    ochre: '#f97316', crimson: '#e11d48', indigo: '#4338ca', brass: '#f59e0b',
+    accent: '#38bdf8', stamp: '#ef4444', wobbleAmp: 0.4, hatchGap: 0
+  }
+};
+let activeSkinKey = new URLSearchParams(location.search).get('skin') || 'ink';
+if (!SKINS[activeSkinKey]) activeSkinKey = 'ink';
+
+if (new URLSearchParams(location.search).get('autoplay') === '1') {
+  const btn = document.getElementById('skinBtn');
+  btn.classList.add('interactive');
+  btn.onclick = () => {
+    const order = ['ink', 'riso', 'cel'];
+    activeSkinKey = order[(order.indexOf(activeSkinKey) + 1) % order.length];
+    btn.textContent = 'Skin: ' + SKINS[activeSkinKey].name + ' (Click to Cycle)';
+  };
+}
+
+// Deterministic noise & wobble helpers directly ported from animation-styles/src/styles/drawn/core.ts
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const seg = (t, t0, t1) => clamp((t - t0) / Math.max(0.0001, t1 - t0));
+
+function h1(n) {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+function noise1(x, seed) {
+  const i = Math.floor(x), f = x - i;
+  const u = f * f * (3 - 2 * f);
+  return (h1(i + seed * 17.3) * (1 - u) + h1(i + 1 + seed * 17.3) * u) * 2 - 1;
+}
+function sampleRectPts(x, y, w, h, step = 18) {
+  const pts = [];
+  for (let px = x; px < x + w; px += step) pts.push([px, y]);
+  for (let py = y; py < y + h; py += step) pts.push([x + w, py]);
+  for (let px = x + w; px > x; px -= step) pts.push([px, y + h]);
+  for (let py = y + h; py > y; py -= step) pts.push([x, py]);
+  return pts;
+}
+function wobblePts(pts, seed, amp, wave = 3.2) {
+  return pts.map(([x, y], i) => [
+    x + noise1(i / wave, seed) * amp,
+    y + noise1(i / wave, seed + 41) * amp
+  ]);
+}
+function tracePoly(pts) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+// Draw skinned textured polygon: split watercolor/risograph offset + scanline ink hatch
+function drawSkinnedBox(x, y, w, h, fillCol, skin, seed, hatchAngle = -0.55) {
+  const raw = sampleRectPts(x, y, w, h, 20);
+  const boil = Math.floor(currentT * 8 + 1e-6) % 2; // subtle 8fps ink boil on foreground strokes!
+  const pts = wobblePts(raw, seed + boil * 0.08, skin.wobbleAmp);
+
+  // Riso / Woodblock slight color bleed offset
+  ctx.save();
+  if (activeSkinKey === 'riso') {
+    ctx.translate(7, 5);
+    tracePoly(pts);
+    ctx.fillStyle = fillCol;
+    ctx.globalAlpha = 0.28;
+    ctx.fill();
+    ctx.translate(-7, -5);
+    ctx.globalAlpha = 1;
+  }
+
+  tracePoly(pts);
+  ctx.fillStyle = fillCol;
+  ctx.fill();
+
+  // Procedural diagonal scanline cross-hatching clipped inside silhouette (signature Woodblock/Ink style)
+  if (skin.hatchGap > 0) {
+    ctx.save();
+    tracePoly(pts);
+    ctx.clip();
+    ctx.strokeStyle = activeSkinKey === 'cel' ? 'rgba(255,255,255,0.12)' : 'rgba(30, 27, 24, 0.14)';
+    ctx.lineWidth = 1.6;
+    ctx.translate(x + w * 0.5, y + h * 0.5);
+    ctx.rotate(hatchAngle);
+    const span = Math.hypot(w, h);
+    ctx.beginPath();
+    for (let hy = -span * 0.6; hy <= span * 0.6; hy += skin.hatchGap) {
+      ctx.moveTo(-span * 0.6, hy);
+      ctx.lineTo(span * 0.6, hy);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Double-ink woodblock outline
+  tracePoly(pts);
+  ctx.strokeStyle = skin.ink;
+  ctx.lineWidth = activeSkinKey === 'ink' ? 4.2 : 3.2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Washi paper grain pattern baked deterministically once
+const grainTile = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 160;
+  const g = c.getContext('2d');
+  const id = g.createImageData(160, 160);
+  for (let i = 0; i < 160 * 160; i++) {
+    const v = 128 + (h1(i * 0.77) - 0.5) * 44;
+    id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v;
+    id.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+})();
+
+let currentT = 0;
+
+function renderAtTime(t) {
+  currentT = t;
+  const skin = SKINS[activeSkinKey];
+  const boilIdx = Math.floor(t * 8 + 1e-6) % 2;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = skin.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle camera pan & push into canvas macro during Beat 2
+  const zoom = 1.0 + easeOut(seg(t, 5.2, 6.2)) * 0.14 - easeOut(seg(t, 8.9, 9.6)) * 0.08;
+  const cx = 960 - easeOut(seg(t, 5.2, 6.2)) * 110 + easeOut(seg(t, 8.9, 9.6)) * 90;
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-cx, -540);
+
+  // Studio wall woodcut wash & table surface
+  ctx.fillStyle = skin.wallWash;
+  ctx.fillRect(80, 74, 1760, 720);
+  ctx.fillStyle = skin.floor;
+  ctx.fillRect(0, 800, W, 320);
+  ctx.strokeStyle = skin.ink;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 800); ctx.lineTo(W, 800); ctx.stroke();
+
+  // Wooden Easel + Hero Canvas
+  const legSpread = [
+    [[450, 260], [280, 945]],
+    [[490, 260], [660, 945]]
+  ];
+  ctx.strokeStyle = '#5c3d28'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+  for (const [a, b] of legSpread) {
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = skin.ink; ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = '#5c3d28'; ctx.lineWidth = 22;
+  }
+  drawSkinnedBox(225, 725, 490, 28, '#784f34', skin, 1.1, 0.1);
+  drawSkinnedBox(250, 195, 440, 532, '#f9f4ea', skin, 2.3, 1.57);
+
+  // Progressive painted Rothko bands (Beat 1 draw reveal)
+  const b1 = easeOut(seg(t, 0.25, 1.4));
+  if (b1 > 0.02) {
+    ctx.save(); ctx.globalAlpha = b1;
+    drawSkinnedBox(288, 232, 364, 134, skin.ochre, skin, 3.1, -0.35);
+    ctx.restore();
+  }
+  const b2 = easeOut(seg(t, 0.85, 2.1));
+  if (b2 > 0.02) {
+    ctx.save(); ctx.globalAlpha = b2;
+    drawSkinnedBox(288, 384, 364, 178, skin.crimson, skin, 4.2, -0.45);
+    ctx.restore();
+  }
+  const b3 = easeOut(seg(t, 1.45, 2.7));
+  if (b3 > 0.02) {
+    ctx.save(); ctx.globalAlpha = b3;
+    drawSkinnedBox(288, 580, 364, 114, skin.indigo, skin, 5.4, 0.45);
+    ctx.restore();
+  }
+
+  // Beat 1 Typographic Editorial Sideboard
+  const textCol = activeSkinKey === 'cel' ? '#f8fafc' : skin.ink;
+  const subCol = activeSkinKey === 'cel' ? '#cbd5e1' : '#44403c';
+  if (t < 5.5) {
+    const enter = easeOut(seg(t, 0.25, 0.85));
+    const exit = 1 - easeOut(seg(t, 5.1, 5.5));
+    ctx.save();
+    ctx.globalAlpha = enter * exit;
+    ctx.translate(940, 360 + (1 - enter) * 28);
+    ctx.fillStyle = skin.ochre;
+    ctx.font = '700 104px "SpaceGrotesk", sans-serif';
+    ctx.fillText('$80,000,000', 0, 0);
+    ctx.fillStyle = textCol;
+    ctx.font = '600 28px "Inter", sans-serif';
+    ctx.fillText('60 "LOST" CANVASES · QUEENS GARAGE', 4, 52);
+    ctx.fillStyle = subCol;
+    ctx.font = '400 22px "Inter", sans-serif';
+    ctx.fillText('SKIN ARCHETYPE: ' + skin.name.toUpperCase(), 4, 98);
+    ctx.restore();
+  }
+
+  // Beat 2 Magnifying Glass Sweep + Micro-Crystal Plate
+  if (t >= 5.35) {
+    const inK = easeOut(seg(t, 5.35, 6.45));
+    const lx = 1140 + (625 - 1140) * inK + Math.sin(t * 2.2) * 8;
+    const ly = 360 + (475 - 360) * inK;
+
+    ctx.save();
+    ctx.translate(lx, ly);
+    // Brass woodcut handle
+    ctx.strokeStyle = skin.brass; ctx.lineWidth = 26; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(86, 86); ctx.lineTo(192, 192); ctx.stroke();
+    ctx.strokeStyle = skin.ink; ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Lens interior
+    ctx.beginPath(); ctx.arc(0, 0, 124, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.save();
+    ctx.clip();
+    // Wobbly woodcut crimson flake
+    const flake = wobblePts([[-65, -24], [-14, -62], [62, -32], [68, 36], [-12, 60], [-74, 22]], 8.1 + boilIdx * 0.05, skin.wobbleAmp);
+    tracePoly(flake);
+    ctx.fillStyle = skin.crimson; ctx.fill();
+    ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    // Titanium Rutile hexagon crystals zooming in
+    const cScale = easeOut(seg(t, 6.2, 6.9));
+    if (cScale > 0.02) {
+      ctx.scale(cScale, cScale);
+      for (const [cx0, cy0, rad] of [[-12, -8, 18], [26, 16, 12], [12, -32, 9]]) {
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const vx = cx0 + Math.cos(a) * rad, vy = cy0 + Math.sin(a) * rad;
+          if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#f8fafc'; ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.2; ctx.stroke();
+      }
+    }
+    ctx.restore();
+    // Double ring brass bezel
+    ctx.beginPath(); ctx.arc(0, 0, 124, 0, Math.PI * 2);
+    ctx.strokeStyle = skin.brass; ctx.lineWidth = 14; ctx.stroke();
+    ctx.strokeStyle = skin.ink; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.restore();
+
+    // Right column Beat 2 explanation
+    const rEnter = easeOut(seg(t, 5.6, 6.3));
+    ctx.save();
+    ctx.globalAlpha = rEnter;
+    ctx.translate(960, 360 + (1 - rEnter) * 20);
+    ctx.fillStyle = skin.accent;
+    ctx.font = '700 54px "SpaceGrotesk", sans-serif';
+    ctx.fillText('TITANIUM WHITE TiO2', 0, 0);
+    ctx.fillStyle = textCol;
+    ctx.font = '600 24px "Inter", sans-serif';
+    ctx.fillText('CLAIMED 1957  ->  COMMERCIALIZED 1962', 2, 48);
+    // Ink timeline hairline
+    ctx.strokeStyle = textCol; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 88); ctx.lineTo(540 * easeOut(seg(t, 6.0, 6.8)), 88); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Beat 3 Ink/Woodblock Stamp Slam
+  if (t >= 9.02) {
+    const k = seg(t, 9.02, 9.28);
+    const sc = k < 1 ? 1.9 - 0.9 * easeOut(k) : 1.0;
+    ctx.save();
+    ctx.translate(1220, 645);
+    ctx.rotate(-0.07);
+    ctx.scale(sc, sc);
+    drawSkinnedBox(-250, -56, 500, 112, skin.stamp, skin, 9.9, -0.35);
+    ctx.fillStyle = '#fef2f2';
+    ctx.font = '700 38px "SpaceGrotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FORGED // TiO2 PROOF', 0, 2);
+    ctx.restore();
+  }
+
+  // Subtle translucent paper fiber overlay (non-opaque, deterministic)
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = activeSkinKey === 'cel' ? 0.04 : 0.10;
+  ctx.fillStyle = ctx.createPattern(grainTile, 'repeat');
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+async function init() {
+  await document.fonts.ready;
+  renderAtTime(0);
+  window.__READY = true;
+  if (new URLSearchParams(location.search).get('autoplay') === '1') {
+    const start = performance.now();
+    const step = (now) => {
+      renderAtTime(((now - start) / 1000) % 11.98);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+window.__renderAtTime = (t) => renderAtTime(t);
+init();
+</script>
+</body>
+</html>

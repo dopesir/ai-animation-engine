@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}</style><div id="stage"></div>
+<script id="kit-js"></script><script id="flat-js"></script>
+<script>
+// All parts of flat.js, one picture each. Not a video: open the picture sheet.jpg, find what you need, copy its line.
+const F = Flat, me = { skin: '#E8B48C', shade: '#C78E66', top: '#3E63A8', top2: '#2C4A84' }, mum = { skin: '#D39A6E', shade: '#B0774D', top: '#C2473B', top2: '#F2B632' };
+const PARTS = {
+  'burst + tag + box in hand': t => F.burst('#1F7A8C', '#2A93A6', t) + F.man(540, 1560, 1.35, 'boxman', { mood: 'happy', armL: [40, 150, 'hold'], armR: [-40, 150, 'hold'], hold: F.box(0, -350, .8, { open: true, air: true }) }) + F.tag('$1', 290, 330, '#1E9E57', 1, -6, 'HE PAYS') + F.tag('$0', 790, 330, '#D8232F', 1, 5, 'WORTH') + F.strip('AN *EMPTY* BOX', 1690),
+  'street, walking, sly': t => F.street() + F.man(470, 1500, 1.05, 'boxman', { mood: 'sly', look: [.8, 0], step: .8, lean: 5, armL: [-110, 190, 'fist'], armR: [120, 170, 'fist'] }) + F.box(830, 1360, .7) + F.strip('AND HE *SMILES*', 1690, 1, 1),
+  'bill': t => F.burst('#0F4C4A', '#125A57', t) + F.bill('HIS DAY', [['100 boxes', ''], ['He pays', '-$100', '#D8232F'], ['He gets', '+$10', '#1E9E57']], 3, ['-$90', 1]) + F.strip('*NINETY* A DAY', 1500, 1, 2),
+  'doubt + magnifier': t => F.room('#2E8C82', '#8A4B38') + F.man(540, 1600, 1.38, 'aunt', { mood: 'doubt', look: [.4, .1], tilt: 5, armR: [30, -120, 'hold'] }) + F.glass(755, 600, 1.1) + F.title('WAIT...', 250) + F.strip('SHE *KNOWS*', 1720),
+  'shock, punched in': t => F.cam(F.burst('#8B2142', '#A32A4F', t) + F.man(540, 1640, 1.45, 'aunt', { mood: 'shock', armL: [-60, -60, 'palm'], armR: [60, -60, 'palm'] }), 540, 640, 1.5),
+  'bubble, deadpan': t => F.room('#3A4C8C', '#263365') + F.man(540, 1590, 1.15, 'boxman', { mood: 'deadpan' }) + F.bubble('No. The dirty\none, please.', 430, 290) + F.strip('*NOT* THE NEW ONE', 1690, 1, 3),
+  'night, eyes': t => F.night(t) + F.eyesInDark(540, 1100, 1.3) + F.strip('*MIDNIGHT*', 1600),
+  'torch': t => F.room('#5A4030', '#3A2820') + F.box(300, 1200, .9) + F.box(640, 1200, .9) + F.box(470, 960, .9) + F.man(880, 1500, .95, 'boxman', { mood: 'calm', look: [-1, .2], armL: [-150, 60, 'fist'] }) + F.torch(720, 1080, 470, 960, 230) + F.strip('*WHAT* IS IN THERE?', 1690),
+  'stage + boss': t => F.stage(t) + F.man(540, 1420, 1.15, 'boss', { mood: 'proud', armL: [-150, -30, 'palm'], armR: [150, -30, 'palm'] }) + F.confetti(1.1, .55) + F.title('EMPLOYEE\nOF THE YEAR', 230, 120),
+  'angry + question marks': t => F.burst('#4A2C82', '#593796', t) + F.man(300, 1500, .95, 'boss', { mood: 'angry', look: [.8, 0], armR: [170, -10, 'point', 90] }) + F.man(790, 1500, .85, 'boy', { mood: 'sad', look: [-.6, .5], tilt: -6 }) + F.marks(t, 790, 520, 260),
+  'YOU: own hands': t => F.depth([{ z: 0, svg: F.street('#2A3466', '#1C2450', '#141A3C', '#0E1230') }, { z: .4, svg: F.man(540, 1420, .75, 'boss', { mood: 'angry', armR: [150, -40, 'point', 60] }) }, { z: 1, svg: F.ownHands(me, .55, .25) }], t) + F.title('YOU ARE\nLATE. AGAIN.', 250, 110, '#fff'),
+  'YOU: paws': t => F.depth([{ z: 0, svg: F.night(t) }, { z: .3, svg: F.man(540, 1420, .6, 'aunt', { mood: 'shock' }) }, { z: 1, svg: F.ownHands({ skin: '#E88A2E', shade: '#B5611A', stripe: '#3A2418' }, .6, .3, { paw: true }) }], t) + F.title('YOU ARE THE CAT', 250, 110, '#fff'),
+  'TABLE: from above': t => F.table() + F.lift(F.pot(230), 540, 760) + F.lift(F.plate(120), 180, 420) + F.lift(F.phone('MUM'), 890, 420, .05, 1, 8) + F.topArm([200, 2000], [470, 860], me, 'point', .35) + F.topArm([1000, 2000], [840, 1240], me, 'open', .1) + F.strip('WHOSE *FINGER?*', 1690),
+  'TABLE: two places, one call': t => F.half(F.table('#2F5D50', '#274E43') + F.lift(F.pot(170), 330, 420) + F.lift(F.plate(110, '#FFF9EA', '#C2473B'), 860, 300) + F.topArm([900, -60], [470, 420], mum, 'hold', .3), `<g transform="translate(0 960)">` + F.table() + F.lift(F.pot(170, '#C9D6DB'), 700, 460) + F.lift(F.phone('MUM'), 220, 420, .05, .9, -8) + '</g>' + F.topArm([1000, 1990], [760, 1440], me, 'open', .2)) + F.strip('"HAVE YOU *EATEN?*"', 960),
+};
+const NAMES = Object.keys(PARTS);
+function initTimeline() {}
+function renderFrame(i) { document.getElementById('stage').innerHTML = F.svg(PARTS[NAMES[i]](.6) + F.vignette(.35)); return NAMES[i]; }
+</script>

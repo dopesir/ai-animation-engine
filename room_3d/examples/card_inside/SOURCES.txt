@@ -1,0 +1,4 @@
+What the card test says, and where it stands (searched 26 Dec 2026; read again at the source before a real episode):
+no battery, chip + antenna coil, power comes from the reader's field: nasdaq.com/articles/contactless-cards-how-they-work-2017-11-13 and secureidnews.com/news-item/tech-101-contactless-smart-cards
+the chip has a processor and memory, so it is a small computer: patent 8401964 (USPTO) and Wikipedia, Contactless smart card
+Not said because no source was found: how fast a tap is.

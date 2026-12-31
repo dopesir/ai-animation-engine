@@ -1,0 +1,1796 @@
+{
+  "fps": 30,
+  "duration_s": 10.0,
+  "total_frames": 300,
+  "script": "I barely fix clocks! I don't own a pen. She swore she wouldn't change it till today. Then who forged her name after midnight?",
+  "lines": [
+    {
+      "id": "l01",
+      "speaker": "owen",
+      "start": 0.25,
+      "split": 1.863,
+      "end": 3.01,
+      "text": "I barely fix clocks! I don't own a pen.",
+      "phrases": [
+        "I barely fix clocks!",
+        "I don't own a pen."
+      ]
+    },
+    {
+      "id": "l02",
+      "speaker": "clara",
+      "start": 3.31,
+      "split": 5.06,
+      "end": 5.948,
+      "text": "She swore she wouldn't change it till today.",
+      "phrases": [
+        "She swore she wouldn't",
+        "change it till today."
+      ]
+    },
+    {
+      "id": "l03",
+      "speaker": "owen",
+      "start": 6.248,
+      "split": 7.859,
+      "end": 8.832,
+      "text": "Then who forged her name after midnight?",
+      "phrases": [
+        "Then who forged her name",
+        "after midnight?"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "I",
+      "s": 0.25,
+      "e": 0.44,
+      "f0": 8,
+      "f1": 13
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "barely",
+      "s": 0.44,
+      "e": 1.009,
+      "f0": 13,
+      "f1": 30
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "fix",
+      "s": 1.009,
+      "e": 1.294,
+      "f0": 30,
+      "f1": 39
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "clocks!",
+      "s": 1.294,
+      "e": 1.863,
+      "f0": 39,
+      "f1": 56
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "I",
+      "s": 1.863,
+      "e": 2.016,
+      "f0": 56,
+      "f1": 60
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "don't",
+      "s": 2.016,
+      "e": 2.398,
+      "f0": 60,
+      "f1": 72
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "own",
+      "s": 2.398,
+      "e": 2.628,
+      "f0": 72,
+      "f1": 79
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "a",
+      "s": 2.628,
+      "e": 2.78,
+      "f0": 79,
+      "f1": 83
+    },
+    {
+      "speaker": "owen",
+      "line": "l01",
+      "t": "pen.",
+      "s": 2.78,
+      "e": 3.01,
+      "f0": 83,
+      "f1": 90
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "She",
+      "s": 3.31,
+      "e": 3.586,
+      "f0": 99,
+      "f1": 108
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "swore",
+      "s": 3.586,
+      "e": 4.046,
+      "f0": 108,
+      "f1": 121
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "she",
+      "s": 4.046,
+      "e": 4.323,
+      "f0": 121,
+      "f1": 130
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "wouldn't",
+      "s": 4.323,
+      "e": 5.06,
+      "f0": 130,
+      "f1": 152
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "change",
+      "s": 5.06,
+      "e": 5.373,
+      "f0": 152,
+      "f1": 161
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "it",
+      "s": 5.373,
+      "e": 5.478,
+      "f0": 161,
+      "f1": 164
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "till",
+      "s": 5.478,
+      "e": 5.687,
+      "f0": 164,
+      "f1": 171
+    },
+    {
+      "speaker": "clara",
+      "line": "l02",
+      "t": "today.",
+      "s": 5.687,
+      "e": 5.948,
+      "f0": 171,
+      "f1": 178
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "Then",
+      "s": 6.248,
+      "e": 6.57,
+      "f0": 187,
+      "f1": 197
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "who",
+      "s": 6.57,
+      "e": 6.812,
+      "f0": 197,
+      "f1": 204
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "forged",
+      "s": 6.812,
+      "e": 7.295,
+      "f0": 204,
+      "f1": 219
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "her",
+      "s": 7.295,
+      "e": 7.536,
+      "f0": 219,
+      "f1": 226
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "name",
+      "s": 7.536,
+      "e": 7.859,
+      "f0": 226,
+      "f1": 236
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "after",
+      "s": 7.859,
+      "e": 8.233,
+      "f0": 236,
+      "f1": 247
+    },
+    {
+      "speaker": "owen",
+      "line": "l03",
+      "t": "midnight?",
+      "s": 8.233,
+      "e": 8.832,
+      "f0": 247,
+      "f1": 265
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.25,
+      "end": 1.863,
+      "text": "I barely fix clocks!"
+    },
+    {
+      "start": 1.863,
+      "end": 3.01,
+      "text": "I don't own a pen."
+    },
+    {
+      "start": 3.31,
+      "end": 5.06,
+      "text": "She swore she wouldn't"
+    },
+    {
+      "start": 5.06,
+      "end": 5.948,
+      "text": "change it till today."
+    },
+    {
+      "start": 6.248,
+      "end": 7.859,
+      "text": "Then who forged her name"
+    },
+    {
+      "start": 7.859,
+      "end": 8.832,
+      "text": "after midnight?"
+    }
+  ],
+  "visemes": [
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.008,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.271,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.534,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.718,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.497,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.295,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.077,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.804,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.97,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.985,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.901,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.882,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.507,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.389,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.43,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.364,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.223,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.111,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.099,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.095,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.123,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.458,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.764,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.313,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.062,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.119,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.263,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.296,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.094,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.016,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.13,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.136,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.424,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.715,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.734,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.381,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.22,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.055,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.016,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.156,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.221,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.158,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.071,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.013,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.002,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.128,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.462,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.632,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.375,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.7,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.896,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.809,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.554,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.302,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.436,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.625,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.733,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.744,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.6,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.434,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.404,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.339,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.072,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.028,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.087,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.124,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.27,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.466,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.431,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.354,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.277,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.184,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.127,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.071,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.054,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.021,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.002,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.022,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.211,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.301,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.468,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 1.0,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.885,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.276,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.207,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.218,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.182,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.252,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.721,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.893,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.954,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 1.0,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.949,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.883,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.795,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.474,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.287,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.269,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.277,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.519,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.644,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.466,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.418,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.932,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.941,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.262,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.554,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.801,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.681,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.427,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.125,
+      "viseme": "closed_m",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.086,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.232,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.328,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.243,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.375,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.965,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.896,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.83,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.776,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.771,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.723,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.506,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.304,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.335,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.508,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.492,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.234,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.036,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.014,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.026,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.275,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.272,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.683,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.638,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.477,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.182,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.181,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.209,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.619,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.411,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.273,
+      "viseme": "ee_smile",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.886,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.896,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.782,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.632,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.527,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.428,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.38,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.366,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.345,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.338,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.35,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.285,
+      "viseme": "small_o",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.121,
+      "viseme": "wide_ah",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.028,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.009,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "clara"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.017,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.109,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.423,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.91,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 1.0,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.958,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.663,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.534,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.473,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.376,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.278,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.171,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.093,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.353,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.563,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.32,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.157,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.143,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.125,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.141,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.393,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.747,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.816,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.812,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.732,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.373,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.14,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.22,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.181,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.083,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.301,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.491,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.552,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.61,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.569,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.64,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.619,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.58,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.449,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.32,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.218,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.202,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.129,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.053,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.028,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.006,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.001,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.204,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.668,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.63,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.264,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.223,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.036,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.229,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.529,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.555,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.602,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.623,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.657,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.489,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.147,
+      "viseme": "closed_m",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.035,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.252,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.344,
+      "viseme": "small_o",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.266,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.201,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.147,
+      "viseme": "wide_ah",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.102,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.066,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.022,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.082,
+      "viseme": "ee_smile",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.036,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.007,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": "owen"
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    },
+    {
+      "open": 0.0,
+      "viseme": "rest",
+      "speaker": null
+    }
+  ]
+}

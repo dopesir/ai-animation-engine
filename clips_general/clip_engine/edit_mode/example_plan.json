@@ -1,0 +1,199 @@
+{
+ "beat": 0.46875,
+ "end": 34.5,
+ "quiet": [
+  -1,
+  0
+ ],
+ "shots": [
+  {
+   "src": "1029.5",
+   "at": -12,
+   "hit": 1
+  },
+  {
+   "src": "1211.6",
+   "at": -8,
+   "hit": 1
+  },
+  {
+   "src": "3193.3",
+   "at": -4,
+   "hit": 1
+  },
+  {
+   "src": "3385.0",
+   "at": -1,
+   "hit": 1,
+   "big": 1.5
+  },
+  {
+   "src": "3392.7",
+   "at": 2,
+   "hit": 1
+  },
+  {
+   "src": "3396.8",
+   "at": 4,
+   "hit": 1
+  },
+  {
+   "src": "3402.6",
+   "at": 6,
+   "hit": 1
+  },
+  {
+   "src": "5391.5",
+   "at": 8,
+   "hit": 1,
+   "big": 1.2
+  },
+  {
+   "src": "5396.7",
+   "at": 12,
+   "hit": 1
+  },
+  {
+   "src": "6124.6",
+   "at": 16,
+   "hit": 1,
+   "big": 1.2
+  },
+  {
+   "src": "6861.4",
+   "at": 20,
+   "hit": 1
+  },
+  {
+   "src": "6130.2",
+   "at": 22,
+   "hit": 1
+  },
+  {
+   "src": "6877.7",
+   "at": 24,
+   "hit": 1,
+   "bottom": 825
+  },
+  {
+   "src": "6120.7",
+   "at": 28,
+   "hit": 1,
+   "bottom": 825
+  },
+  {
+   "src": "6473.8",
+   "at": 30,
+   "hit": 2,
+   "big": 1.7,
+   "bottom": 882
+  }
+ ],
+ "sounds": [
+  {
+   "file": "riser-medium-4s.wav",
+   "beat": 0,
+   "db": -5,
+   "ends": 1
+  },
+  {
+   "file": "impact-soft-1.wav",
+   "beat": 0,
+   "db": 7
+  },
+  {
+   "file": "impact-soft-2.wav",
+   "beat": -11,
+   "db": 2
+  },
+  {
+   "file": "impact-soft-3.wav",
+   "beat": -7,
+   "db": 1
+  },
+  {
+   "file": "impact-soft-2.wav",
+   "beat": -3,
+   "db": 3
+  },
+  {
+   "file": "whoosh-short.wav",
+   "beat": 8,
+   "db": -4
+  },
+  {
+   "file": "impact-soft-3.wav",
+   "beat": 9,
+   "db": 5
+  },
+  {
+   "file": "whoosh-short.wav",
+   "beat": 16,
+   "db": -4
+  },
+  {
+   "file": "impact-soft-3.wav",
+   "beat": 17,
+   "db": 5
+  },
+  {
+   "file": "reverse-cymbal-2s.wav",
+   "beat": 32,
+   "db": -4,
+   "ends": 1
+  },
+  {
+   "file": "impact-soft-1.wav",
+   "beat": 32,
+   "db": 8
+  },
+  {
+   "file": "dry-thud.wav",
+   "beat": 32,
+   "db": 2
+  }
+ ],
+ "music": {
+  "file": "music_funky_house.mp3",
+  "drop": 52.52,
+  "title": "Funky House",
+  "maker": "Of Far Different Nature",
+  "licence": "CC0",
+  "source": "https://opengameart.org/content/funky-house"
+ },
+ "source_url": "https://www.youtube.com/watch?v=VnWhHxXfjNc",
+ "attribution": "Clip sourced from Nicholas Light TV (CC BY): https://www.youtube.com/watch?v=VnWhHxXfjNc",
+ "white_limit": 0.34,
+ "texts": [
+  {
+   "from": -12,
+   "to": -8,
+   "text": "5 BOSSES. 1 SONG."
+  },
+  {
+   "from": -8,
+   "to": -4,
+   "text": "1  SWORDSMACHINE"
+  },
+  {
+   "from": -4,
+   "to": -1,
+   "text": "2  HIDEOUS MASS"
+  },
+  {
+   "from": 0,
+   "to": 4,
+   "text": "3  V2"
+  },
+  {
+   "from": 8,
+   "to": 12,
+   "text": "4  KING MINOS"
+  },
+  {
+   "from": 16,
+   "to": 20,
+   "text": "5  GABRIEL"
+  }
+ ]
+}
