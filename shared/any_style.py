@@ -167,7 +167,7 @@ def spread(folder, data, size, times, out=None):
 
 
 def new(number, folder):
-    s = styles()[str(int(number))]
+    import style_there; s = style_there.there(number, styles()); number = int(number)      # missing parts are said in plain words, before any work
     folder = os.path.abspath(folder)
     if os.path.exists(folder) and os.listdir(folder):
         sys.exit(f"{folder} is not empty")

@@ -41,7 +41,7 @@ def blender():
         return own
     f = sorted(glob.glob("C:/Program Files/Blender Foundation/*/blender.exe"))
     if not f:
-        sys.exit("Blender is missing")
+        sys.exit("TELL THE PERSON, in their language: Blender is not on this computer (free, blender.org). It builds the sculpted people, without it only the drawn styles work. I can install it: python setup.py yes")
     return f[-1]
 
 
@@ -218,7 +218,7 @@ def new(n, folder):
     elif n in own:
         f, s = n, {"style": n, **own[n]}
     else:
-        sys.exit(f"styles: {sorted(STYLES)} {sorted(own)}")
+        sys.exit(f"TELL THE PERSON: there is no sculpted style \"{n}\" here. There are: " + ", ".join([f"{k} {v[0]}" for k, v in sorted(STYLES.items())] + sorted(own)) + ". A new one can be learned from their pictures (NEW_STYLE.md): about a day, and it does not always succeed.")
     os.makedirs(folder, exist_ok=True); shutil.copy(os.path.join(HERE, "examples", f + ".py"), os.path.join(folder, "scene.py")); shutil.copy(os.path.join(HERE, "examples", f + ".json"), os.path.join(folder, "sound_scene.json"))
     json.dump(s, open(os.path.join(folder, "style.json"), "w"), indent=1); print("ready:", folder, "- now change scene.py and sound_scene.json, then: sound, check, stills, film")
 
